@@ -8,8 +8,9 @@ import {
   Folder,
   FolderUp,
   Languages,
-  Music2,
   Maximize,
+  Menu,
+  Music2,
   Minimize,
   Pause,
   Play,
@@ -24,14 +25,16 @@ import {
   VolumeX
 } from "@lucide/astro";
 import SiteShell from "../layouts/SiteShell.astro";
+import NothingPlaying from "../components/shared/NothingPlaying.astro";
 import { getEnv } from "@lib/cloudflare";
-import { getVisitorTheme } from "@lib/theme";
+import { getVisitorTheme, themeFavicon } from "@lib/theme";
 
 const isEntry = Astro.url.pathname === "/Re";
 if (Astro.url.pathname === "/") return Astro.redirect("/Re", 302);
 
 const env = await getEnv(Astro);
 const visitorTheme = await getVisitorTheme(env);
+const themeIcon = themeFavicon(visitorTheme);
 const siteName = env.N?.trim() || "Re-Player";
 const visitorBrandMode = ["0", "1", "1.5", "2"].includes(env.VA?.trim() || "")
   ? env.VA!.trim()
@@ -174,24 +177,46 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     <header class="app-topbar">
       {(showVisitorBrandIcon || showVisitorBrandName) && (
         <div class="app-brand" aria-label={siteName} data-brand-mode={visitorBrandMode}>
-          {showVisitorBrandIcon && <img class="app-brand-mark" data-site-brand-icon src="/favicon.svg" alt="" aria-hidden="true" />}
+          {showVisitorBrandIcon && <img class="app-brand-mark" data-site-brand-icon src={themeIcon} alt="" aria-hidden="true" />}
           {showVisitorBrandName && <strong>{siteName}</strong>}
         </div>
       )}
 
       <button id="mobileLibraryToggle" class="icon-button mobile-library-toggle" type="button" title="Show library" aria-label="Show library" aria-controls="libraryPane" aria-expanded="false" hidden disabled>
-        <ArrowLeft size={19} />
+        {visitorTheme === "atoe" ? <Menu size={19} /> : <ArrowLeft size={19} />}
       </button>
 
-      <label class="language-box">
-        <Languages size={18} aria-hidden="true" />
-        <span class="sr-only" data-i18n="language">Language</span>
-        <select id="languageSelect" aria-label="Language">
-          <option value="en">English</option>
-          <option value="zh">简体中文</option>
-          <option value="ja">日本語</option>
-        </select>
-      </label>
+      {visitorTheme === "atoe" ? (
+        <>
+          <nav class="atoe-top-nav" aria-label="Media">
+            <button id="atoeMediaTab" class="atoe-nav-pill is-active" type="button" data-i18n="media">Media</button>
+          </nav>
+          <div class="atoe-top-actions">
+            <button id="atoeTopRefresh" class="atoe-top-action atoe-refresh-action" type="button" title="Refresh" aria-label="Refresh">
+              <RefreshCw size={18} />
+            </button>
+            <label class="language-box atoe-language">
+              <Languages size={17} aria-hidden="true" />
+              <span class="sr-only" data-i18n="language">Language</span>
+              <select id="languageSelect" aria-label="Language">
+                <option value="en">English</option>
+                <option value="zh">简体中文</option>
+                <option value="ja">日本語</option>
+              </select>
+            </label>
+          </div>
+        </>
+      ) : (
+        <label class="language-box">
+          <Languages size={18} aria-hidden="true" />
+          <span class="sr-only" data-i18n="language">Language</span>
+          <select id="languageSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh">简体中文</option>
+            <option value="ja">日本語</option>
+          </select>
+        </label>
+      )}
 
     </header>
 
@@ -201,7 +226,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       <aside id="libraryPane" class="library-pane" aria-label="Media library">
         <div class="library-heading">
           <div>
-            <p class="section-kicker" data-i18n="library">Library</p>
+            <p class="section-kicker" data-i18n={visitorTheme === "atoe" ? "media" : "library"}>{visitorTheme === "atoe" ? "Media" : "Library"}</p>
             <h1 id="pathTitle">/</h1>
           </div>
           <div class="icon-actions">
@@ -233,11 +258,20 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       </aside>
 
       <main class="player-pane">
+        {visitorTheme === "atoe" && (
+          <section id="atoeMediaHome" class="atoe-media-home" aria-live="polite">
+            <div class="atoe-media-home-heading">
+              <div>
+                <p class="atoe-media-eyebrow" data-i18n="media">Media</p>
+                <h2 id="atoeMediaTitle" data-i18n="media">Media</h2>
+              </div>
+              <span id="atoeMediaCount" class="atoe-media-count">0 items</span>
+            </div>
+            <div id="atoeMediaGrid" class="atoe-media-grid"></div>
+          </section>
+        )}
         <section id="playerStage" class="player-stage">
-          <div id="emptyPlayer" class="player-empty">
-            <span class="player-empty-mark"><Play size={34} fill="currentColor" /></span>
-            <strong data-i18n="nothingPlaying">Nothing playing</strong>
-          </div>
+          <NothingPlaying variant={visitorTheme} />
 
           <div id="videoFrame" class="video-frame" tabindex="0" hidden>
             <video id="videoPlayer" playsinline preload="auto"></video>
@@ -358,6 +392,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         </section>
 
         <section class="now-playing">
+          {visitorTheme === "atoe" && (
+            <div id="atoeDetailArtFrame" class="atoe-detail-art" aria-hidden="true" data-kind="video">
+              <span id="atoeDetailArtIcon" class="atoe-detail-art-icon"><Film size={32} /></span>
+              <img id="atoeDetailArt" alt="" hidden />
+            </div>
+          )}
           <div class="now-playing-copy">
             <div class="media-labels">
               <span id="kindBadge" class="media-badge" data-i18n="ready">Ready</span>
@@ -385,6 +425,18 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
             </div>
             <h2 id="mediaTitle" data-i18n="nothingSelected">Nothing selected</h2>
             <p id="mediaPath">/</p>
+            {visitorTheme === "atoe" && (
+              <div class="atoe-detail-actions">
+                <button id="atoePlayButton" class="atoe-play-button" type="button" disabled>
+                  <Play size={18} fill="currentColor" />
+                  <span data-i18n="play">Play</span>
+                </button>
+                <button id="atoeRefreshButton" class="atoe-secondary-button" type="button">
+                  <RefreshCw size={17} />
+                  <span data-i18n="refresh">Refresh</span>
+                </button>
+              </div>
+            )}
           </div>
         </section>
 
@@ -408,13 +460,16 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     import type { MoviElement, SubtitleRenderer as MoviSubtitleRenderer, SubtitleTrack as MoviSubtitleTrack } from "movi-player/element";
     import type { PlaysVideoEngine } from "playsvideo";
     import { buildLyrics, type LyricCue, type LyricWord } from "../lib/lrc";
-    import { publicCoverPath } from "../lib/pseudo";
+    import { publicCoverPath, publicMediaPath } from "../lib/pseudo";
     import { parentPseudoPath, pseudoPathFromVisitorUrl, visitorUrl } from "../lib/visitor-route";
 
     const c = {
       en: {
         search: "Search library",
         language: "Language",
+        home: "Home",
+        media: "Media",
+        metadataManager: "Metadata manager",
         library: "Library",
         parent: "Parent folder",
         refresh: "Refresh",
@@ -422,6 +477,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         empty: "This folder is empty",
         nothingPlaying: "Nothing playing",
         nothingSelected: "Nothing selected",
+        emptyStageKicker: "Media ready",
+        emptyStageCopy: "Choose a file from the library to begin.",
+        emptyStageHint: "Video · Audio · Images · Files",
         ready: "Ready",
         folder: "Folder",
         video: "Video",
@@ -468,6 +526,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       zh: {
         search: "搜索媒体库",
         language: "语言",
+        home: "首页",
+        media: "媒体",
+        metadataManager: "元数据管理器",
         library: "媒体库",
         parent: "上级目录",
         refresh: "刷新",
@@ -475,6 +536,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         empty: "此目录为空",
         nothingPlaying: "暂无播放内容",
         nothingSelected: "尚未选择媒体",
+        emptyStageKicker: "媒体待命",
+        emptyStageCopy: "从媒体库选择文件即可开始播放。",
+        emptyStageHint: "视频 · 音频 · 图片 · 文件",
         ready: "就绪",
         folder: "目录",
         video: "视频",
@@ -521,6 +585,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       ja: {
         search: "ライブラリを検索",
         language: "言語",
+        home: "ホーム",
+        media: "メディア",
+        metadataManager: "メタデータマネージャー",
         library: "ライブラリ",
         parent: "親フォルダー",
         refresh: "更新",
@@ -528,6 +595,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         empty: "このフォルダーは空です",
         nothingPlaying: "再生中のメディアはありません",
         nothingSelected: "メディアが選択されていません",
+        emptyStageKicker: "メディア準備",
+        emptyStageCopy: "ライブラリからファイルを選ぶと再生できます。",
+        emptyStageHint: "動画 · 音声 · 画像 · ファイル",
         ready: "準備完了",
         folder: "フォルダー",
         video: "動画",
@@ -1562,11 +1632,219 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       renderStats();
     }
 
+    const atoePosterCache = new Map<string, string>();
+    const atoePosterPending = new Set<string>();
+    const atoePosterQueue: MediaItem[] = [];
+    let atoePosterActive = 0;
+    const atoePosterCacheLimit = 48;
+    const atoePosterObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        atoePosterObserver.unobserve(entry.target);
+        const path = (entry.target as HTMLElement).dataset.atoePosterPath;
+        const item = s.items.find((candidate) => candidate.path === path);
+        queueAtoeVideoPoster(item);
+      }
+    }, { root: document.querySelector(".player-pane"), rootMargin: "240px", threshold: 0.01 });
+
+    function rememberAtoePoster(path: string, poster: string) {
+      if (!atoePosterCache.has(path) && atoePosterCache.size >= atoePosterCacheLimit) {
+        const oldest = atoePosterCache.keys().next().value;
+        if (oldest) atoePosterCache.delete(oldest);
+      }
+      atoePosterCache.set(path, poster);
+    }
+
+    function applyAtoeCardPoster(path: string, poster: string) {
+      document.querySelectorAll<HTMLImageElement>("img[data-atoe-frame]").forEach((image) => {
+        if (image.dataset.atoeFrame !== path) return;
+        image.src = poster;
+        image.hidden = false;
+        image.dataset.atoeCardCover = "";
+      });
+      if (s.current?.path === path) {
+        d.video.poster = poster;
+        d.movi.poster = poster;
+        updateAtoeDetailActions();
+      }
+    }
+
+    function pumpAtoePosterQueue() {
+      while (atoePosterActive < 2 && atoePosterQueue.length) {
+        const item = atoePosterQueue.shift()!;
+        atoePosterActive += 1;
+        captureAtoeVideoPoster(item).catch(() => undefined).finally(() => {
+          atoePosterActive -= 1;
+          pumpAtoePosterQueue();
+        });
+      }
+    }
+
+    function queueAtoeVideoPoster(item?: MediaItem | null) {
+      if (!item || item.kind !== "video" || item.poster) return;
+      if (atoePosterCache.has(item.path) || atoePosterPending.has(item.path)) return;
+      if (atoePosterQueue.some((entry) => entry.path === item.path)) return;
+      atoePosterQueue.push(item);
+      pumpAtoePosterQueue();
+    }
+
+    function captureAtoeVideoPoster(item: MediaItem) {
+      return new Promise<void>((resolve) => {
+        const source = publicMediaPath(item.path);
+        if (!source) return resolve();
+        atoePosterPending.add(item.path);
+        const video = document.createElement("video");
+        video.muted = true;
+        video.defaultMuted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.setAttribute("aria-hidden", "true");
+        video.tabIndex = -1;
+        video.style.cssText = "position:fixed;left:-10000px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;";
+        let settled = false;
+        let timeout = 0;
+        let seekFallback = 0;
+        const cleanup = () => {
+          window.clearTimeout(timeout);
+          window.clearTimeout(seekFallback);
+          video.removeEventListener("loadeddata", onLoaded);
+          video.removeEventListener("seeked", onSeeked);
+          video.removeEventListener("error", fail);
+          video.pause();
+          video.removeAttribute("src");
+          video.load();
+          video.remove();
+          atoePosterPending.delete(item.path);
+        };
+        const fail = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve();
+        };
+        const capture = () => {
+          if (settled || !video.videoWidth || !video.videoHeight) return;
+          try {
+            const scale = Math.min(1, 480 / Math.max(video.videoWidth, video.videoHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+            canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+            const context = canvas.getContext("2d");
+            if (!context) return fail();
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const poster = canvas.toDataURL("image/jpeg", 0.82);
+            if (!poster || poster === "data:,") return fail();
+            rememberAtoePoster(item.path, poster);
+            settled = true;
+            cleanup();
+            applyAtoeCardPoster(item.path, poster);
+            resolve();
+          } catch {
+            fail();
+          }
+        };
+        const onLoaded = () => {
+          if (Number.isFinite(video.duration) && video.duration > 0.2) {
+            video.addEventListener("seeked", onSeeked, { once: true });
+            seekFallback = window.setTimeout(capture, 1500);
+            try {
+              video.currentTime = 0.2;
+              return;
+            } catch {
+              window.clearTimeout(seekFallback);
+              video.removeEventListener("seeked", onSeeked);
+            }
+          }
+          capture();
+        };
+        const onSeeked = () => {
+          window.clearTimeout(seekFallback);
+          capture();
+        };
+        timeout = window.setTimeout(fail, 12000);
+        video.addEventListener("loadeddata", onLoaded, { once: true });
+        video.addEventListener("error", fail, { once: true });
+        video.src = source;
+        document.body.appendChild(video);
+        video.load();
+      });
+    }
+
+    function fitAtoeArtwork(image: HTMLImageElement) {
+      const frame = image.closest<HTMLElement>(".atoe-media-card-art, .atoe-detail-art");
+      if (!frame || !image.naturalWidth || !image.naturalHeight) return;
+      if (image.naturalWidth < frame.clientWidth || image.naturalHeight < frame.clientHeight) image.dataset.fit = "native";
+      else delete image.dataset.fit;
+    }
+
+    function updateAtoeDetailActions() {
+      const playButton = document.querySelector<HTMLButtonElement>("#atoePlayButton");
+      if (!playButton) return;
+      playButton.disabled = !(s.current?.kind === "video" || s.current?.kind === "audio");
+      const frame = document.querySelector<HTMLElement>("#atoeDetailArtFrame");
+      const image = document.querySelector<HTMLImageElement>("#atoeDetailArt");
+      const fallback = document.querySelector<HTMLElement>("#atoeDetailArtIcon");
+      if (!frame || !image || !fallback) return;
+      const kind = s.current?.kind || "video";
+      const poster = s.current?.poster
+        || (kind === "audio" && s.current ? publicCoverPath(s.current.path) : "")
+        || (kind === "image" && s.current ? publicMediaPath(s.current.path) : "")
+        || (kind === "video" && s.current ? atoePosterCache.get(s.current.path) || "" : "");
+      frame.dataset.kind = kind;
+      fallback.innerHTML = s.current ? icon(s.current) : icon({ name: "", path: "", kind } as MediaItem);
+      image.alt = s.current?.name || "";
+      image.hidden = !poster;
+      fallback.hidden = Boolean(poster);
+      if (poster) {
+        image.src = poster;
+      } else {
+        image.removeAttribute("src");
+      }
+      if (kind === "video" && !poster) queueAtoeVideoPoster(s.current);
+    }
+
+    function renderAtoeMediaGrid() {
+      const grid = document.querySelector<HTMLElement>("#atoeMediaGrid");
+      if (!grid) return;
+      const count = document.querySelector<HTMLElement>("#atoeMediaCount");
+      if (count) count.textContent = `${s.items.length} ${s.items.length === 1 ? t("item") : t("items")}`;
+      if (!s.items.length) {
+        grid.querySelectorAll<HTMLElement>("[data-atoe-poster-path]").forEach((card) => atoePosterObserver.unobserve(card));
+        grid.innerHTML = `<div class="atoe-media-empty">${esc(t("empty"))}</div>`;
+        return;
+      }
+      grid.querySelectorAll<HTMLElement>("[data-atoe-poster-path]").forEach((card) => atoePosterObserver.unobserve(card));
+      grid.innerHTML = s.items.map((item) => {
+        const kind = type(item);
+        const poster = item.poster
+          || (item.kind === "audio" ? publicCoverPath(item.path) : "")
+          || (item.kind === "image" ? publicMediaPath(item.path) : "")
+          || (item.kind === "video" ? atoePosterCache.get(item.path) || "" : "");
+        const wantsFrame = !poster && item.kind === "video";
+        const image = (poster || wantsFrame)
+          ? `<img${poster ? ` src="${esc(poster)}"` : ""}${wantsFrame ? ` data-atoe-frame="${esc(item.path)}"` : ""} alt="" loading="lazy" data-atoe-card-cover${poster ? "" : " hidden"} />`
+          : "";
+        const art = `${image}<span class="atoe-media-card-icon file-icon-${esc(kind)}">${icon(item)}</span>`;
+        return `
+          <button class="atoe-media-card${s.current?.path === item.path ? " is-active" : ""}${hasPlayedProgress(item) ? " is-played" : ""}" type="button" data-path="${esc(item.path)}" data-dir="${item.isDir ? "1" : "0"}"${wantsFrame ? ` data-atoe-poster-path="${esc(item.path)}"` : ""}>
+            <span class="atoe-media-card-art" data-kind="${esc(kind)}">${art}</span>
+            <span class="atoe-media-card-copy">
+              <strong>${esc(item.name)}</strong>
+              <small>${esc(s.query ? displayPath(item.path) : item.artist || t(kind as "folder" | "video" | "audio" | "image" | "file"))}</small>
+            </span>
+          </button>
+        `;
+      }).join("");
+      grid.querySelectorAll<HTMLElement>(".atoe-media-card[data-atoe-poster-path]").forEach((card) => atoePosterObserver.observe(card));
+    }
+
     function render() {
-      d.path.textContent = displayPath(s.path);
+      updateAtoeDetailActions();
+      d.path.textContent = d.app.dataset.theme === "atoe" && s.path === "/root" ? t("media") : displayPath(s.path);
       d.parent.disabled = s.path === "/root";
       const items = s.items;
       d.count.textContent = `${items.length} ${items.length === 1 ? t("item") : t("items")}`;
+      renderAtoeMediaGrid();
       if (!items.length) {
         d.list.innerHTML = `<div class="list-state">${esc(t("empty"))}</div>`;
         return;
@@ -1584,6 +1862,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     function renderCurrent() {
       updateMediaNavigation();
+      updateAtoeDetailActions();
+      d.app.classList.toggle("has-current", Boolean(s.current));
       if (!s.current) return;
       d.kind.textContent = t(s.current.kind || "video");
       d.title.textContent = s.current.name;
@@ -1638,6 +1918,14 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.path = data.path || "/root";
       s.items = data.items || [];
       s.query = data.query || "";
+      if (d.app.dataset.theme === "atoe" && navigation !== "none" && s.current) {
+        await clearMedia();
+        s.current = null;
+        d.app.classList.remove("has-current");
+        d.title.textContent = t("nothingSelected");
+        d.mediaPath.textContent = displayPath(s.path);
+        updateAtoeDetailActions();
+      }
       setStatus(d.libraryStatus);
       render();
       updateVisitorUrl(s.path, navigation);
@@ -1694,7 +1982,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       setRangeFill(d.audioSeek, 0);
       delete d.stage.dataset.mode;
       resetLyrics();
-      d.empty.hidden = true;
+      d.empty.hidden = false;
     }
 
     async function requestItem(path: string, allowMissing = false, signal?: AbortSignal): Promise<ItemPayload | null> {
@@ -2488,7 +2776,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       d.video.hidden = false;
       d.movi.hidden = true;
       d.vplayerHost.hidden = true;
-      d.video.poster = item.poster || "/poster.svg";
+      d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
 
       try {
         if (item.sub) s.externalSubtitleRaw = await loadExternalVideoSubtitle(item, signal);
@@ -2660,7 +2948,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.video.hidden = false;
         d.movi.hidden = true;
         d.vplayerHost.hidden = true;
-        d.video.poster = item.poster || "/poster.svg";
+        d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
         s.moviExternalSubtitle = null;
         s.externalSubtitleRaw = null;
         s.moviSubtitleTracks = [];
@@ -2695,7 +2983,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       d.movi.hidden = false;
       d.vplayerHost.hidden = true;
       installMoviSubtitleStyle();
-      d.movi.poster = item.poster || "/poster.svg";
+      d.movi.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
 
       const ready = new Promise<void>((resolve, reject) => {
         let settled = false;
@@ -2881,6 +3169,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       const videoQueue = s.items.filter((entry) => !entry.isDir && entry.kind === "video");
       await clearMedia();
       if (!isCurrentItemLoad(request, route, itemController.signal)) return;
+      d.empty.hidden = true;
       s.current = item;
       s.videoBackend = item.embeddedMulti
         ? item.h5Player === "select" ? "default" : item.h5Player || "movi"
@@ -2932,7 +3221,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.video.hidden = false;
         d.movi.hidden = true;
         d.videoFrame.dataset.backend = "native";
-        d.video.poster = item.poster || "/poster.svg";
+        d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
         d.video.preload = "auto";
         updateVideoControls();
         showControls();
@@ -3009,6 +3298,28 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         setStatus(row.dataset.dir === "1" ? d.libraryStatus : d.playerStatus, error.message, "error");
       });
     });
+    const atoeMediaGrid = document.querySelector<HTMLElement>("#atoeMediaGrid");
+    atoeMediaGrid?.addEventListener("click", (event) => {
+      const card = (event.target as HTMLElement).closest<HTMLElement>("[data-path]");
+      if (!card?.dataset.path) return;
+      if (card.dataset.dir === "1") clearSearch();
+      const action = card.dataset.dir === "1" ? load(card.dataset.path, "", "push") : openItem(card.dataset.path, "push");
+      action.catch((error) => {
+        if (card.dataset.dir !== "1") d.stage.dataset.signal = "interrupted";
+        setStatus(card.dataset.dir === "1" ? d.libraryStatus : d.playerStatus, error.message, "error");
+      });
+    });
+    atoeMediaGrid?.addEventListener("error", (event) => {
+      const image = event.target;
+      if (image instanceof HTMLImageElement && image.matches("[data-atoe-card-cover]")) image.hidden = true;
+    }, true);
+    atoeMediaGrid?.addEventListener("load", (event) => {
+      const image = event.target;
+      if (image instanceof HTMLImageElement && image.matches("[data-atoe-card-cover]")) fitAtoeArtwork(image);
+    }, true);
+    window.addEventListener("resize", () => {
+      document.querySelectorAll<HTMLImageElement>(".atoe-media-card-art > img, .atoe-detail-art > img").forEach(fitAtoeArtwork);
+    }, { passive: true });
 
     d.parent.addEventListener("click", () => {
       const parent = s.path.split("/").filter(Boolean).slice(0, -1).join("/");
@@ -3022,6 +3333,23 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       searchTimer = window.setTimeout(() => {
         load(s.path, query).catch((error) => setStatus(d.libraryStatus, error.message, "error"));
       }, 220);
+    });
+    document.querySelector("#atoeTopRefresh")?.addEventListener("click", () => d.refresh.click());
+    document.querySelector("#atoeRefreshButton")?.addEventListener("click", () => d.refresh.click());
+    document.querySelector("#atoePlayButton")?.addEventListener("click", () => {
+      if (s.current?.kind === "video") d.playToggle.click();
+      else if (s.current?.kind === "audio") d.audioPlayToggle.click();
+    });
+    document.querySelector("#atoeMediaTab")?.addEventListener("click", async () => {
+      await clearMedia();
+      s.current = null;
+      d.app.classList.remove("has-current");
+      d.title.textContent = t("nothingSelected");
+      d.mediaPath.textContent = displayPath(s.path);
+      updateAtoeDetailActions();
+      render();
+      updateVisitorUrl(s.path, "push");
+      document.querySelector("#atoeMediaHome")?.scrollIntoView({ block: "start" });
     });
     d.libraryToggle.addEventListener("click", () => setLibraryOpen(!d.app.classList.contains("is-library-open")));
     d.libraryScrim.addEventListener("click", () => setLibraryOpen(false));
@@ -3129,6 +3457,15 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.audioPoster.dataset.posterStage = "default";
         d.audioPoster.src = "/poster.svg";
       }
+    });
+    document.querySelector<HTMLImageElement>("#atoeDetailArt")?.addEventListener("load", (event) => {
+      fitAtoeArtwork(event.currentTarget as HTMLImageElement);
+    });
+    document.querySelector<HTMLImageElement>("#atoeDetailArt")?.addEventListener("error", (event) => {
+      const image = event.currentTarget as HTMLImageElement;
+      image.hidden = true;
+      const fallback = document.querySelector<HTMLElement>("#atoeDetailArtIcon");
+      if (fallback) fallback.hidden = false;
     });
     d.lyricsList.addEventListener("wheel", pauseLyricFollow, { passive: true });
     d.lyricsList.addEventListener("touchstart", pauseLyricFollow, { passive: true });

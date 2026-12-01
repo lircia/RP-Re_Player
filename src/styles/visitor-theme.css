@@ -1,5 +1,6 @@
 @import "./themes/default.css";
-@import "./themes/light-gray.css";
+@import "./themes/modern-themes.css";
+@import "./themes/nothing-playing.css";
 
 .media-app .app-topbar .app-brand strong {
   border: 0;

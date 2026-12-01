@@ -122,3 +122,38 @@ body:has(.media-app[data-theme="default"]) {
   background: #eaf6fc;
   color: #557f97;
 }
+
+/* Let the configured visitor background remain a full-page backdrop instead
+   of being covered by the default theme's opaque surfaces. */
+body:has(.media-app[data-theme="default"].has-custom-background) {
+  background: transparent;
+}
+
+.media-app[data-theme="default"].has-custom-background {
+  background: transparent;
+}
+
+.media-app[data-theme="default"].has-custom-background .app-topbar {
+  background: color-mix(in srgb, #ffffff 84%, transparent);
+}
+
+.media-app[data-theme="default"].has-custom-background .library-pane {
+  background: color-mix(in srgb, #ffffff 78%, transparent);
+}
+
+.media-app[data-theme="default"].has-custom-background .library-heading {
+  background: color-mix(in srgb, #ffffff 78%, transparent);
+}
+
+.media-app[data-theme="default"].has-custom-background .player-pane {
+  background: transparent;
+}
+
+.media-app[data-theme="default"].has-custom-background .player-stage:has(.player-empty:not([hidden])),
+.media-app[data-theme="default"].has-custom-background .player-stage:has(.file-frame:not([hidden])) {
+  background: color-mix(in srgb, #f4f9fc 72%, transparent);
+}
+
+.media-app[data-theme="default"].has-custom-background .now-playing {
+  background: color-mix(in srgb, #ffffff 84%, transparent);
+}

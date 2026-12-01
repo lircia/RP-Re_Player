@@ -1,7 +1,10 @@
 ---
 import "../styles/global.css";
 import "../styles/visitor-theme.css";
+import "../styles/atoe-theme.css";
+import "../styles/theme-control.css";
 import { getEnv } from "@lib/cloudflare";
+import { getVisitorTheme, isModernVisitorTheme, themeFavicon } from "@lib/theme";
 
 interface Props {
   title: string;
@@ -10,6 +13,12 @@ interface Props {
 
 const { title, pageBackground } = Astro.props;
 const env = await getEnv(Astro);
+const visitorTheme = await getVisitorTheme(env);
+const faviconHref = themeFavicon(visitorTheme);
+const bodyClass = [
+  `visitor-theme-${visitorTheme}`,
+  isModernVisitorTheme(visitorTheme) ? "theme-modern" : ""
+].filter(Boolean).join(" ");
 const siteName = env.N?.trim() || "Re-Player";
 const documentTitle = pageBackground === "visitor"
   ? siteName
@@ -40,7 +49,7 @@ const backgroundOpacity = Number.isFinite(rawBackgroundOpacity) && rawBackground
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Re Player link-based media library." />
-    <link id="siteFavicon" rel="icon" href="/favicon.svg" />
+    <link id="siteFavicon" rel="icon" href={faviconHref} />
     <title>{documentTitle}</title>
     {
       umamiSrc && umamiWebsiteId && (
@@ -56,6 +65,8 @@ const backgroundOpacity = Number.isFinite(rawBackgroundOpacity) && rawBackground
     }
   </head>
   <body
+    class={bodyClass}
+    data-visitor-theme={visitorTheme}
     data-background-kind={pageBackground || undefined}
     data-background-source={backgroundSource?.trim() || undefined}
     data-background-opacity={backgroundOpacity}
@@ -98,6 +109,8 @@ const backgroundOpacity = Number.isFinite(rawBackgroundOpacity) && rawBackground
           } catch {}
         } else if (body.dataset.backgroundLocal === "true" && /^(?:[a-z]:[\\/]|\\\\|\/)/i.test(value)) {
           imageUrl = `http://127.0.0.1:12068/${kind}`;
+        } else if (/^\/(?![/\\])/.test(value)) {
+          imageUrl = value;
         }
         if (!imageUrl) return;
 

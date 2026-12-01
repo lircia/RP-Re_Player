@@ -5,9 +5,11 @@ import { getEnv } from "@lib/cloudflare";
 import { isAdmin } from "@lib/admin";
 import { listVisitorEvents, visitorSummary } from "@lib/visitor-events";
 import { clientIp, lookupInitialCountry } from "@lib/ip";
+import { getVisitorTheme } from "@lib/theme";
 
 const env = await getEnv(Astro);
 const loggedIn = await isAdmin(Astro.request, env);
+const visitorTheme = await getVisitorTheme(env);
 const summary = loggedIn ? await visitorSummary(env) : [];
 const events = loggedIn ? await listVisitorEvents(env, 300) : [];
 const adminCountry = loggedIn ? await lookupInitialCountry(Astro.request, clientIp(Astro.request)) : "";
@@ -19,13 +21,13 @@ const initialLang = saved === "zh" || saved === "ja" || saved === "en" ? saved :
 
 <SiteShell title="Visitor table - Re-Player">
   {!loggedIn ? (
-    <main id="tablePage" class="table-login" data-lang={initialLang}>
+    <main id="tablePage" class="table-login" data-lang={initialLang} data-theme={visitorTheme}>
       <section class="login-card"><div class="eyebrow">RE-PLAYER / TABLE</div><h1 data-i18n="title"></h1><p data-i18n="loginCopy"></p>
         <form id="tableLoginForm"><input name="password" type="password" autocomplete="current-password" data-i18n-placeholder="password" required autofocus /><button type="submit" data-i18n="unlock"></button><div id="tableLoginStatus" role="status"></div></form>
       </section>
     </main>
   ) : (
-    <main id="tablePage" class="table-page" data-lang={initialLang} data-admin-country={adminCountry}>
+    <main id="tablePage" class="table-page" data-lang={initialLang} data-theme={visitorTheme} data-admin-country={adminCountry}>
       <header class="table-header"><div><div class="eyebrow">RE-PLAYER / TABLE</div><h1 data-i18n="title"></h1></div><div class="table-header-actions"><button id="tableThemeBtn" class="theme-button" type="button" title="Switch theme" aria-label="Switch theme"><Palette size={17} aria-hidden="true" /><span class="sr-only" data-i18n="theme"></span></button><a href="/admin" data-i18n="admin"></a></div></header>
       <section class="summary-grid" id="summaryGrid"></section>
       <section class="event-panel"><div class="event-toolbar"><strong data-i18n="recent"></strong><button id="tableRefresh" type="button" data-i18n="refresh"></button></div>
@@ -46,7 +48,7 @@ const initialLang = saved === "zh" || saved === "ja" || saved === "en" ? saved :
       const cookieValue = document.cookie.split("; ").find((part) => part.startsWith("rp_l="))?.slice(5) || "";
       const browser = (navigator.language || "").toLowerCase();
       let lang = valid(cookieValue) ? cookieValue : browser.startsWith("zh") ? "zh" : browser.startsWith("ja") ? "ja" : page.dataset.lang || "en";
-      let tableTheme = "dark";
+      let tableTheme = page.dataset.theme || "default";
       const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" }[char]));
       const displayPath = (value) => String(value || "/").replace(/^\/root(?=\/|$)/, "") || "/";
       const compactSegment = (segment) => {
@@ -114,7 +116,7 @@ const initialLang = saved === "zh" || saved === "ja" || saved === "en" ? saved :
         const button = document.querySelector("#tableThemeBtn");
         if (button) {
           const t = messages[lang] || messages.en;
-          button.title = tableTheme === "dark" ? t.lightTheme : t.darkTheme;
+          button.title = t.theme;
           button.setAttribute("aria-label", button.title);
         }
       };
@@ -126,12 +128,18 @@ const initialLang = saved === "zh" || saved === "ja" || saved === "en" ? saved :
         const summaryGrid = document.querySelector("#summaryGrid"); if (summaryGrid) summaryGrid.innerHTML = (data.summary?.length ? data.summary : [{ event: "", count: 0 }]).map((row) => `<div class="summary-card"><span>${t.events[row.event] || (row.event ? row.event : t.empty)}</span><strong>${row.count}</strong></div>`).join("");
         const rows = document.querySelector("#eventRows"); if (!rows) return; rows.innerHTML = data.events?.length ? data.events.map((row) => `<tr><td title="${escapeHtml(displayPath(row.path))}">${escapeHtml(compactPath(row.path))}</td><td>${escapeHtml(displayTime(row.createdAt))}</td><td>${escapeHtml(row.ip || "-")}</td><td><span>${escapeHtml(displayRegion(row.region, row.country))}</span></td></tr>`).join("") : `<tr><td colspan="4">${t.empty}</td></tr>`;
       };
-      tableTheme = localStorage.getItem("rp_table_theme") === "light" ? "light" : "dark";
+      tableTheme = page.dataset.theme || "default";
       apply();
       if (!valid(cookieValue)) fetch("/api/public/geo").then((response) => response.json()).then((data) => { if (data?.ok && valid(data.lang)) { lang = data.lang; document.cookie = `rp_l=${encodeURIComponent(lang)}; Path=/; Max-Age=31536000; SameSite=Lax`; apply(); } }).catch(() => undefined);
       const form = document.querySelector("#tableLoginForm"); form?.addEventListener("submit", async (event) => { event.preventDefault(); const password = new FormData(form).get("password"); const response = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }) }); if (response.ok) location.reload(); else document.querySelector("#tableLoginStatus").textContent = (messages[lang] || messages.en).wrong; });
       document.querySelector("#tableRefresh")?.addEventListener("click", () => location.reload());
-      document.querySelector("#tableThemeBtn")?.addEventListener("click", () => { tableTheme = tableTheme === "dark" ? "light" : "dark"; localStorage.setItem("rp_table_theme", tableTheme); applyTheme(); });
+      document.querySelector("#tableThemeBtn")?.addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        if (button instanceof HTMLButtonElement) button.disabled = true;
+        const response = await fetch("/api/admin/theme", { method: "POST" });
+        if (response.ok || response.status === 401) location.reload();
+        else if (button instanceof HTMLButtonElement) button.disabled = false;
+      });
     })();
   </script>
   <style>

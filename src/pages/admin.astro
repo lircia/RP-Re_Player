@@ -19,16 +19,18 @@ import {
 import SiteShell from "../layouts/SiteShell.astro";
 import { getEnv } from "@lib/cloudflare";
 import { isAdmin } from "@lib/admin";
+import { getVisitorTheme, visitorThemeLabels, visitorThemes } from "@lib/theme";
 
 const env = await getEnv(Astro);
 const loggedIn = await isAdmin(Astro.request, env);
+const visitorTheme = await getVisitorTheme(env);
 const siteName = env.N?.trim() || "Re-Player";
 ---
 
 <SiteShell title="Admin" pageBackground="admin">
   {
     !loggedIn ? (
-      <main class="login-screen">
+      <main class="login-screen" data-theme={visitorTheme}>
         <label class="language-box login-language">
           <Languages size={18} aria-hidden="true" />
           <span class="sr-only" data-i18n="language">Language</span>
@@ -60,7 +62,7 @@ const siteName = env.N?.trim() || "Re-Player";
         </section>
       </main>
     ) : (
-      <div class="admin-app">
+      <div class="admin-app" data-theme={visitorTheme}>
         <header class="admin-topbar">
           <div class="app-brand" aria-label={siteName}>
             <span class="app-brand-mark">RP</span>
@@ -72,10 +74,15 @@ const siteName = env.N?.trim() || "Re-Player";
           <div class="admin-topbar-actions">
             <button id="mobileAdminTreeToggle" class="icon-button mobile-admin-tree-toggle" type="button" aria-label="Open storage" aria-controls="adminSidebar" aria-expanded="false"><Folder size={18} /></button>
             {env.R302?.trim() === "1" && <a class="icon-button" href="/302" title="302 redirects" data-i18n-title="redirectMounts" aria-label="302 redirects"><ArrowLeftRight size={18} /><span class="sr-only" data-i18n="redirectMounts">302 redirects</span></a>}
-            <button id="visitorThemeBtn" class="admin-theme-toggle" type="button" title="Visitor theme">
+            <label class="admin-theme-toggle admin-theme-select" title="Visitor theme">
               <Palette size={16} aria-hidden="true" />
-              <span id="visitorThemeLabel">Visitor theme: Default</span>
-            </button>
+              <span class="sr-only" data-i18n="visitorTheme">Visitor theme</span>
+              <select id="visitorThemeSelect" aria-label="Visitor theme">
+                {visitorThemes.map((theme) => (
+                  <option value={theme} selected={theme === visitorTheme}>{visitorThemeLabels[theme]}</option>
+                ))}
+              </select>
+            </label>
             <label class="language-box">
               <Languages size={18} aria-hidden="true" />
               <span class="sr-only" data-i18n="language">Language</span>
@@ -284,16 +291,16 @@ const siteName = env.N?.trim() || "Re-Player";
 
     type Lang = keyof typeof c;
     type Item = { id: string; name: string; path: string; url: string; kind: "video" | "audio" | "image" | "file"; description?: string; poster?: string; sub?: string; embeddedMulti?: boolean; h5Player?: "playsvideo" | "movi" | "vplayer" | "select"; lrc?: string; lrc2?: string };
-    type VisitorTheme = "default" | "gray";
+    type VisitorTheme = "default" | "ant" | "light" | "dark" | "irao" | "atoe";
     let lang: Lang = "en";
     let items: Item[] = [];
     let currentFolder = "/root";
-    let visitorTheme: VisitorTheme = "default";
+    let visitorTheme: VisitorTheme = ((document.querySelector("#visitorThemeSelect") as unknown as HTMLSelectElement | null)?.value as VisitorTheme) || "default";
     const expandedFolders = new Set<string>(["/root"]);
     const themeNames: Record<Lang, Record<VisitorTheme, string>> = {
-      en: { default: "Default", gray: "Light Gray" },
-      zh: { default: "默认", gray: "浅灰" },
-      ja: { default: "デフォルト", gray: "ライトグレー" }
+      en: { default: "Default (legacy)", ant: "Ant", light: "Light", dark: "Dark", irao: "Irao", atoe: "Atoe" },
+      zh: { default: "默认（旧版）", ant: "Ant", light: "浅色", dark: "深色", irao: "Irao", atoe: "Atoe" },
+      ja: { default: "デフォルト（旧）", ant: "Ant", light: "ライト", dark: "ダーク", irao: "Irao", atoe: "Atoe" }
     };
     const e: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
     const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (x) => e[x]);
@@ -316,12 +323,16 @@ const siteName = env.N?.trim() || "Re-Player";
     };
 
     function renderThemeControl() {
-      const button = document.querySelector<HTMLButtonElement>("#visitorThemeBtn");
-      const label = document.querySelector<HTMLElement>("#visitorThemeLabel");
-      if (!button || !label) return;
+      const select = document.querySelector("#visitorThemeSelect") as unknown as HTMLSelectElement | null;
+      if (!select) return;
+      select.value = visitorTheme;
+      select.querySelectorAll("option").forEach((option) => {
+        const key = option.value as VisitorTheme;
+        if (themeNames[lang][key]) option.textContent = themeNames[lang][key];
+      });
       const value = `${t("visitorTheme")}: ${themeNames[lang][visitorTheme]}`;
-      label.textContent = value;
-      button.title = value;
+      select.title = value;
+      select.setAttribute("aria-label", value);
     }
 
     function applyLanguage() {
@@ -608,7 +619,7 @@ const siteName = env.N?.trim() || "Re-Player";
     });
 
     document.querySelector("#refreshLinks")?.addEventListener("click", () => loadLinks().catch((error) => set(document.querySelector("#adminStatus") as HTMLElement | null, error.message, "error")));
-    const themeButton = document.querySelector<HTMLButtonElement>("#visitorThemeBtn");
+    const themeSelect = document.querySelector("#visitorThemeSelect") as unknown as HTMLSelectElement | null;
     async function readThemeResponse(response: Response) {
       const text = await response.text();
       let data: { ok?: boolean; theme?: VisitorTheme; error?: string; details?: unknown } = {};
@@ -627,27 +638,33 @@ const siteName = env.N?.trim() || "Re-Player";
       return { theme };
     }
     async function loadVisitorTheme() {
-      if (!themeButton) return;
+      if (!themeSelect) return;
       const response = await fetch("/api/admin/theme");
       if (response.status === 401) return location.reload();
       const data = await readThemeResponse(response);
       visitorTheme = data.theme;
       renderThemeControl();
     }
-    themeButton?.addEventListener("click", async () => {
+    themeSelect?.addEventListener("change", async () => {
       const status = document.querySelector<HTMLElement>("#adminStatus");
-      themeButton.disabled = true;
+      const nextTheme = themeSelect.value as VisitorTheme;
+      themeSelect.disabled = true;
       try {
-        const response = await fetch("/api/admin/theme", { method: "POST" });
+        const response = await fetch("/api/admin/theme", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ theme: nextTheme })
+        });
         if (response.status === 401) return location.reload();
         const data = await readThemeResponse(response);
         visitorTheme = data.theme;
         renderThemeControl();
         set(status, `${t("themeChanged")}: ${themeNames[lang][visitorTheme]}`, "ok");
+        location.reload();
       } catch (error) {
         set(status, error instanceof Error ? error.message : t("themeFailed"), "error");
       } finally {
-        themeButton.disabled = false;
+        themeSelect.disabled = false;
       }
     });
     document.querySelector("#logoutBtn")?.addEventListener("click", async () => {

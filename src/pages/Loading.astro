@@ -360,6 +360,55 @@ import SiteShell from "../layouts/SiteShell.astro";
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
+
+    :global(body.theme-modern) {
+      background: var(--rp-page);
+    }
+
+    :global(body.theme-modern) .loading-screen {
+      --ink: var(--rp-ink);
+      --muted: var(--rp-muted);
+      --paper: var(--rp-surface);
+      --scene: var(--rp-surface-soft);
+      --accent: var(--rp-accent-dark);
+      color: var(--rp-ink);
+      background: var(--rp-surface);
+      box-shadow: none;
+    }
+
+    :global(body.theme-modern) .loading-screen[data-lang] {
+      --accent: var(--rp-accent-dark);
+    }
+
+    :global(body.theme-modern) .loading-scene {
+      background: var(--rp-surface-soft);
+    }
+
+    :global(body.theme-modern) .loading-scene::after {
+      background: var(--rp-line);
+    }
+
+    :global(body.theme-modern) .loading-brand-name span,
+    :global(body.theme-modern) .loading-tool-label,
+    :global(body.theme-modern) .loading-menu-item::after {
+      background: var(--rp-ink);
+    }
+
+    :global(body.theme-modern) .loading-brand-meta,
+    :global(body.theme-modern) .loading-group,
+    :global(body.theme-modern) .loading-menu-cn {
+      color: var(--rp-muted);
+    }
+
+    :global(body.theme-modern) .loading-brand-meta {
+      border-color: var(--rp-line-strong);
+    }
+
+    :global(body.theme-modern) .loading-language-popover {
+      border-left-color: var(--rp-accent);
+      background: color-mix(in srgb, var(--rp-surface) 96%, transparent);
+      box-shadow: var(--rp-shadow);
+    }
   </style>
 
   <script>

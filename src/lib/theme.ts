@@ -1,8 +1,26 @@
 import type { AppEnv } from "./cloudflare";
 import { THEME_KV_KEY, usesKvForPseudoAndTheme } from "./storage";
 
-export const visitorThemes = ["default", "gray"] as const;
+export const visitorThemes = ["default", "ant", "light", "dark", "irao", "atoe"] as const;
 export type VisitorTheme = (typeof visitorThemes)[number];
+
+export const themeFavicons: Record<VisitorTheme, string> = {
+  default: "/favicon.svg",
+  ant: "/favicons/ant.svg",
+  light: "/favicons/light.svg",
+  dark: "/favicons/dark.svg",
+  irao: "/favicons/irao.svg",
+  atoe: "/favicon.svg"
+};
+
+export const visitorThemeLabels: Record<VisitorTheme, string> = {
+  default: "Default (legacy)",
+  ant: "Ant",
+  light: "Light",
+  dark: "Dark",
+  irao: "Irao",
+  atoe: "Atoe"
+};
 
 const legacyThemes: Record<string, VisitorTheme> = {
   blue: "default",
@@ -11,14 +29,24 @@ const legacyThemes: Record<string, VisitorTheme> = {
   azure: "default",
   tech: "default",
   newblue: "default",
-  lightgray: "gray",
-  "light-gray": "gray"
+  gray: "dark",
+  lightgray: "dark",
+  "light-gray": "dark",
+  emby: "atoe"
 };
 
 export function normalizeVisitorTheme(value: unknown): VisitorTheme {
   const theme = String(value || "").toLowerCase();
   if (visitorThemes.includes(theme as VisitorTheme)) return theme as VisitorTheme;
   return legacyThemes[theme] || "default";
+}
+
+export function themeFavicon(theme: VisitorTheme): string {
+  return themeFavicons[theme] || themeFavicons.default;
+}
+
+export function isModernVisitorTheme(theme: VisitorTheme): boolean {
+  return theme === "ant" || theme === "light" || theme === "dark" || theme === "irao";
 }
 
 async function ensureThemeTable(env: AppEnv) {
