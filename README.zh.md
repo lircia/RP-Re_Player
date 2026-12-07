@@ -8,7 +8,7 @@
 
 **基于 Astro + Cloudflare Workers 的链接型媒体库**
 
-[English](README.md) · 简体中文 · [日本語](README.ja.md)
+[English](README.en.md) · 简体中文 · [日本語](README.ja.md) · [Latina](README.md)
 
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
@@ -30,8 +30,6 @@ Re Player 是一个**基于链接的媒体库**：管理员在后台将外部视
 >
 > 项目包含 `movi-player` 0.4.1，该组件采用 Apache License 2.0，并同时包含其列出的第三方组件许可证。具体版权和许可证说明请查看 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 以及附带的 [movi-player 许可证原文](THIRD-PARTY-NOTICES)。
 >
-> H5 难以播放模式还包含 `playsvideo` 0.4.7（MIT）和 `@vplayer/react` 0.4.5。当前 VPlayer 仓库和 npm 包均未声明许可证；分发包含 VPlayer 的构建版本前请先核实授权，详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
-
 ## 🚀 快速开始
 
 ### 环境要求
@@ -73,6 +71,7 @@ npm run cf:deploy
 - **🔒 密码保护**：`/admin` 后台与 `/table` 统计页均需管理员密码
 - **💾 D1 持久化**：无 D1 时自动回退内存存储
 - **📈 Umami 统计**：可选接入 [Umami](https://umami.is) 分析
+- **🔌 远程 API**：通过 `/api/v1` 和 API 密钥管理挂载；详见 API 文档
 
 ## 🌐 公开路由
 
@@ -87,8 +86,13 @@ npm run cf:deploy
 | `/table` | 访客统计页（需管理员密码） |
 | `/admin` | 管理后台（伪挂载、主题、设置） |
 | `/302` | 302 跳转管理页；仅在 `R302=1` 时开放 |
+| `/api/v1` | 远程挂载 API；详见 [API_zh.md](API_zh.md) |
 
 `Tree` 与 `Local` 同层级，但在常规 Local 列表中不显示；请在管理后台将文件夹注册为 `/tree`。
+
+## 🔌 API
+
+`/api/v1` 提供伪挂载的远程列出、查看、删除和添加操作。接口默认开启，并使用 `API` 密钥列表鉴权。接口地址、请求字段、示例与错误码请查看 [API_zh.md](API_zh.md)。
 
 ## ☁️ Cloudflare D1
 
@@ -125,6 +129,8 @@ D1 绑定名必须保持为 `D1`。另需在 Cloudflare 环境绑定一个名为
 | `PI` | 可选的 HTTP(S) 网页图标 URL，默认空；加载失败时回退到 `/favicon.svg` |
 | `VA` | 控制访客页左上角品牌显示：`0` 隐藏图标和文字，`1` 只显示图标，`1.5` 只显示文字，`2` 两者都显示；默认 `2`，无效值按 `2` 处理 |
 | `P` | 管理员密码 |
+| `V1` | 控制 `/api/v1`：`true`（默认）、空值或未设置时开启；`false` 时关闭 |
+| `API` | 以逗号分隔的 API 密钥，例如 `aress,oprt`；为空或未设置时表示未配置密钥，API 请求返回 `502` |
 | `R302` | 控制跳转挂载功能和 `/302` 管理页：`1` 开启；`0` 或空值关闭，默认 `0` |
 | `T` | 控制中国云服务商跳转；除值为 `0`、`false`、`off`、`no` 或 `disabled` 外默认开启 |
 | `RP_HTTP_PORT` | 本地 HTTP 监听端口，默认 `12067` |
@@ -195,9 +201,14 @@ RP-Re_Player
 ├── LICENSE                     # 主项目许可证（MIT）
 ├── Local.cmd                   # 仅本机启动脚本
 ├── THIRD-PARTY-NOTICES         # 第三方声明
-├── README.md                   # 英文说明
-├── README.zh-CN.md             # 中文说明
+├── README.md                   # 拉丁语说明
+├── README.en.md                # 英文说明
+├── README.zh.md                # 中文说明
 ├── README.ja.md                # 日文说明
+├── API.md                      # 拉丁语 API 文档
+├── API_en.md                   # 英文 API 文档
+├── API_zh.md                   # 中文 API 文档
+├── API_jp.md                   # 日文 API 文档
 ├── astro.config.mjs            # Astro 配置
 ├── wrangler.toml               # Cloudflare 配置
 └── package.json                # 项目依赖
@@ -209,9 +220,8 @@ RP-Re_Player
 - [JASSUB](https://github.com/ThaUnknown/jassub) / [libass](https://github.com/libass/libass) — ASS 字幕渲染
 - [movi-player](https://github.com/MrUjjwalG/movi-player) — 媒体播放器
 - [PlaysVideo](https://github.com/kzahel/playsvideo) — 可选的 H5 难以播放视频处理
-- [VPlayer](https://github.com/tgdrive/vplayer) — 可选的 React 视频播放器
 - [Umami](https://umami.is) — 可选网站分析
 
 ## ⚖️ 许可证说明
 
-Re Player 自有源代码采用 [MIT 许可证](LICENSE)。第三方依赖分别遵循各自许可证：`movi-player` 0.4.1 采用 Apache License 2.0，`playsvideo` 0.4.7 采用 MIT。当前 VPlayer 上游仓库及 npm 包未声明许可证，因此包含 VPlayer 的构建版本是否可再分发尚未核实。重新分发前请阅读 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+Re Player 自有源代码采用 [MIT 许可证](LICENSE)。第三方依赖分别遵循各自许可证：`movi-player` 0.4.1 采用 Apache License 2.0，`playsvideo` 0.4.7 采用 MIT。重新分发前请阅读 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

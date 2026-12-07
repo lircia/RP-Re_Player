@@ -287,7 +287,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
               style={`--movi-subtitle-size: ${moviSubtitleSize};`}
               fallback="native"
             ></movi-player>
-            <div id="vplayerHost" class="vplayer-host" hidden></div>
             <div id="videoControls" class="video-controls" style={`--player-glass-opacity: ${playerGlassOpacity};`}>
               <label class="video-seek">
                 <span class="sr-only" data-i18n="seek">Seek</span>
@@ -416,7 +415,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
                   <option value="default" data-i18n="playerDefault">RP-default</option>
                   <option value="playsvideo">PlaysVideo</option>
                   <option value="movi">Movi Player</option>
-                  <option value="vplayer">VPlayer</option>
                 </select>
               </label>
               <span id="lyricsBadge" class="media-badge subtitle-badge" hidden>
@@ -659,15 +657,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       isDefault: boolean;
     };
     type SubtitleSelection = "off" | "external" | `embedded:${number}`;
-    type VideoBackend = "default" | "playsvideo" | "movi" | "vplayer";
+    type VideoBackend = "default" | "playsvideo" | "movi";
     type VideoSubtitleOption = { id: number; label: string; index: number; language?: string; isDefault?: boolean };
-    type VPlayerSubtitleRemote = {
-      setActiveSubtitle: (track: { id: string; label: string; lang: string; embedded: true } | null) => void;
-    };
-    type VPlayerSubtitleEngine = {
-      selectSubtitleTrack: (id: string | null) => void;
-      on: (event: string, handler: (detail: any) => void) => () => void;
-    };
     type MediaItem = {
       id?: string;
       name: string;
@@ -679,7 +670,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       poster?: string;
       sub?: string;
       embeddedMulti?: boolean;
-      h5Player?: "playsvideo" | "movi" | "vplayer" | "select";
+      h5Player?: "playsvideo" | "movi" | "select";
       lrc?: string;
       lrc2?: string;
       isDir?: boolean;
@@ -699,13 +690,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       playsVideoEngine: PlaysVideoEngine | null;
       videoBackend: VideoBackend;
       playsVideoTracks: VideoSubtitleOption[];
-      vplayerTracks: VideoSubtitleOption[];
-      vplayerEngine: VPlayerSubtitleEngine | null;
-      vplayerRemote: VPlayerSubtitleRemote | null;
-      vplayerUnsubscribe: { unsubscribe: () => void } | null;
       nativeEmbeddedSubtitle: EmbeddedSubtitle | null;
-      vplayerRoot: { unmount: () => void } | null;
-      vplayerVideo: HTMLVideoElement | null;
       moviSubtitleTracks: MoviSubtitleTrack[];
       moviSubtitleFonts: Uint8Array[];
       moviSubtitleRenderer: MoviAssRenderer | null;
@@ -734,13 +719,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       playsVideoEngine: null,
       videoBackend: "default",
       playsVideoTracks: [],
-      vplayerTracks: [],
-      vplayerEngine: null,
-      vplayerRemote: null,
-      vplayerUnsubscribe: null,
       nativeEmbeddedSubtitle: null,
-      vplayerRoot: null,
-      vplayerVideo: null,
       moviSubtitleTracks: [],
       moviSubtitleFonts: [],
       moviSubtitleRenderer: null,
@@ -775,7 +754,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       videoFrame: document.querySelector<HTMLElement>("#videoFrame")!,
       video: document.querySelector<HTMLVideoElement>("#videoPlayer")!,
       movi: document.querySelector<MoviElement>("#moviVideo")!,
-      vplayerHost: document.querySelector<HTMLElement>("#vplayerHost")!,
       videoControls: document.querySelector<HTMLElement>("#videoControls")!,
       playToggle: document.querySelector<HTMLButtonElement>("#playToggle")!,
       playIcon: document.querySelector<HTMLElement>("#playIcon")!,
@@ -929,12 +907,11 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     function activeVideo(): VideoMedia {
       if (s.videoBackend === "movi") return d.movi;
-      if (s.videoBackend === "vplayer" && s.vplayerVideo) return s.vplayerVideo;
       return d.video;
     }
 
     function ownsVideoControls() {
-      return s.moviActive || s.videoBackend === "vplayer";
+      return s.moviActive;
     }
 
     function activeMedia(): VideoMedia | HTMLAudioElement | null {
@@ -1946,7 +1923,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       await destroyVideoSubtitle();
       destroyPlaysVideo();
       destroyMoviVideo();
-      destroyVPlayer();
       s.videoBackend = "default";
       s.playsVideoTracks = [];
       s.nativeEmbeddedSubtitle = null;
@@ -2014,20 +1990,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.playsVideoEngine = null;
       s.playsVideoActive = false;
       engine?.destroy();
-    }
-
-    function destroyVPlayer() {
-      const root = s.vplayerRoot;
-      s.vplayerRoot = null;
-      s.vplayerVideo = null;
-      s.vplayerEngine = null;
-      s.vplayerRemote = null;
-      s.vplayerUnsubscribe?.unsubscribe();
-      s.vplayerUnsubscribe = null;
-      s.vplayerTracks = [];
-      root?.unmount();
-      d.vplayerHost.replaceChildren();
-      d.vplayerHost.hidden = true;
     }
 
     function releaseMoviSource() {
@@ -2194,29 +2156,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       return true;
     }
 
-    async function applyVPlayerSubtitle(request: number, route: number, signal: AbortSignal) {
-      if (!isCurrentItemLoad(request, route, signal) || s.videoBackend !== "vplayer" || !s.vplayerEngine) return false;
-      const remote = s.vplayerRemote;
-      if (!remote) return false;
-      if (s.subtitleSelection === "off") {
-        remote.setActiveSubtitle(null);
-        await destroyVideoSubtitle();
-        return true;
-      }
-      if (s.subtitleSelection === "external") {
-        remote.setActiveSubtitle(null);
-        if (!s.externalSubtitleRaw?.trim()) return false;
-        await installVideoSubtitle(s.externalSubtitleRaw, request, route, signal);
-        return true;
-      }
-      const id = embeddedSubtitleIndex(s.subtitleSelection);
-      const track = s.vplayerTracks.find((candidate) => candidate.id === id);
-      if (!track) return false;
-      await destroyVideoSubtitle();
-      remote.setActiveSubtitle({ id: `embedded:${track.id}`, label: track.label, lang: track.language || "und", embedded: true });
-      return true;
-    }
-
     async function applyDefaultSubtitle(request: number, route: number, signal: AbortSignal) {
       if (!isCurrentItemLoad(request, route, signal) || s.videoBackend !== "default") return false;
       await destroyVideoSubtitle();
@@ -2232,7 +2171,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     async function applySelectedVideoSubtitle(request: number, route: number, signal: AbortSignal) {
       if (s.videoBackend === "playsvideo") return applyPlaysVideoSubtitle(request, route, signal);
       if (s.videoBackend === "default") return applyDefaultSubtitle(request, route, signal);
-      if (s.videoBackend === "vplayer") return applyVPlayerSubtitle(request, route, signal);
       return applyMoviSubtitle(request, route, signal);
     }
 
@@ -2257,8 +2195,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         ? s.moviSubtitleTracks.map((track, index) => ({ id: track.id, index, label: subtitleTrackLabel(track, index) }))
         : s.videoBackend === "playsvideo"
           ? s.playsVideoTracks
-          : s.videoBackend === "vplayer"
-            ? s.vplayerTracks
           : s.videoBackend === "default" && s.nativeEmbeddedSubtitle
             ? [{ id: 0, index: 0, label: s.nativeEmbeddedSubtitle.label }]
             : [];
@@ -2775,7 +2711,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       d.videoFrame.dataset.backend = "native";
       d.video.hidden = false;
       d.movi.hidden = true;
-      d.vplayerHost.hidden = true;
       d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
 
       try {
@@ -2798,156 +2733,15 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       return shouldPlay ? startVideoPlayback(request, route, signal) : true;
     }
 
-    async function loadVPlayer(item: MediaItem, request: number, route: number, signal: AbortSignal, shouldPlay: boolean) {
-      if (!item.url) throw new Error(t("playFailed"));
-      const [reactDom, react, playerModule, coreModule] = await Promise.all([
-        import("react-dom/client"),
-        import("react"),
-        import("@vplayer/react"),
-        import("@vplayer/core"),
-        import("@vplayer/react/player.css")
-      ]).then(([dom, reactRuntime, player, core]) => [dom, reactRuntime, player, core] as const);
-      if (!isCurrentItemLoad(request, route, signal)) return false;
-      s.videoBackend = "vplayer";
-      s.moviActive = false;
-      s.playsVideoActive = false;
-      s.playsVideoTracks = [];
-      s.moviSubtitleTracks = [];
-      s.moviExternalSubtitle = null;
-      s.vplayerTracks = [];
-      d.videoFrame.dataset.backend = "vplayer";
-      d.video.hidden = true;
-      d.movi.hidden = true;
-      d.vplayerHost.hidden = false;
-
-      let subtitleRaw = "";
-      if (item.sub) {
-        try {
-          subtitleRaw = await loadExternalVideoSubtitle(item, signal);
-        } catch (error) {
-          if (signal.aborted) throw error;
-          console.warn("Could not load external video subtitle for VPlayer.", error);
-        }
-      }
-      if (!isCurrentItemLoad(request, route, signal)) return false;
-      const options = {
-        src: item.url,
-        title: item.name,
-        poster: item.poster || "/poster.svg",
-        subtitles: [],
-        embeddedTracks: true,
-        persistPreferences: false,
-        engine: (video: HTMLVideoElement) => {
-          const engine = new coreModule.MatroskaMediaEngine(video, {
-            src: item.url!,
-            locale: s.lang === "zh" ? "zh-CN" : s.lang === "ja" ? "ja" : "en",
-            trackName: (index: number) => `${t("subtitleTrack")} ${index + 1}`
-          });
-          s.vplayerEngine = engine;
-          engine.on("tracks", (detail: { subtitleTracks?: Array<{ id: string; label: string; lang?: string; unsupported?: boolean }> }) => {
-            if (!isCurrentItemLoad(request, route, signal) || s.vplayerEngine !== engine) return;
-            s.vplayerTracks = (detail.subtitleTracks || []).filter((track) => !track.unsupported).flatMap((track, index) => {
-              const id = Number(track.id.replace(/^embedded:/, ""));
-              return Number.isInteger(id) ? [{ id, index, label: track.label, language: track.lang }] : [];
-            });
-            if (s.subtitleSelection === "off" && !s.externalSubtitleRaw) {
-              const first = s.vplayerTracks[0];
-              if (first) {
-                s.subtitleSelection = `embedded:${first.id}`;
-                s.vplayerRemote?.setActiveSubtitle({
-                  id: `embedded:${first.id}`,
-                  label: first.label,
-                  lang: first.language || "und",
-                  embedded: true
-                });
-              }
-            }
-            renderSubtitleOptions();
-          });
-          return engine;
-        },
-        autoPlay: false,
-        defaultHotkeys: false,
-        captionSettingsMenu: false,
-        lang: s.lang === "zh" ? "zh-CN" : s.lang === "ja" ? "ja" : "en",
-        captionSettings: {
-          fontSize: "medium",
-          fontScale: 92,
-          fontFamily: "sans",
-          textColor: "#CCFFFF",
-          textOpacity: 1,
-          backgroundColor: "#000000",
-          backgroundOpacity: 0.3,
-          edgeStyle: "shadow",
-          edgeColor: "#000000",
-          position: 2,
-          lineHeight: 1.2,
-          delay: 0
-        }
-      };
-      function PlayerRemoteBridge() {
-        const { instance } = playerModule.usePlayerContext();
-        s.vplayerRemote = instance.remote;
-        s.vplayerUnsubscribe?.unsubscribe();
-        s.vplayerUnsubscribe = instance.store.subscribe(() => {
-          if (s.videoBackend !== "vplayer" || !s.current?.embeddedMulti) return;
-          const active = instance.store.state.activeSubtitle;
-          if (active?.embedded && active.id) {
-            const id = Number(active.id.replace(/^embedded:/, ""));
-            if (Number.isInteger(id) && s.vplayerTracks.some((track) => track.id === id)) {
-              s.subtitleSelection = `embedded:${id}`;
-            }
-          } else if (s.subtitleSelection.startsWith("embedded:")) {
-            s.subtitleSelection = "off";
-          }
-          renderSubtitleOptions();
-        });
-        return null;
-      }
-      const root = reactDom.createRoot(d.vplayerHost);
-      s.vplayerRoot = root;
-      root.render(react.createElement(playerModule.PlayerProvider as any, {
-        options,
-        captionSettingsMenu: false
-      }, react.createElement(react.Fragment, null,
-        react.createElement(PlayerRemoteBridge),
-        react.createElement(playerModule.DefaultVideoLayout)
-      )));
-
-      const waitForElement = async () => {
-        for (let attempt = 0; attempt < 100; attempt += 1) {
-          if (!isCurrentItemLoad(request, route, signal)) return null;
-          const media = d.vplayerHost.querySelector("video");
-          if (media) return media;
-          await new Promise((resolve) => window.setTimeout(resolve, 20));
-        }
-        throw new Error(t("playFailed"));
-      };
-      const media = await waitForElement();
-      if (!media) return false;
-      s.vplayerVideo = media;
-      bindVideoEvents(media);
-      await waitForVideoMetadata(media, signal);
-      if (!isCurrentItemLoad(request, route, signal)) return false;
-      s.externalSubtitleRaw = subtitleRaw;
-      s.moviExternalSubtitle = subtitleRaw.trim() ? "external-ass" : null;
-      s.subtitleSelection = subtitleRaw.trim() ? "external" : "off";
-      renderSubtitleOptions();
-      if (s.subtitleSelection === "external") await applyVPlayerSubtitle(request, route, signal);
-      return shouldPlay ? startVideoPlayback(request, route, signal) : true;
-    }
-
     async function loadMoviVideo(item: MediaItem, request: number, route: number, signal: AbortSignal, backend: VideoBackend, shouldPlay = true) {
       if (!item.url) throw new Error(t("playFailed"));
       if (backend === "default") return loadDefaultVideo(item, request, route, signal, shouldPlay);
-      if (backend === "vplayer") return loadVPlayer(item, request, route, signal, shouldPlay);
       if (backend === "playsvideo") {
         s.videoBackend = "playsvideo";
         s.moviActive = false;
         d.videoFrame.dataset.backend = "playsvideo";
         d.video.hidden = false;
         d.movi.hidden = true;
-        d.vplayerHost.hidden = true;
         d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
         s.moviExternalSubtitle = null;
         s.externalSubtitleRaw = null;
@@ -2981,7 +2775,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       d.videoFrame.dataset.backend = "movi";
       d.video.hidden = true;
       d.movi.hidden = false;
-      d.vplayerHost.hidden = true;
       installMoviSubtitleStyle();
       d.movi.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
 
@@ -3095,7 +2888,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     async function changeVideoBackend(value: string) {
       if (!s.current?.embeddedMulti || s.current.h5Player !== "select") return;
-      const backend: VideoBackend = value === "playsvideo" || value === "movi" || value === "vplayer" ? value : "default";
+      const backend: VideoBackend = value === "playsvideo" || value === "movi" ? value : "default";
       if (backend === s.videoBackend) return;
       const item = s.current;
       const previousMedia = activeVideo();
@@ -3111,7 +2904,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       await destroyVideoSubtitle();
       destroyPlaysVideo();
       destroyMoviVideo();
-      destroyVPlayer();
       d.video.pause();
       d.video.removeAttribute("src");
       d.video.load();
@@ -3494,8 +3286,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     });
     d.fullscreenToggle.addEventListener("click", () => toggleFullscreen().catch(() => undefined));
     const isMoviEventTarget = (target: EventTarget | null) => s.moviActive && (target === d.movi || (target instanceof Node && d.movi.contains(target)));
-    const isVPlayerEventTarget = (target: EventTarget | null) => s.videoBackend === "vplayer" && target instanceof Node && d.vplayerHost.contains(target);
-    const isManagedPlayerTarget = (target: EventTarget | null) => isMoviEventTarget(target) || isVPlayerEventTarget(target);
+    const isManagedPlayerTarget = isMoviEventTarget;
     d.videoFrame.addEventListener("click", (event) => {
       // Movi owns its controls for H5-difficult files. Events from its shadow
       // tree are retargeted to the custom element, so do not let the page-level

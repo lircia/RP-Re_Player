@@ -1,0 +1,219 @@
+<p align="center">
+  <img src="public/favicon.svg" width="120" alt="Re Player logo" />
+</p>
+
+<div align="center">
+
+# 🎬 Re Player API (v1)
+
+**API administrationis appositionum remotarum pro Re Player**
+
+[Latina](API.md) · [English](API_en.md) · [简体中文](API_zh.md) · [日本語](API_jp.md)
+
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
+
+</div>
+
+---
+
+## 📝 De API
+
+`/api/v1` pseudo-appositiones in bibliotheca instrumentorum administrat. Responsa omnia JSON sunt. API ex more activa est et una aut pluribus clavibus API tuta.
+
+| Variabilis | Descriptio |
+| --- | --- |
+| `V1` | `true` (praedefinitum), vacuum aut absens `/api/v1` permittit; `false` id prohibet et HTTP 404 reddit |
+| `API` | Claves virgula separatae, exempli gratia `aress,oprt`; utraque clavis accipitur. Vacuum aut absens significat nullam clavem configuratam esse, et omnis petitio API HTTP 502 reddit |
+
+> [!NOTE]
+> `add` recordum appositionis creat et `delete` recordum appositionis huius situs tollit. Neutra operatio fasciculum ad URL superiorem onerat aut delet.
+
+## 🔐 Authenticatio
+
+Clavem configuratam in alterutro capite petitionis mitte:
+
+| Caput | Exemplum |
+| --- | --- |
+| `Authorization` | `Bearer aress` |
+| `X-API-Key` | `aress` |
+
+```bash
+curl -H "Authorization: Bearer aress" \
+  "https://your-site.example/api/v1/list"
+```
+
+| Status | Significatio |
+| --- | --- |
+| `401` | Clavis API deest aut nulli clavi configuratae congruit |
+| `404` | `V1=false`; API prohibita est |
+| `502` | Variabilis `API` vacua aut absens est, ergo nulla clavis configurata est |
+
+## 📋 Appositiones enumerare
+
+`GET /api/v1/list` solum nomina fasciculorum appositorum reddit. Viae, URL et alia metadata non includuntur.
+
+`POST /api/v1/list` etiam accipitur pro clientibus qui petitiones `GET` mittere non possunt.
+
+```bash
+curl -H "Authorization: Bearer aress" \
+  "https://your-site.example/api/v1/list"
+```
+
+```json
+{
+  "ok": true,
+  "total": 3,
+  "names": [
+    "cover.jpg",
+    "movie.mp4",
+    "song.flac"
+  ]
+}
+```
+
+Nomina ordine viarum redeunt. Idem nomen fasciculi pluries apparere potest cum in diversis directoris apponitur. Quia index sola nomina continet, puncta terminalia inspectionis et deletionis etiam `name` accipiunt; cum plures appositiones idem nomen habent, `path` aut `id` utere.
+
+## 🔎 Appositionem inspicere
+
+`GET /api/v1/view` plenum recordum unius appositionis reddit. Eam `path`, `id` aut `name` designa:
+
+```bash
+curl -H "Authorization: Bearer aress" \
+  "https://your-site.example/api/v1/view?path=/root/movies/movie.mp4"
+```
+
+```bash
+curl -H "Authorization: Bearer aress" \
+  "https://your-site.example/api/v1/view?id=2f4a7c9e-1a2b-4c3d-8e9f-0123456789ab"
+```
+
+```bash
+curl -H "Authorization: Bearer aress" \
+  "https://your-site.example/api/v1/view?name=movie.mp4"
+```
+
+`POST /api/v1/view` eadem valores in corpore JSON accipit:
+
+```bash
+curl -X POST -H "Authorization: Bearer aress" \
+  -H "Content-Type: application/json" \
+  --data '{"path":"/root/movies/movie.mp4"}' \
+  "https://your-site.example/api/v1/view"
+```
+
+```json
+{
+  "ok": true,
+  "item": {
+    "id": "2f4a7c9e-1a2b-4c3d-8e9f-0123456789ab",
+    "name": "movie.mp4",
+    "path": "/root/movies/movie.mp4",
+    "url": "https://cdn.example.com/movie.mp4",
+    "kind": "video",
+    "poster": "https://cdn.example.com/movie.jpg",
+    "sub": "https://cdn.example.com/movie.ass",
+    "embeddedMulti": false,
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "downloadUrl": "/api/public/download/movies/movie.mp4"
+  }
+}
+```
+
+Campi optionales ut `description`, `poster`, `sub`, `h5Player`, `lrc` et `lrc2` solum adsunt cum configurantur. `mediaUrl` et `downloadUrl` sunt viae relativae situs.
+
+## 🗑️ Appositionem delere
+
+`DELETE /api/v1/delete` recordum appositionis huius situs tollit. Id `path`, `id` aut `name` in corpore JSON designa:
+
+```bash
+curl -X DELETE -H "Authorization: Bearer aress" \
+  -H "Content-Type: application/json" \
+  --data '{"path":"/root/movies/movie.mp4"}' \
+  "https://your-site.example/api/v1/delete"
+```
+
+`POST /api/v1/delete` etiam accipitur. Responsum recordum sublatum continet:
+
+```json
+{
+  "ok": true,
+  "deleted": {
+    "id": "2f4a7c9e-1a2b-4c3d-8e9f-0123456789ab",
+    "name": "movie.mp4",
+    "path": "/root/movies/movie.mp4",
+    "url": "https://cdn.example.com/movie.mp4",
+    "kind": "video",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "downloadUrl": "/api/public/download/movies/movie.mp4"
+  }
+}
+```
+
+Fasciculus superior non deletur.
+
+## ➕ Appositionem addere
+
+`POST /api/v1/add` recordum appositionis creat. `folder` et `name` viam publicam formant; `url` est address instrumenti externi.
+
+| Campus | Necessarius | Typus | Descriptio |
+| --- | --- | --- | --- |
+| `folder` | Non | string | Directorium destinatum; praedefinitum `/root` |
+| `name` | Ita | string | Nomen fasciculi in bibliotheca ostensum |
+| `url` | Ita | string | URL instrumenti HTTP(S) publicus |
+| `kind` | Non | string | `video`, `audio`, `image` aut `file`; praedefinitum `video` |
+| `description` | Non | string | Descriptio Markdown pro appositionibus `file` |
+| `poster` | Non | string | URL imaginis posticae pro appositionibus non fasciculi |
+| `sub` | Non | string | URL subtitulorum ASS pro appositionibus vimei |
+| `embeddedMulti` | Non | boolean | Exsecutionem difficilem H5 pro vimeo permittit |
+| `h5Player` | Non | string | `playsvideo`, `movi` aut `select` |
+| `lrc` | Non | string | URL lyricorum LRC pro appositionibus soni |
+| `lrc2` | Non | string | URL LRC linguae secundae pro appositionibus soni |
+
+```bash
+curl -X POST -H "Authorization: Bearer aress" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "folder": "/root/movies",
+    "name": "movie.mp4",
+    "url": "https://cdn.example.com/movie.mp4",
+    "kind": "video",
+    "poster": "https://cdn.example.com/movie.jpg",
+    "sub": "https://cdn.example.com/movie.ass"
+  }' \
+  "https://your-site.example/api/v1/add"
+```
+
+Petitio felix HTTP `201` reddit cum item creato in eadem forma ac responsum inspectionis. Si via resultans iam existit, appositio exsistens renovatur.
+
+## 🧾 Errores
+
+Errores validationis et reponendi hoc obiecto JSON utuntur:
+
+```json
+{
+  "ok": false,
+  "error": "name is required."
+}
+```
+
+| Status | Significatio |
+| --- | --- |
+| `201` | Appositio creata est |
+| `400` | Campi desunt aut invalidi sunt, aut via conflictum habet |
+| `401` | Clavis API deest aut invalida est |
+| `404` | API prohibita est, aut item petitum non inventum est |
+| `500` | Scriptura reponendi defecit |
+| `502` | Nulla clavis API in variabili `API` configurata est |
+
+## 🔗 Documenta conexa
+
+- [README Anglicum](README.en.md)
+- [README Sinicum](README.zh.md)
+- [README Iaponicum](README.ja.md)
+- [README Latinum](README.md)

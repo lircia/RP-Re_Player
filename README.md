@@ -6,9 +6,9 @@
 
 # 🎬 Re Player (RP)
 
-**A link-based media library built with Astro, running on Cloudflare Workers**
+**Bibliotheca instrumentorum vinculis innixa, Astro et Cloudflare Workers exstructa**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+[English](README.en.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)
 
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
@@ -19,80 +19,84 @@
 
 ---
 
-## 📝 About
+## 📝 De proiecto
 
-Re Player is a **link-based media library**. An administrator mounts external videos, audio, and images under a virtual `/root` directory, and visitors browse the tree on the left while playing media in the browser player on the right. No storage provider is mounted directly. The project runs on **Astro + Cloudflare Workers**, with no dedicated server required.
+Re Player est **bibliotheca instrumentorum vinculis innixa**. Administrator instrumenta vimea, sonos et imagines externas sub directorio virtuali `/root` apponit, et visitatores arborem ad laevam explorant dum instrumenta in lusore navigatri ad dextram exsequuntur. Nullus horreorum directe apponitur. Proiectum in **Astro + Cloudflare Workers** currit, nullo servo proprio necessario.
 
-**Repository**: [github.com/lircia/RP-Re_Player](https://github.com/lircia/RP-Re_Player)
-
-> [!NOTE]
-> Re Player's original source code is licensed under **MIT**. Third-party components retain their own licenses and notices.
->
-> The project includes `movi-player` 0.4.1, which is distributed under the Apache License 2.0 together with its listed third-party components. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the included [movi-player license text](THIRD-PARTY-NOTICES) for the applicable notices.
->
-> The optional H5-difficult playback backends also include `playsvideo` 0.4.7 (MIT) and `@vplayer/react` 0.4.5. The VPlayer repository/package currently has no declared license; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) before distributing a build that contains it.
-
-## 🚀 Quick Start
-
-### Requirements
-
-- **Node.js ≥ 22** (required by Astro 7)
-- **npm** or **pnpm**
-
-### Run Locally
+**Repositorium**: [github.com/lircia/RP-Re_Player](https://github.com/lircia/RP-Re_Player)
 
 > [!NOTE]
-> Local running through `Local.cmd` in the main repository is incomplete and can only be accessed from the same computer. For access from other devices on your LAN, use this repository's `Local` branch, which is intended for LAN use.
+> Fons originalis Re Player sub **MIT** licentia praebetur. Partes tertiae suas proprias licentias et notationes retinent.
+>
+> Proiectum includit `movi-player` 0.4.1, quod sub Apache License 2.0 una cum partibus tertiis enumeratis distribuitur. Vide [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) et [textum licentiae movi-player](THIRD-PARTY-NOTICES) inclusum pro notationibus applicandis.
+
+## 🚀 Initium celer
+
+### Requisita
+
+- **Node.js ≥ 22** (ab Astro 7 postulatum)
+- **npm** vel **pnpm**
+
+### Cursus localis
+
+> [!NOTE]
+> Cursus localis per `Local.cmd` in repositorio principali imperfectus est et solum ab eodem computatro attingi potest. Pro accessu ab aliis machinis in rete locali, utere ramo `Local` huius repositorii, qui ad usum in rete locali destinatur.
 
 ```bash
 npm install
 npm run local
 ```
 
-By default the service listens at `http://127.0.0.1:12067` over HTTP. Override the port with `RP_HTTP_PORT` if needed. On Debian/Linux, Wrangler's interactive dev UI is disabled.
+Ex more servitium ad `http://127.0.0.1:12067` per HTTP auscultat. Portum `RP_HTTP_PORT` mutare potes. In Debian/Linux, interfacies interactiva dev Wrangler disactivata est.
 
-The default administrator password is `masteradmin`. Open `/admin` manually to sign in; set the environment variable `P` to change the password.
+Prima tessera administratoris est `masteradmin`. Aperi `/admin` manu ut intrare possis; vim variabilem `P` pone ut tesseram mutes.
 
-### Deploy to Cloudflare Workers
+### Dimissio ad Cloudflare Workers
 
 ```bash
 npm run cf:deploy
 ```
 
-No change to Cloudflare's build command is required.
+Nihil mutandum est in mandato aedificationis Cloudflare.
 
-## ✨ Features
+## ✨ Proprietates
 
-- **🎞️ Multi-format playback** — video, audio, and image in one player
-- **🗂️ Link pseudo-mounts** — mount any external media URL under the fixed `/root` path
-- **📝 ASS subtitles** — rendered in-browser with JASSUB/libass plus bundled SC/JP font fallbacks
-- **🎤 LRC lyrics** — real-time synced highlighting with optional bilingual tracks
-- **🌍 Auto language** — IP-based English / 简体中文 / 日本語 selection with manual override
-- **📊 Visitor analytics** — `/table` shows visit, directory, media, and play events
-- **🌗 Five themes** — Default, Retro, Azure, New Blue, Light Gray, switched from one admin button
-- **🔒 Password protected** — both `/admin` and `/table` require the administrator password
-- **💾 D1 persistence** — falls back to in-memory storage when D1 is unavailable
-- **📈 Umami analytics** — optional [Umami](https://umami.is) integration
+- **🎞️ Exsecutio multiformium** — vimea, sonus et imagines in uno lusore
+- **🗂️ Pseudo-appositiones vinculorum** — quodlibet instrumentum externum sub via fixa `/root` appone
+- **📝 Subtituli ASS** — in navigatro per JASSUB/libass redduntur, cum subsidiis fontium SC/JP inclusis
+- **🎤 Lyrica LRC** — illustratio synchronica in tempore reali cum vestigiis bilinguibus optionalibus
+- **🌍 Lingua automatica** — electio Anglica / 简体中文 / Iaponica ex IP, cum mutatione manuali
+- **📊 Analytica visitatorum** — `/table` ostendit eventus visitationum, directoriorum, instrumentorum et exsecutionum
+- **🌗 Quinque themata** — Default, Retro, Azure, New Blue, Light Gray, uno puncto administratoris commutata
+- **🔒 Tuta tessera** — `/admin` et `/table` tesseram administratoris postulant
+- **💾 D1 persistentia** — ad memoriam internam redit cum D1 non adest
+- **📈 Umami analytica** — integratio [Umami](https://umami.is) optionalis
+- **🔌 API remota** — `/api/v1` appositiones cum clavibus API administrat; vide documenta API
 
-## 🌐 Public Routes
+## 🌐 Viae publicae
 
-| Route | Purpose |
+| Via | Propositum |
 | --- | --- |
-| `/` | Entry animation; mobile devices go to `/Local` |
-| `/Re` | Entry animation page (external intro media, then `/Loading`) |
-| `/Loading` | Choose language, then `Start` to enter the visitor page |
-| `/Local` | Regular visitor media library |
-| `/Local/Pash/...` | Regular pseudo-mount display URLs |
-| `/Tree/...` | Native player page for media mounted at `/root/tree` |
-| `/table` | Visitor analytics page (requires the admin password) |
-| `/admin` | Admin console (pseudo-mounts, themes, settings) |
-| `/302` | Redirect mount manager; available when `R302=1` |
+| `/` | Animatio introitus; machinae mobiles ad `/Local` eunt |
+| `/Re` | Pagina animationis introitus (instrumentum externum introductorium, deinde `/Loading`) |
+| `/Loading` | Elige linguam, deinde `Start` ut paginam visitatoris intres |
+| `/Local` | Bibliotheca instrumentorum visitatoris ordinaria |
+| `/Local/Pash/...` | URL pseudo-appositionum ordinariarum |
+| `/Tree/...` | Pagina lusoris nativi pro instrumentis sub `/root/tree` appositis |
+| `/table` | Pagina analyticae visitatorum (tesseram administratoris postulat) |
+| `/admin` | Consolatio administratoris (pseudo-appositiones, themata, optiones) |
+| `/302` | Administrator redirectorum appositionis; praesto est cum `R302=1` |
+| `/api/v1` | API appositionum remotarum; vide [API.md](API.md) |
 
-`Tree` sits at the same level as `Local` but is not shown in the regular Local listing; register a folder as `/tree` in the admin console.
+`Tree` in eodem gradu ac `Local` stat, sed in indice Local ordinario non ostenditur; primum locum ut `/tree` in consola administratoris inscribe.
+
+## 🔌 API
+
+`/api/v1` operationes remotas enumerandi, inspiciendi, delendi et addendi pro pseudo-appositionibus praebet. Ex more activa est et clave `API` tuta. Vide [API.md](API.md) pro punctis terminalibus, campis petitionis, exemplis et codicibus errorum.
 
 ## ☁️ Cloudflare D1
 
-The project already has an active D1 binding in `wrangler.toml`. When deploying to another Cloudflare account, create a D1 database and replace `database_name` and `database_id`:
+Proiectum iam nexum D1 activum in `wrangler.toml` habet. Cum ad alium rationem Cloudflare dimittis, crea basim datorum D1 et substitue `database_name` et `database_id`:
 
 ```toml
 [[d1_databases]]
@@ -101,77 +105,79 @@ database_name = "your-database-name"
 database_id = "your-cloudflare-d1-database-id"
 ```
 
-RP creates and upgrades the following tables automatically:
+RP tabulas sequentes automatice creat et amplificat:
 
-| Table | Purpose |
+| Tabula | Propositum |
 | --- | --- |
-| `rp_pseudo_links` | Pseudo-mount information |
-| `rp_redirect_mounts` | Optional 302 redirect rules |
-| `rp_media_visitors` | Per-visitor media progress and completion stats |
-| `rp_visitor_events` | Visit, directory, media, and play events |
-| `rp_settings` | Persisted environment variables |
-| `rp_visitor_theme` | Public-page visitor theme |
+| `rp_pseudo_links` | Informationes pseudo-appositionum |
+| `rp_redirect_mounts` | Regulae redirectorum 302 optionales |
+| `rp_media_visitors` | Progressus et statistica completionis instrumentorum per visitatorem |
+| `rp_visitor_events` | Eventus visitationum, directoriorum, instrumentorum et exsecutionum |
+| `rp_settings` | Variabiles ambitus servatae |
+| `rp_visitor_theme` | Thema visitatorum paginae publicae |
 
-The D1 binding name must remain `D1`. Also configure a KV namespace binding named `KV` in the Cloudflare environment; do not commit an empty KV namespace ID to this repository.
+Nomen nexus D1 manere debet `D1`. Etiam in ambitu Cloudflare nexum spatii nominum KV nomine `KV` configura; noli identitatem spatii KV vacuam in hoc repositorio committere.
 
-## 🔧 Environment Variables
+## 🔧 Variabiles ambitus
 
-| Variable | Purpose |
+| Variabilis | Propositum |
 | --- | --- |
-| `A` | External media URL shown before the visitor page |
-| `B` | Maximum display/playback time for `A` and `C`, in seconds; default `4.2`. Empty, zero, negative, or invalid values skip the entry animation |
-| `C` | Optional external audio URL played together with `A`; mutes the `A` video when set |
-| `N` | Visitor and admin brand text plus browser title; defaults to `Re-Player`. Visitor brand text stays rainbow-colored |
-| `PI` | Optional HTTP(S) favicon image URL; empty by default and falls back to `/favicon.svg` if it cannot load |
-| `VA` | Visitor top-left branding: `0` hides icon and text, `1` shows the icon, `1.5` shows the text, and `2` shows both; default `2`, invalid values use `2` |
-| `P` | Administrator password |
-| `R302` | Redirect mount feature and `/302` manager: `1` enables it; `0` or empty disables it (default `0`) |
-| `T` | Enables/disables the China cloud-provider redirect behavior; enabled unless set to `0`, `false`, `off`, `no`, or `disabled` |
-| `RP_HTTP_PORT` | Local HTTP listener port; defaults to `12067` |
-| `VP` | Visitor page background image: an HTTP(S) URL, or an absolute local file path with `Local.cmd` |
-| `AP` | Admin page background image: an HTTP(S) URL, or an absolute local file path with `Local.cmd` |
-| `VPS` | Visitor background image opacity in percent; default `100` |
-| `APS` | Admin background image opacity in percent; default `100` |
-| `WM` | Movi subtitle size multiplier; default `0.78` (accepted range `0.1`–`3`) |
-| `PBN` | Video control bar glass background opacity; default `0.12` (`0` transparent, `1` opaque) |
-| `DB` | Storage selection for pseudo-mounts and visitor theme: `d1` or `kv`; defaults to `d1` |
-| `D1` | Optional D1 binding; required for analytics and the D1 backup of KV data |
-| `KV` | Optional KV namespace binding; used for pseudo-mounts and visitor theme only when `DB=kv` and the binding exists |
-| `US` | Umami script URL |
-| `UI` | Umami website ID |
-| `UH` | Optional Umami host URL |
-| `UD` | Optional Umami domain list |
+| `A` | URL instrumenti externi ante paginam visitatoris ostensi |
+| `B` | Tempus maximum ostensionis/exsecutionis pro `A` et `C`, in secundis; praedefinitum `4.2`. Valores vacui, nulli, negativi aut invalidi animationem introitus omittunt |
+| `C` | URL soni externi optionalis una cum `A` exsecuti; sonum vimei `A` mutum reddit cum ponitur |
+| `N` | Textus notae visitatoris et administratoris et titulus navigatri; praedefinitum `Re-Player`. Textus notae visitatoris colore iridis manet |
+| `PI` | URL imaginis faviconis HTTP(S) optionalis; ex more vacuus et ad `/favicon.svg` redit si onerari non potest |
+| `VA` | Nota visitatoris in summo laevo: `0` iconem et textum celat, `1` iconem ostendit, `1.5` textum ostendit, `2` utrumque ostendit; praedefinitum `2`, valores invalidi `2` utuntur |
+| `P` | Tessera administratoris |
+| `V1` | `/api/v1` permittit: `true` (praedefinitum), vacuum aut absens permittit; `false` prohibet |
+| `API` | Claves API virgula separatae, exempli gratia `aress,oprt`; vacuum aut absens significat nullam clavem configuratam esse et petitiones API `502` reddunt |
+| `R302` | Functio redirectorum appositionis et administrator `/302`: `1` eam permittit; `0` aut vacuum eam prohibet (praedefinitum `0`) |
+| `T` | Mores redirectorum provisorum nubis Sinensium permittit/prohibet; permittitur nisi `0`, `false`, `off`, `no` aut `disabled` ponatur |
+| `RP_HTTP_PORT` | Portus HTTP localis auscultationis; praedefinitum `12067` |
+| `VP` | Imago fundi paginae visitatoris: URL HTTP(S), aut via absoluta fasciculi localis cum `Local.cmd` |
+| `AP` | Imago fundi paginae administratoris: URL HTTP(S), aut via absoluta fasciculi localis cum `Local.cmd` |
+| `VPS` | Opacitas imaginis fundi visitatoris in centesimis; praedefinitum `100` |
+| `APS` | Opacitas imaginis fundi administratoris in centesimis; praedefinitum `100` |
+| `WM` | Multiplicator magnitudinis subtitulorum Movi; praedefinitum `0.78` (intervallum acceptum `0.1`–`3`) |
+| `PBN` | Opacitas fundi vitrei regulae imperii vimei; praedefinitum `0.12` (`0` diaphana, `1` opaca) |
+| `DB` | Electio reponendi pro pseudo-appositionibus et themate visitatorum: `d1` aut `kv`; praedefinitum `d1` |
+| `D1` | Nexus D1 optionalis; necessarius pro analytica et pro copia D1 datorum KV |
+| `KV` | Nexus spatii nominum KV optionalis; adhibetur pro pseudo-appositionibus et themate visitatorum solum cum `DB=kv` et nexus existat |
+| `US` | URL scripti Umami |
+| `UI` | ID situs Umami |
+| `UH` | URL hostis Umami optionalis |
+| `UD` | Index dominiorum Umami optionalis |
 
-When D1 is available, RP seeds `rp_settings` from non-empty `A`, `C`, `P`, `US`, `UI`, `UH`, and `UD` bindings when their `env:VARIABLE` keys are missing; stored values take priority on later deployments. `B`, `N`, `PI`, `T`, `RP_HTTP_PORT`, `WM`, `PBN`, `VP`, `AP`, `VPS`, and `APS` are read directly at runtime and are not persisted in D1. Background image opacity is applied only after the image loads; a failed image falls back to the page's solid background. Cloudflare deployments must use an HTTP(S) image URL. Absolute local paths are supported only by the incomplete `Local.cmd` runner, which reads variables from `.env` and serves configured files through a helper bound to `127.0.0.1`; on Windows, forward-slash paths such as `S:/Images/background.jpg` avoid escaping issues. `keep_vars = true` also prevents Wrangler from deleting variables configured in the Cloudflare dashboard.
+Quando D1 adest, RP `rp_settings` ex nexibus non vacuis `A`, `C`, `P`, `US`, `UI`, `UH` et `UD` seminat, cum claves eorum `env:VARIABLE` desunt; valores repositi in dimissionibus posterioribus prioritatem habent. `B`, `N`, `PI`, `T`, `RP_HTTP_PORT`, `WM`, `PBN`, `VP`, `AP`, `VPS` et `APS` in tempore exsecutionis directe leguntur neque in D1 servantur. Opacitas imaginis fundi solum postquam imago oneratur applicatur; imago deficiens ad fundum solidum paginae redit. Dimissiones Cloudflare URL imaginis HTTP(S) uti debent. Viae locales absolutae solum ab imperfecto cursu `Local.cmd` sustinentur, qui variabiles ex `.env` legit et fasciculos configuratos per auxilium ad `127.0.0.1` ligatum ministrat; in Windows, viae cum virgula obliqua ut `S:/Images/background.jpg` quaestiones evasionis fugiunt. `keep_vars = true` etiam prohibet quominus Wrangler variabiles in tabula administrationis Cloudflare configuratas deleat.
 
-Pseudo-mount links and the visitor theme use KV only when `DB` is set to `kv` and the `KV` binding exists; otherwise they fall back to D1 when bound, or in-memory storage when neither binding is available. Playback progress, analytics, visitor events, settings, and migration state remain in D1 when it is bound. In KV mode, admin mount changes and theme switches are the only operations that write KV. D1 backups are read from KV after those changes and updated only when the stored content differs; normal reads never write KV or restore D1 data into KV. The `/setup` page shows a live clock, request IP, hostname, visitor theme, pseudo-mount storage, runtime status, and Cloudflare `colo` when available, without exposing credentials or binding IDs. The status displays `Unknow` in red when D1 is not bound.
+Vincula pseudo-appositionum et thema visitatorum KV solum adhibent cum `DB` ad `kv` ponitur et nexus `KV` existat; alioquin ad D1 cum ligatur, aut ad memoriam internam cum neuter nexus adest, redeunt. Progressus exsecutionis, analytica, eventus visitatorum, optiones et status migrationis in D1 manent cum ligatur. In modo KV, mutationes appositionum administratoris et commutationes thematum solae operationes sunt quae KV scribunt. Copiae D1 ex KV post eas mutationes leguntur et solum cum contentum servatum differt renovantur; lectiones ordinariae numquam KV scribunt neque data D1 in KV restituunt. Pagina `/setup` horologium vivum, IP petitionis, nomen hostis, thema visitatorum, reponendum pseudo-appositionum, statum temporis exsecutionis et `colo` Cloudflare cum praesto est ostendit, sine credentialibus aut identitatibus nexuum patefactis. Status `Unknow` colore rubro ostendit cum D1 non ligatur.
 
-## 📖 Details
+## 📖 Singula
 
-### ASS Subtitles
+### Subtituli ASS
 
-When adding a video, enter a public HTTP(S) URL to an `.ass` subtitle file. RP fetches the configured subtitle through its own public subtitle endpoint, avoiding ordinary browser CORS restrictions. The player requests small Noto Sans subsets for the characters used by each subtitle; bundled SC/JP fonts remain as a fallback when the font service is unavailable. The subtitle source must still be reachable from Cloudflare Workers.
+Cum vimeum addis, URL publicum HTTP(S) ad fasciculum subtitulorum `.ass` insere. RP subtitulum configuratum per suum punctum terminalem publicum subtitulorum legit, restrictiones CORS navigatri ordinarias vitans. Lusor parvas copias Noto Sans pro characteribus ab unoquoque subtitulo adhibitis petit; fontes SC/JP inclusi ut subsidium manent cum servitium fontium non adest. Fons subtitulorum tamen ex Cloudflare Workers attingi debet.
 
-MKV files without an external subtitle use the first embedded ASS track by default. Enabling **H5 difficult playback** in the admin console switches only that video to [movi-player](https://github.com/MrUjjwalG/movi-player), which reads the Matroska tracks in the browser and provides a subtitle selector for all embedded tracks. Videos with the option disabled continue using the existing native HTML5/JASSUB path. External ASS subtitles in the Movi path are converted to browser-compatible WebVTT; full ASS styling remains available on the native path. Movi uses HTTP Range requests for progressive loading, so the media proxy preserves upstream `206 Partial Content` responses and disables caching for the media endpoint. See Cloudflare's [Range request behavior](https://developers.cloudflare.com/cache/reference/range-requests/) and [Workers Cache limitations](https://developers.cloudflare.com/workers/cache/limitations/): Workers Cache does not store a Worker response that is already `206`, so do not force this endpoint to return a synthetic `200`.
+Fasciculi MKV sine subtitulo externo prima vestigia ASS inclusa ex more utuntur. **Exsecutionem difficilem H5** in consola administratoris permittens solum illud vimeum ad [movi-player](https://github.com/MrUjjwalG/movi-player) commutat, quod vestigia Matroska in navigatro legit et selectorem subtitulorum pro omnibus vestigiis inclusis praebet. Vimea quibus haec optio prohibita est via nativa HTML5/JASSUB exsistente utuntur. Subtituli ASS externi in via Movi in WebVTT navigatro compatiblem convertuntur; plena formatio ASS in via nativa manet. Movi petitionibus HTTP Range pro oneratione progressiva utitur, ergo procurator instrumentorum responsa `206 Partial Content` superiora servat et condicionem pro puncto terminali instrumentorum prohibet. Vide [mores petitionum Range](https://developers.cloudflare.com/cache/reference/range-requests/) et [limites Workers Cache](https://developers.cloudflare.com/workers/cache/limitations/) Cloudflare: Workers Cache responsum Worker quod iam `206` est non servat, ergo noli hoc punctum terminale cogere ut `200` syntheticum reddat.
 
-Set `WM` to change the Movi subtitle size multiplier (default `0.78`, accepted range `0.1`–`3`). Set `PBN` to change the video control bar's glass background opacity (default `0.12`; `0` is transparent and `1` is opaque).
+`WM` pone ut multiplicatorem magnitudinis subtitulorum Movi mutes (praedefinitum `0.78`, intervallum acceptum `0.1`–`3`). `PBN` pone ut opacitatem fundi vitrei regulae imperii vimei mutes (praedefinitum `0.12`; `0` diaphana est et `1` opaca).
 
-### LRC Lyrics
+### Lyrica LRC
 
-When adding audio, enter a public HTTP(S) `.lrc` URL for synchronized lyrics. Enable **Bilingual lyrics** to add a second-language file. RP proxies both files to avoid CORS restrictions, highlights and scrolls the current line in real time, and places detected Chinese lyrics above the foreign-language line. If language detection is inconclusive, the other-language file appears above the default file. A single LRC containing two lines at the same timestamp is adapted automatically.
+Cum sonum addis, URL publicum HTTP(S) `.lrc` pro lyricis synchronis insere. Permitte **Lyrica bilingua** ut fasciculum linguae secundae addas. RP utrumque fasciculum procurat ut restrictiones CORS vitet, versum currentem in tempore reali illustrat et volvit, et lyrica Sinica detecta supra versum linguae peregrinae ponit. Si detectio linguae incerta est, fasciculus alterius linguae supra fasciculum praedefinitum apparet. Unum LRC duos versus eodem tempore habens automatice adaptatur.
 
-### Automatic Language
+### Lingua automatica
 
-When no manual language preference has been saved, RP uses the free, keyless `api.country.is` service to determine the visitor country: `CN` selects Simplified Chinese, `JP` selects Japanese, and every other country selects English. Cloudflare's request country is used as a fallback when the lookup service is unavailable. A manual selection is stored in local storage and the `rp_l` cookie. Per-media `rp_p_*` cookies store every audio/video path and playback position on that device; completed media remains recorded at its full duration.
+Cum nulla praeferentia linguae manualis servata est, RP servitio gratuito et sine clave `api.country.is` utitur ut patriam visitatoris determinet: `CN` Sinicam Simplicem eligit, `JP` Iaponicam, et omnes aliae patriae Anglicam. Patria petitionis Cloudflare ut subsidium adhibetur cum servitium quaesitionis non adest. Electio manualis in reponendo locali et in crustulo `rp_l` servatur. Crustula `rp_p_*` per instrumentum omnem viam soni/vimei et positionem exsecutionis in illa machina servant; instrumenta completa ad plenam durationem suam servata manent.
 
-## 📁 Directory Structure
+## 📁 Structura directoriorum
 
 ```
 RP-Re_Player
-├── src/                        # Source code
-│   ├── layouts/                # Page layouts
-│   ├── lib/                    # Business logic (pseudo-mounts, subtitles, lyrics, themes…)
-│   ├── pages/                  # Route pages
+├── src/                        # Fons codicis
+│   ├── layouts/                # Formae paginarum
+│   ├── lib/                    # Logica negotii (pseudo-appositiones, subtituli, lyrica, themata…)
+│   ├── pages/                  # Paginae viarum
 │   │   ├── 404.astro
 │   │   ├── Loading.astro
 │   │   ├── Re.astro
@@ -179,39 +185,43 @@ RP-Re_Player
 │   │   ├── index.astro
 │   │   ├── setup.astro
 │   │   ├── table.astro
-│   │   ├── api/                # API endpoints
-│   │   │   ├── admin/          # Admin APIs
-│   │   │   └── public/         # Visitor/public APIs
-│   │   ├── Local/              # Visitor media library route
-│   │   └── tree/               # Native player route
-│   ├── styles/                 # Global and theme styles
-│   │   └── themes/             # Default and light-gray visitor themes
-│   └── types/                  # Type definitions
-├── public/                     # Static assets (fonts, icon, poster)
-├── scripts/                    # Build and local-run scripts
-├── third-party-licenses/       # Third-party license texts
-├── .env.example                # Example runtime variables
+│   │   ├── api/                # Puncta terminalia API
+│   │   │   ├── admin/          # API administratoris
+│   │   │   └── public/         # API visitatorum/publica
+│   │   ├── Local/              # Via bibliothecae instrumentorum visitatoris
+│   │   └── tree/               # Via lusoris nativi
+│   ├── styles/                 # Styli globales et thematum
+│   │   └── themes/             # Themata visitatorum praedefinita et grisea clara
+│   └── types/                  # Definitiones typorum
+├── public/                     # Bona statica (fontes, icon, poster)
+├── scripts/                    # Scripta aedificationis et cursus localis
+├── third-party-licenses/       # Textus licentiarum partium tertiarum
+├── .env.example                # Exemplum variabilium temporis exsecutionis
 ├── .gitignore
-├── LICENSE                     # Main project license (MIT)
-├── Local.cmd                   # Local-only launcher
-├── THIRD-PARTY-NOTICES         # Third-party attribution and notices
-├── README.md                   # English documentation
-├── README.zh-CN.md             # Chinese documentation
-├── README.ja.md                # Japanese documentation
-├── astro.config.mjs            # Astro configuration
-├── wrangler.toml               # Cloudflare configuration
-└── package.json                # Project dependencies
+├── LICENSE                     # Licentia principalis proiecti (MIT)
+├── Local.cmd                   # Programma cursus localis
+├── THIRD-PARTY-NOTICES         # Attributiones et notationes partium tertiarum
+├── README.md                   # Documenta Latina
+├── README.en.md                # Documenta Anglica
+├── README.zh.md                # Documenta Sinica
+├── README.ja.md                # Documenta Iaponica
+├── API.md                      # Documenta API Latina
+├── API_en.md                   # Documenta API Anglica
+├── API_zh.md                   # Documenta API Sinica
+├── API_jp.md                   # Documenta API Iaponica
+├── astro.config.mjs            # Configuratio Astro
+├── wrangler.toml               # Configuratio Cloudflare
+└── package.json                # Dependentiae proiecti
 ```
 
-## 🙏 Acknowledgements
+## 🙏 Gratiae
 
-- [Astro](https://astro.build) — Web framework
-- [JASSUB](https://github.com/ThaUnknown/jassub) / [libass](https://github.com/libass/libass) — ASS subtitle rendering
-- [movi-player](https://github.com/MrUjjwalG/movi-player) — media player
-- [PlaysVideo](https://github.com/kzahel/playsvideo) — optional H5-difficult playback
-- [VPlayer](https://github.com/tgdrive/vplayer) — optional React player for H5-difficult playback
-- [Umami](https://umami.is) — optional website analytics
+- [Astro](https://astro.build) — compages interretialis
+- [JASSUB](https://github.com/ThaUnknown/jassub) / [libass](https://github.com/libass/libass) — redditio subtitulorum ASS
+- [movi-player](https://github.com/MrUjjwalG/movi-player) — lusor instrumentorum
+- [PlaysVideo](https://github.com/kzahel/playsvideo) — exsecutio difficilis H5 optionalis
+- [Umami](https://umami.is) — analytica situs optionalis
 
-## ⚖️ License
+## ⚖️ Licentia
 
-The original Re Player source code is licensed under the [MIT License](LICENSE). Third-party dependencies retain their own licenses. `movi-player` 0.4.1 is licensed under Apache License 2.0 and `playsvideo` 0.4.7 under MIT. The upstream VPlayer repository and npm package currently declare no license, so permission to redistribute VPlayer or a build containing it has not been verified. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) before redistributing a build.
+Fons originalis Re Player sub [MIT License](LICENSE) praebetur. Dependentiae partium tertiarum suas proprias licentias retinent. `movi-player` 0.4.1 sub Apache License 2.0 et `playsvideo` 0.4.7 sub MIT licentiata sunt. Vide [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) antequam aedificationem distribuas.

@@ -8,7 +8,7 @@
 
 **Astro + Cloudflare Workers で作られたリンク型メディアライブラリ**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · 日本語
+[English](README.en.md) · [简体中文](README.zh.md) · 日本語 · [Latina](README.md)
 
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
@@ -30,7 +30,6 @@ Re Player は**リンク型メディアライブラリ**です。管理者が外
 >
 > 本プロジェクトには Apache License 2.0 で提供される `movi-player` 0.4.1 と、そのライセンスに記載されたサードパーティコンポーネントが含まれます。詳しくは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) と同梱の [movi-player ライセンス本文](THIRD-PARTY-NOTICES) を参照してください。
 >
-> H5 再生困難モードには `playsvideo` 0.4.7（MIT）と `@vplayer/react` 0.4.5 も含まれます。現在、VPlayer のリポジトリと npm パッケージにライセンス宣言がありません。VPlayer を含むビルドを再配布する前に許諾を確認してください。詳しくは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) を参照してください。
 
 ## 🚀 クイックスタート
 
@@ -73,6 +72,7 @@ Cloudflare のビルドコマンドを変更する必要はありません。
 - **🔒 パスワード保護** — `/admin` と `/table` はどちらも管理者パスワードが必要
 - **💾 D1 永続化** — D1 がない場合はメモリ内フォールバック
 - **📈 Umami 分析** — オプションの [Umami](https://umami.is) 統合
+- **🔌 リモート API** — `/api/v1` と API キーでマウントを管理。詳細は API ドキュメントを参照
 
 ## 🌐 公開ルート
 
@@ -87,8 +87,13 @@ Cloudflare のビルドコマンドを変更する必要はありません。
 | `/table` | 訪問者統計ページ（管理者パスワードが必要） |
 | `/admin` | 管理コンソール（疑似マウント・テーマ・設定） |
 | `/302` | 302 転送管理ページ。`R302=1` の場合に利用可能 |
+| `/api/v1` | リモートマウント API。詳細は [API_jp.md](API_jp.md) |
 
 `Tree` は `Local` と同じ階層にありますが、通常の Local リストには表示されません。管理コンソールでフォルダーを `/tree` として登録してください。
+
+## 🔌 API
+
+`/api/v1` は疑似マウントの一覧・詳細・削除・追加を遠隔から行う API です。既定で有効で、`API` のキー一覧で認証します。エンドポイント、リクエスト項目、例、エラーコードは [API_jp.md](API_jp.md) を参照してください。
 
 ## ☁️ Cloudflare D1
 
@@ -125,6 +130,8 @@ D1 バインディング名は `D1` のままでなければなりません。�
 | `PI` | 任意の HTTP(S) ファビコン URL。既定値は空。読み込み失敗時は `/favicon.svg` にフォールバック |
 | `VA` | 訪問者ページ左上のブランド表示。`0` はアイコンと文字を非表示、`1` はアイコンのみ、`1.5` は文字のみ、`2` は両方を表示。既定値は `2`。無効値も `2` として扱う |
 | `P` | 管理者パスワード |
+| `V1` | `/api/v1` を制御。`true`（既定）、空欄、未設定で有効、`false` で無効 |
+| `API` | カンマ区切りの API キー（例: `aress,oprt`）。空欄または未設定の場合はキー未設定として API は `502` を返す |
 | `R302` | 転送マウント機能と `/302` 管理ページを制御。`1` で有効、`0` または空欄で無効（既定値 `0`） |
 | `T` | 中国のクラウド事業者へのリダイレクトを制御。`0`、`false`、`off`、`no`、`disabled` 以外では有効 |
 | `RP_HTTP_PORT` | ローカル HTTP 待受ポート。既定値は `12067` |
@@ -195,9 +202,14 @@ RP-Re_Player
 ├── LICENSE                     # メインプロジェクトのライセンス（MIT）
 ├── Local.cmd                   # ローカル専用起動スクリプト
 ├── THIRD-PARTY-NOTICES         # サードパーティに関する表示
-├── README.md                   # 英語ドキュメント
-├── README.zh-CN.md             # 中国語ドキュメント
+├── README.md                   # ラテン語ドキュメント
+├── README.en.md                # 英語ドキュメント
+├── README.zh.md                # 中国語ドキュメント
 ├── README.ja.md                # 日本語ドキュメント
+├── API.md                      # ラテン語 API ドキュメント
+├── API_en.md                   # 英語 API ドキュメント
+├── API_zh.md                   # 中国語 API ドキュメント
+├── API_jp.md                   # 日本語 API ドキュメント
 ├── astro.config.mjs            # Astro 設定
 ├── wrangler.toml               # Cloudflare 設定
 └── package.json                # 依存関係
@@ -209,9 +221,8 @@ RP-Re_Player
 - [JASSUB](https://github.com/ThaUnknown/jassub) / [libass](https://github.com/libass/libass) — ASS 字幕描画
 - [movi-player](https://github.com/MrUjjwalG/movi-player) — メディアプレイヤー
 - [PlaysVideo](https://github.com/kzahel/playsvideo) — H5 で再生困難な動画向けのオプション処理
-- [VPlayer](https://github.com/tgdrive/vplayer) — オプションの React 動画プレイヤー
 - [Umami](https://umami.is) — オプションのサイト分析
 
 ## ⚖️ ライセンス
 
-Re Player 独自のソースコードは [MIT License](LICENSE) で提供されます。サードパーティ依存関係はそれぞれのライセンスに従い、`movi-player` 0.4.1 は Apache License 2.0、`playsvideo` 0.4.7 は MIT です。現在、VPlayer の上流リポジトリと npm パッケージにはライセンス宣言がなく、VPlayer を含むビルドの再配布許可は確認できていません。再配布前に [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) を確認してください。
+Re Player 独自のソースコードは [MIT License](LICENSE) で提供されます。サードパーティ依存関係はそれぞれのライセンスに従い、`movi-player` 0.4.1 は Apache License 2.0、`playsvideo` 0.4.7 は MIT です。再配布前に [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) を確認してください。

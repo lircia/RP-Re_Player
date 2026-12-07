@@ -2,7 +2,7 @@ import type { AppEnv } from "./cloudflare";
 import { PSEUDO_KV_PREFIX, pseudoKvKey, usesKvForPseudoAndTheme } from "./storage";
 
 export type PseudoKind = "video" | "audio" | "image" | "file";
-export type H5Player = "playsvideo" | "movi" | "vplayer" | "select";
+export type H5Player = "playsvideo" | "movi" | "select";
 
 export interface PseudoItem {
   id: string;
@@ -189,7 +189,7 @@ function mapRow(row: any): PseudoItem {
     poster: row.poster || undefined,
     sub: row.sub || undefined,
     embeddedMulti: Boolean(row.embedded_multi),
-    h5Player: ["playsvideo", "movi", "vplayer", "select"].includes(row.embedded_player)
+    h5Player: ["playsvideo", "movi", "select"].includes(row.embedded_player)
       ? row.embedded_player
       : row.embedded_multi
         ? "movi"
@@ -467,7 +467,7 @@ export async function createItem(
   assertRoutableSegment(name, "Name");
   const path = `${folder.replace(/\/+$/, "")}/${name}`;
   const now = new Date().toISOString();
-  const selectedH5Player = ["playsvideo", "movi", "vplayer", "select"].includes(input.h5Player || "")
+  const selectedH5Player = ["playsvideo", "movi", "select"].includes(input.h5Player || "")
     ? input.h5Player
     : undefined;
   const embeddedMulti = input.kind === "video" && (Boolean(input.embeddedMulti) || Boolean(selectedH5Player));

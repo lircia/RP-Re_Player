@@ -18,6 +18,8 @@ export interface AppEnv {
   WM?: string;
   PBN?: string;
   R302?: string;
+  V1?: string;
+  API?: string;
   US?: string;
   UI?: string;
   UH?: string;

@@ -45,11 +45,3 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Upstream project: <https://github.com/kzahel/playsvideo>
-
-## @vplayer/react 0.4.5 and @vplayer/core 0.4.5
-
-Re Player includes these packages from <https://github.com/tgdrive/vplayer> as
-an optional playback backend. The repository has no root `LICENSE` file, and
-the npm package metadata does not declare a license. No license text is included
-here because the upstream license has not been identified. Obtain clarification
-from the copyright holder before redistributing VPlayer or builds containing it.

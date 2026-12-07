@@ -1,0 +1,12 @@
+import type { APIRoute } from "astro";
+import { apiTarget, apiV1View, authorizeApiV1, readApiBody } from "@lib/api-v1";
+
+const handle: APIRoute = async (context) => {
+  const env = await authorizeApiV1(context);
+  if (env instanceof Response) return env;
+  const body = context.request.method === "POST" ? await readApiBody(context) : {};
+  return apiV1View(env, apiTarget(context, body));
+};
+
+export const GET = handle;
+export const POST = handle;
