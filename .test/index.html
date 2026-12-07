@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Re Player API v1 测试台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121214;
+      --panel: #1c1c20;
+      --panel-2: #24242a;
+      --line: #35353d;
+      --text: #f1f1f4;
+      --muted: #a8a8b3;
+      --accent: #b8b4ff;
+      --accent-2: #7fd8de;
+      --ok: #73d6a0;
+      --warn: #ffcf70;
+      --error: #ff8e8e;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(127, 216, 222, 0.13), transparent 32rem),
+        radial-gradient(circle at 100% 18%, rgba(184, 180, 255, 0.12), transparent 30rem),
+        var(--bg);
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .shell {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 64px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: -0.04em;
+    }
+
+    .sub {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status {
+      flex: 0 0 auto;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(28, 28, 32, 0.85);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .status.ok { color: var(--ok); border-color: rgba(115, 214, 160, 0.45); }
+    .status.error { color: var(--error); border-color: rgba(255, 142, 142, 0.45); }
+    .status.pending { color: var(--warn); border-color: rgba(255, 207, 112, 0.45); }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(36, 36, 42, 0.92), rgba(28, 28, 32, 0.92));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+      padding: 20px;
+    }
+
+    .card + .card, .tabs + .card, .card + .tabs { margin-top: 16px; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .hint {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .field { margin-top: 14px; }
+    .field:first-child { margin-top: 0; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #d9d9e2;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: #151518;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea { min-height: 86px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 180, 255, 0.14);
+    }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline input { flex: 1 1 360px; }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--panel-2);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover { border-color: #555562; background: #2b2b33; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: wait; }
+
+    button.primary {
+      border-color: rgba(184, 180, 255, 0.6);
+      color: #17171c;
+      background: linear-gradient(135deg, #d6d3ff, #9be4e8);
+      font-weight: 750;
+    }
+
+    button.primary:hover { background: linear-gradient(135deg, #e4e2ff, #b0edf0); }
+
+    button.danger {
+      border-color: rgba(255, 142, 142, 0.5);
+      color: #ffdada;
+      background: rgba(90, 32, 38, 0.45);
+    }
+
+    button.ghost { background: transparent; color: var(--muted); }
+    button.ghost:hover { color: var(--text); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(28, 28, 32, 0.72);
+    }
+
+    .tab {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      border-color: var(--line);
+      color: var(--text);
+      background: var(--panel-2);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid .full { grid-column: 1 / -1; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .check input { width: auto; margin-top: 2px; }
+
+    .response-card { margin-top: 16px; }
+
+    .names {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .name-chip {
+      border: 1px solid rgba(127, 216, 222, 0.35);
+      border-radius: 999px;
+      color: #d5fbfd;
+      background: rgba(127, 216, 222, 0.09);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    pre {
+      margin: 0;
+      min-height: 130px;
+      max-height: 440px;
+      overflow: auto;
+      border: 1px solid #2b2b31;
+      border-radius: 10px;
+      color: #d8d8e2;
+      background: #101013;
+      padding: 14px;
+      font: 12px/1.65 "Cascadia Code", Consolas, ui-monospace, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      margin-top: 18px;
+      color: #777783;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    code {
+      color: #dedcf9;
+      background: rgba(184, 180, 255, 0.1);
+      border-radius: 5px;
+      padding: 2px 5px;
+    }
+
+    @media (max-width: 720px) {
+      .shell { padding-top: 24px; }
+      .topbar { display: block; }
+      .status { display: inline-block; margin-top: 14px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Re Player · /api/v1</p>
+        <h1>API 本地测试台</h1>
+        <p class="sub">直接调用 Workers 部署域名，用于本地验证挂载的列出、查看、添加和删除。</p>
+      </div>
+      <div id="status" class="status">未请求</div>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>连接</h2>
+        <span class="hint"><code>V1=false</code> 返回 404</span>
+      </div>
+      <div class="field">
+        <label for="domain">站点域名</label>
+        <div class="inline">
+          <input id="domain" value="https://rp.reins.cyou" spellcheck="false" autocomplete="off" />
+          <button type="button" class="ghost" data-domain="https://rp.reins.cyou">reins</button>
+          <button type="button" class="ghost" data-domain="https://rp.rein.ccwu.cc">ccwu</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="apiKey">API Key</label>
+        <input id="apiKey" type="password" placeholder="输入 API 变量中的一个 key" autocomplete="off" />
+        <p class="hint">Workers 的 <code>API</code> 变量可以用逗号配置多个 key，这里每次只填其中一个。</p>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="API 操作">
+      <button type="button" class="tab active" data-tab="list">列出</button>
+      <button type="button" class="tab" data-tab="view">查看</button>
+      <button type="button" class="tab" data-tab="add">添加</button>
+      <button type="button" class="tab" data-tab="delete">删除</button>
+    </div>
+
+    <section id="panel-list" class="card panel active">
+      <div class="card-head">
+        <h2>列出挂载</h2>
+        <span class="hint"><code>GET /api/v1/list</code></span>
+      </div>
+      <p class="hint">只返回挂载文件名，不返回路径和 URL。</p>
+      <div class="actions">
+        <button type="button" id="listBtn" class="primary">获取列表</button>
+      </div>
+    </section>
+
+    <section id="panel-view" class="card panel">
+      <div class="card-head">
+        <h2>查看挂载</h2>
+        <span class="hint"><code>GET /api/v1/view</code></span>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="viewType">定位方式</label>
+          <select id="viewType">
+            <option value="name">文件名 name</option>
+            <option value="path">路径 path</option>
+            <option value="id">ID</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="viewTarget">目标</label>
+          <input id="viewTarget" placeholder="例如 rein.mp4" autocomplete="off" />
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="viewBtn" class="primary">查看详情</button>
+      </div>
+    </section>
+
+    <section id="panel-add" class="card panel">
+      <div class="card-head">
+        <h2>添加挂载</h2>
+        <span class="hint"><code>POST /api/v1/add</code></span>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="addFolder">目录 folder</label>
+          <input id="addFolder" value="/root" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="addKind">类型 kind</label>
+          <select id="addKind">
+            <option value="video">video</option>
+            <option value="audio">audio</option>
+            <option value="image">image</option>
+            <option value="file">file</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="addName">文件名 name</label>
+          <input id="addName" placeholder="movie.mp4" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="addUrl">媒体 URL</label>
+          <input id="addUrl" placeholder="https://example.com/movie.mp4" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="addPoster">封面 poster（可选）</label>
+          <input id="addPoster" placeholder="https://example.com/poster.jpg" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="addSub">ASS 字幕 sub（可选）</label>
+          <input id="addSub" placeholder="https://example.com/movie.ass" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="addLrc">LRC 歌词 lrc（可选）</label>
+          <input id="addLrc" placeholder="https://example.com/lyrics.lrc" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="addLrc2">第二语言歌词 lrc2（可选）</label>
+          <input id="addLrc2" placeholder="https://example.com/lyrics-2.lrc" autocomplete="off" />
+        </div>
+        <div class="field full">
+          <label for="addDescription">说明 description（file 类型可选）</label>
+          <textarea id="addDescription" placeholder="支持 Markdown"></textarea>
+        </div>
+        <div class="field">
+          <label for="addH5">H5 播放器 h5Player（可选）</label>
+          <select id="addH5">
+            <option value="">默认</option>
+            <option value="playsvideo">playsvideo</option>
+            <option value="movi">movi</option>
+            <option value="select">select</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>H5 难以播放</label>
+          <label class="check"><input id="addEmbedded" type="checkbox" /> 启用 embeddedMulti</label>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="addBtn" class="primary">添加挂载</button>
+      </div>
+    </section>
+
+    <section id="panel-delete" class="card panel">
+      <div class="card-head">
+        <h2>删除挂载</h2>
+        <span class="hint"><code>DELETE /api/v1/delete</code></span>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="deleteType">定位方式</label>
+          <select id="deleteType">
+            <option value="name">文件名 name</option>
+            <option value="path">路径 path</option>
+            <option value="id">ID</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="deleteTarget">目标</label>
+          <input id="deleteTarget" placeholder="例如 demo.mp4" autocomplete="off" />
+        </div>
+      </div>
+      <div class="actions">
+        <label class="check"><input id="deleteConfirm" type="checkbox" /> 我确认删除这条挂载记录，并知道它不会删除上游文件。</label>
+        <button type="button" id="deleteBtn" class="danger">删除挂载</button>
+      </div>
+    </section>
+
+    <section class="card response-card">
+      <div class="card-head">
+        <h2>响应</h2>
+        <button type="button" id="clearBtn" class="ghost">清空</button>
+      </div>
+      <div id="names" class="names"></div>
+      <pre id="output">等待请求…</pre>
+    </section>
+
+    <p class="footer">
+      删除功能只移除本站的挂载记录，不会删除上游 URL 对应的文件。接口文档见项目根目录的
+      <code>API_zh.md</code>。
+    </p>
+  </main>
+
+  <script>
+    const domainInput = document.querySelector("#domain");
+    const keyInput = document.querySelector("#apiKey");
+    const statusEl = document.querySelector("#status");
+    const outputEl = document.querySelector("#output");
+    const namesEl = document.querySelector("#names");
+
+    function setStatus(text, kind = "idle") {
+      statusEl.textContent = text;
+      statusEl.className = `status ${kind}`;
+    }
+
+    function setOutput(value) {
+      outputEl.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+    }
+
+    function clearResult() {
+      setStatus("未请求");
+      outputEl.textContent = "等待请求…";
+      namesEl.replaceChildren();
+    }
+
+    function showLocalError(message) {
+      setStatus("参数错误", "error");
+      setOutput(message);
+      namesEl.replaceChildren();
+    }
+
+    function normalizeDomain(value) {
+      const trimmed = value.trim().replace(/\/+$/, "");
+      if (!trimmed) throw new Error("请填写站点域名。");
+      return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    }
+
+    function renderNames(data) {
+      namesEl.replaceChildren();
+      const names = Array.isArray(data && data.names) ? data.names : [];
+      for (const name of names) {
+        const chip = document.createElement("span");
+        chip.className = "name-chip";
+        chip.textContent = name;
+        namesEl.append(chip);
+      }
+    }
+
+    async function send(method, path, options = {}) {
+      let domain;
+      try {
+        domain = normalizeDomain(domainInput.value);
+      } catch (error) {
+        showLocalError(error.message);
+        return null;
+      }
+
+      const key = keyInput.value.trim();
+      if (!key) {
+        showLocalError("请填写 API Key。");
+        return null;
+      }
+      if (key.includes(",")) {
+        showLocalError("这里只填一个 key，不要填写 API 变量完整的逗号分隔值。");
+        return null;
+      }
+
+      let url = `${domain}${path}`;
+      if (options.query) {
+        const query = new URLSearchParams();
+        for (const [name, value] of Object.entries(options.query)) {
+          if (value) query.set(name, value);
+        }
+        const encoded = query.toString();
+        if (encoded) url += `?${encoded}`;
+      }
+
+      const headers = {
+        Accept: "application/json",
+        Authorization: `Bearer ${key}`
+      };
+      let body;
+      if (options.body) {
+        headers["Content-Type"] = "application/json";
+        body = JSON.stringify(options.body);
+      }
+
+      namesEl.replaceChildren();
+      setStatus("请求中…", "pending");
+      const started = performance.now();
+
+      try {
+        const response = await fetch(url, { method, headers, body, cache: "no-store" });
+        const elapsed = Math.max(0, Math.round(performance.now() - started));
+        const text = await response.text();
+        let data;
+        try {
+          data = text ? JSON.parse(text) : {};
+        } catch {
+          data = text.trim().startsWith("<")
+            ? { error: "服务器返回了非 JSON 响应，可能仍在运行旧版本代码。", status: response.status }
+            : { raw: text.slice(0, 2000) };
+        }
+        setOutput(data);
+        setStatus(`HTTP ${response.status} · ${elapsed} ms`, response.ok ? "ok" : "error");
+        return response.ok ? data : null;
+      } catch (error) {
+        setStatus("请求失败", "error");
+        setOutput(
+          `无法访问 ${url}\n\n${error instanceof Error ? error.message : String(error)}\n\n` +
+          "如果浏览器提示跨域错误，请确认 Workers 已部署最新代码（API v1 已允许 CORS），" +
+          "并建议用本地 HTTP 服务打开本页面。"
+        );
+        return null;
+      }
+    }
+
+    function targetValue(typeId, valueId) {
+      const type = document.querySelector(typeId).value;
+      const value = document.querySelector(valueId).value.trim();
+      if (!value) {
+        showLocalError("请填写要操作的目标。");
+        return null;
+      }
+      return { type, value };
+    }
+
+    document.querySelectorAll("[data-domain]").forEach((button) => {
+      button.addEventListener("click", () => {
+        domainInput.value = button.dataset.domain;
+      });
+    });
+
+    document.querySelectorAll("[data-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("[data-tab]").forEach((item) => {
+          item.classList.toggle("active", item === tab);
+        });
+        document.querySelectorAll(".panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `panel-${tab.dataset.tab}`);
+        });
+      });
+    });
+
+    document.querySelector("#listBtn").addEventListener("click", async () => {
+      const data = await send("GET", "/api/v1/list");
+      if (data) renderNames(data);
+    });
+
+    document.querySelector("#viewBtn").addEventListener("click", async () => {
+      const target = targetValue("#viewType", "#viewTarget");
+      if (!target) return;
+      await send("GET", "/api/v1/view", { query: { [target.type]: target.value } });
+    });
+
+    document.querySelector("#addBtn").addEventListener("click", async () => {
+      const name = document.querySelector("#addName").value.trim();
+      const url = document.querySelector("#addUrl").value.trim();
+      if (!name) { showLocalError("请填写文件名 name。"); return; }
+      if (!url) { showLocalError("请填写媒体 URL。"); return; }
+
+      const payload = {
+        folder: document.querySelector("#addFolder").value.trim() || "/root",
+        name,
+        url,
+        kind: document.querySelector("#addKind").value
+      };
+      const optional = {
+        description: document.querySelector("#addDescription").value.trim(),
+        poster: document.querySelector("#addPoster").value.trim(),
+        sub: document.querySelector("#addSub").value.trim(),
+        lrc: document.querySelector("#addLrc").value.trim(),
+        lrc2: document.querySelector("#addLrc2").value.trim(),
+        h5Player: document.querySelector("#addH5").value
+      };
+      for (const [field, value] of Object.entries(optional)) {
+        if (value) payload[field] = value;
+      }
+      if (document.querySelector("#addEmbedded").checked) payload.embeddedMulti = true;
+
+      await send("POST", "/api/v1/add", { body: payload });
+    });
+
+    document.querySelector("#deleteBtn").addEventListener("click", async () => {
+      const target = targetValue("#deleteType", "#deleteTarget");
+      if (!target) return;
+      if (!document.querySelector("#deleteConfirm").checked) {
+        showLocalError("请先勾选删除确认。");
+        return;
+      }
+      if (!window.confirm(`确认从 ${domainInput.value.trim()} 删除 ${target.type}=${target.value}？`)) return;
+      await send("DELETE", "/api/v1/delete", { body: { [target.type]: target.value } });
+    });
+
+    document.querySelector("#clearBtn").addEventListener("click", clearResult);
+  </script>
+</body>
+</html>

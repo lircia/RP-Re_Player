@@ -15,8 +15,22 @@ import {
 const H5_PLAYERS: readonly H5Player[] = ["playsvideo", "movi", "select"];
 const PSEUDO_KINDS: readonly PseudoKind[] = ["video", "audio", "image", "file"];
 
+function corsHeaders(headers = new Headers()) {
+  headers.set("access-control-allow-origin", "*");
+  headers.set("access-control-allow-methods", "GET, POST, DELETE, OPTIONS");
+  headers.set("access-control-allow-headers", "Authorization, Content-Type, X-API-Key");
+  headers.set("access-control-max-age", "86400");
+  return headers;
+}
+
+export function apiV1Preflight() {
+  const headers = corsHeaders();
+  headers.set("cache-control", "no-store");
+  return new Response(null, { status: 204, headers });
+}
+
 export function apiJson(data: unknown, init: ResponseInit = {}) {
-  const headers = new Headers(init.headers);
+  const headers = corsHeaders(new Headers(init.headers));
   headers.set("cache-control", "no-store");
   headers.set("x-content-type-options", "nosniff");
   return json(data, { ...init, headers });
