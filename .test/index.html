@@ -6,18 +6,18 @@
   <title>Re Player API v1 测试台</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #121214;
-      --panel: #1c1c20;
-      --panel-2: #24242a;
-      --line: #35353d;
-      --text: #f1f1f4;
-      --muted: #a8a8b3;
-      --accent: #b8b4ff;
-      --accent-2: #7fd8de;
-      --ok: #73d6a0;
-      --warn: #ffcf70;
-      --error: #ff8e8e;
+      color-scheme: light;
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --panel-2: #f1f3f7;
+      --line: #dde2ea;
+      --text: #1d2129;
+      --muted: #667085;
+      --accent: #4f6bff;
+      --accent-2: #0f7f8a;
+      --ok: #12805c;
+      --warn: #a86a00;
+      --error: #c0392b;
       --radius: 14px;
     }
 
@@ -28,8 +28,8 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(circle at 12% 0%, rgba(127, 216, 222, 0.13), transparent 32rem),
-        radial-gradient(circle at 100% 18%, rgba(184, 180, 255, 0.12), transparent 30rem),
+        radial-gradient(circle at 12% 0%, rgba(15, 127, 138, 0.06), transparent 32rem),
+        radial-gradient(circle at 100% 18%, rgba(79, 107, 255, 0.06), transparent 30rem),
         var(--bg);
       font-family: Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
     }
@@ -78,20 +78,20 @@
       border: 1px solid var(--line);
       border-radius: 999px;
       color: var(--muted);
-      background: rgba(28, 28, 32, 0.85);
+      background: var(--panel);
       font-size: 13px;
       white-space: nowrap;
     }
 
-    .status.ok { color: var(--ok); border-color: rgba(115, 214, 160, 0.45); }
-    .status.error { color: var(--error); border-color: rgba(255, 142, 142, 0.45); }
-    .status.pending { color: var(--warn); border-color: rgba(255, 207, 112, 0.45); }
+    .status.ok { color: var(--ok); border-color: rgba(18, 128, 92, 0.32); background: #eefaf5; }
+    .status.error { color: var(--error); border-color: rgba(192, 57, 43, 0.3); background: #fdf1ef; }
+    .status.pending { color: var(--warn); border-color: rgba(168, 106, 0, 0.3); background: #fff8e6; }
 
     .card {
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      background: linear-gradient(180deg, rgba(36, 36, 42, 0.92), rgba(28, 28, 32, 0.92));
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+      background: var(--panel);
+      box-shadow: 0 10px 30px rgba(16, 24, 40, 0.07);
       padding: 20px;
     }
 
@@ -124,7 +124,7 @@
     label {
       display: block;
       margin-bottom: 7px;
-      color: #d9d9e2;
+      color: #344054;
       font-size: 13px;
       font-weight: 650;
     }
@@ -134,7 +134,7 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       color: var(--text);
-      background: #151518;
+      background: #ffffff;
       padding: 11px 12px;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -144,7 +144,7 @@
 
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(184, 180, 255, 0.14);
+      box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.16);
     }
 
     .inline {
@@ -166,24 +166,18 @@
       transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
 
-    button:hover { border-color: #555562; background: #2b2b33; }
+    button:hover { border-color: #b9c2d0; background: #e9edf3; }
     button:active { transform: translateY(1px); }
     button:disabled { opacity: 0.55; cursor: wait; }
 
     button.primary {
-      border-color: rgba(184, 180, 255, 0.6);
-      color: #17171c;
-      background: linear-gradient(135deg, #d6d3ff, #9be4e8);
+      border-color: transparent;
+      color: #ffffff;
+      background: linear-gradient(135deg, #4f6bff, #0fb5c9);
       font-weight: 750;
     }
 
-    button.primary:hover { background: linear-gradient(135deg, #e4e2ff, #b0edf0); }
-
-    button.danger {
-      border-color: rgba(255, 142, 142, 0.5);
-      color: #ffdada;
-      background: rgba(90, 32, 38, 0.45);
-    }
+    button.primary:hover { background: linear-gradient(135deg, #3f5cf0, #0aa4b7); }
 
     button.ghost { background: transparent; color: var(--muted); }
     button.ghost:hover { color: var(--text); }
@@ -195,7 +189,7 @@
       padding: 4px;
       border: 1px solid var(--line);
       border-radius: 12px;
-      background: rgba(28, 28, 32, 0.72);
+      background: var(--panel-2);
     }
 
     .tab {
@@ -208,7 +202,8 @@
     .tab.active {
       border-color: var(--line);
       color: var(--text);
-      background: var(--panel-2);
+      background: var(--panel);
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
     }
 
     .panel { display: none; }
@@ -245,20 +240,21 @@
 
     .response-card { margin-top: 16px; }
 
-    .names {
+    .paths {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .name-chip {
-      border: 1px solid rgba(127, 216, 222, 0.35);
+    .path-chip {
+      border: 1px solid rgba(15, 127, 138, 0.25);
       border-radius: 999px;
-      color: #d5fbfd;
-      background: rgba(127, 216, 222, 0.09);
+      color: #0b5b63;
+      background: #e9f7f8;
       padding: 6px 10px;
       font-size: 12px;
+      font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
     }
 
     pre {
@@ -266,10 +262,10 @@
       min-height: 130px;
       max-height: 440px;
       overflow: auto;
-      border: 1px solid #2b2b31;
+      border: 1px solid var(--line);
       border-radius: 10px;
-      color: #d8d8e2;
-      background: #101013;
+      color: #1d2129;
+      background: #f7f9fc;
       padding: 14px;
       font: 12px/1.65 "Cascadia Code", Consolas, ui-monospace, monospace;
       white-space: pre-wrap;
@@ -278,14 +274,14 @@
 
     .footer {
       margin-top: 18px;
-      color: #777783;
+      color: var(--muted);
       font-size: 12px;
       line-height: 1.6;
     }
 
     code {
-      color: #dedcf9;
-      background: rgba(184, 180, 255, 0.1);
+      color: #3b3f8f;
+      background: #eef0ff;
       border-radius: 5px;
       padding: 2px 5px;
     }
@@ -305,7 +301,7 @@
       <div>
         <p class="eyebrow">Re Player · /api/v1</p>
         <h1>API 本地测试台</h1>
-        <p class="sub">直接调用 Workers 部署域名，用于本地验证挂载的列出、查看、添加和删除。</p>
+        <p class="sub">直接调用 Workers 部署域名，用于本地验证挂载的列出、查看与添加。</p>
       </div>
       <div id="status" class="status">未请求</div>
     </header>
@@ -334,7 +330,6 @@
       <button type="button" class="tab active" data-tab="list">列出</button>
       <button type="button" class="tab" data-tab="view">查看</button>
       <button type="button" class="tab" data-tab="add">添加</button>
-      <button type="button" class="tab" data-tab="delete">删除</button>
     </div>
 
     <section id="panel-list" class="card panel active">
@@ -342,7 +337,7 @@
         <h2>列出挂载</h2>
         <span class="hint"><code>GET /api/v1/list</code></span>
       </div>
-      <p class="hint">只返回挂载文件名，不返回路径和 URL。</p>
+      <p class="hint">返回已挂载路径列表，路径中的 <code>/root</code> 前缀已隐藏。</p>
       <div class="actions">
         <button type="button" id="listBtn" class="primary">获取列表</button>
       </div>
@@ -438,43 +433,17 @@
       </div>
     </section>
 
-    <section id="panel-delete" class="card panel">
-      <div class="card-head">
-        <h2>删除挂载</h2>
-        <span class="hint"><code>DELETE /api/v1/delete</code></span>
-      </div>
-      <div class="grid">
-        <div class="field">
-          <label for="deleteType">定位方式</label>
-          <select id="deleteType">
-            <option value="name">文件名 name</option>
-            <option value="path">路径 path</option>
-            <option value="id">ID</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="deleteTarget">目标</label>
-          <input id="deleteTarget" placeholder="例如 demo.mp4" autocomplete="off" />
-        </div>
-      </div>
-      <div class="actions">
-        <label class="check"><input id="deleteConfirm" type="checkbox" /> 我确认删除这条挂载记录，并知道它不会删除上游文件。</label>
-        <button type="button" id="deleteBtn" class="danger">删除挂载</button>
-      </div>
-    </section>
-
     <section class="card response-card">
       <div class="card-head">
         <h2>响应</h2>
         <button type="button" id="clearBtn" class="ghost">清空</button>
       </div>
-      <div id="names" class="names"></div>
+      <div id="paths" class="paths"></div>
       <pre id="output">等待请求…</pre>
     </section>
 
     <p class="footer">
-      删除功能只移除本站的挂载记录，不会删除上游 URL 对应的文件。接口文档见项目根目录的
-      <code>API_zh.md</code>。
+      接口文档见项目根目录的 <code>API_zh.md</code>。
     </p>
   </main>
 
@@ -483,7 +452,7 @@
     const keyInput = document.querySelector("#apiKey");
     const statusEl = document.querySelector("#status");
     const outputEl = document.querySelector("#output");
-    const namesEl = document.querySelector("#names");
+    const pathsEl = document.querySelector("#paths");
 
     function setStatus(text, kind = "idle") {
       statusEl.textContent = text;
@@ -497,13 +466,13 @@
     function clearResult() {
       setStatus("未请求");
       outputEl.textContent = "等待请求…";
-      namesEl.replaceChildren();
+      pathsEl.replaceChildren();
     }
 
     function showLocalError(message) {
       setStatus("参数错误", "error");
       setOutput(message);
-      namesEl.replaceChildren();
+      pathsEl.replaceChildren();
     }
 
     function normalizeDomain(value) {
@@ -512,14 +481,14 @@
       return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
     }
 
-    function renderNames(data) {
-      namesEl.replaceChildren();
-      const names = Array.isArray(data && data.names) ? data.names : [];
-      for (const name of names) {
+    function renderPaths(data) {
+      pathsEl.replaceChildren();
+      const paths = Array.isArray(data && data.paths) ? data.paths : [];
+      for (const path of paths) {
         const chip = document.createElement("span");
-        chip.className = "name-chip";
-        chip.textContent = name;
-        namesEl.append(chip);
+        chip.className = "path-chip";
+        chip.textContent = path;
+        pathsEl.append(chip);
       }
     }
 
@@ -562,7 +531,7 @@
         body = JSON.stringify(options.body);
       }
 
-      namesEl.replaceChildren();
+      pathsEl.replaceChildren();
       setStatus("请求中…", "pending");
       const started = performance.now();
 
@@ -621,7 +590,7 @@
 
     document.querySelector("#listBtn").addEventListener("click", async () => {
       const data = await send("GET", "/api/v1/list");
-      if (data) renderNames(data);
+      if (data) renderPaths(data);
     });
 
     document.querySelector("#viewBtn").addEventListener("click", async () => {
@@ -656,17 +625,6 @@
       if (document.querySelector("#addEmbedded").checked) payload.embeddedMulti = true;
 
       await send("POST", "/api/v1/add", { body: payload });
-    });
-
-    document.querySelector("#deleteBtn").addEventListener("click", async () => {
-      const target = targetValue("#deleteType", "#deleteTarget");
-      if (!target) return;
-      if (!document.querySelector("#deleteConfirm").checked) {
-        showLocalError("请先勾选删除确认。");
-        return;
-      }
-      if (!window.confirm(`确认从 ${domainInput.value.trim()} 删除 ${target.type}=${target.value}？`)) return;
-      await send("DELETE", "/api/v1/delete", { body: { [target.type]: target.value } });
     });
 
     document.querySelector("#clearBtn").addEventListener("click", clearResult);

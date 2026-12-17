@@ -52,7 +52,7 @@ curl -H "Authorization: Bearer aress" \
 
 ## 📋 List mounts
 
-`GET /api/v1/list` returns only the mounted filenames. Paths, URLs, and other metadata are not included.
+`GET /api/v1/list` returns only the mounted file paths. URLs and other metadata are not included, and the leading `/root` prefix is omitted.
 
 `POST /api/v1/list` is also accepted for clients that cannot send `GET` requests.
 
@@ -65,15 +65,15 @@ curl -H "Authorization: Bearer aress" \
 {
   "ok": true,
   "total": 3,
-  "names": [
-    "cover.jpg",
-    "movie.mp4",
-    "song.flac"
+  "paths": [
+    "/cover.jpg",
+    "/movies/movie.mp4",
+    "/music/song.flac"
   ]
 }
 ```
 
-Names are returned in path order. The same filename may appear more than once when it is mounted in different folders. Because the list contains only names, the view and delete endpoints also accept `name`; use `path` or `id` when several mounts share the same name.
+Paths are returned in path order. Each path identifies one mount and is not repeated; files with the same name in different folders have different paths. The leading `/root` prefix is omitted, so `/root/movies/movie.mp4` is returned as `/movies/movie.mp4`. A returned path can be passed directly as `path` to the view and delete endpoints; `id` and `name` are also accepted.
 
 ## 🔎 View a mount
 

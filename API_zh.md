@@ -52,7 +52,7 @@ curl -H "Authorization: Bearer aress" \
 
 ## 📋 列出挂载
 
-`GET /api/v1/list` 只返回已挂载的文件名，不包含路径、URL 或其他元数据。
+`GET /api/v1/list` 只返回已挂载的文件路径，不包含 URL 或其他元数据，并省略开头的 `/root` 前缀。
 
 无法发送 `GET` 请求的客户端也可以使用 `POST /api/v1/list`。
 
@@ -65,15 +65,15 @@ curl -H "Authorization: Bearer aress" \
 {
   "ok": true,
   "total": 3,
-  "names": [
-    "cover.jpg",
-    "movie.mp4",
-    "song.flac"
+  "paths": [
+    "/cover.jpg",
+    "/movies/movie.mp4",
+    "/music/song.flac"
   ]
 }
 ```
 
-文件名按路径顺序返回。相同文件名挂载在不同目录时，可能出现多次。由于列表只包含文件名，查看与删除接口也接受 `name`；如果多个挂载同名，请改用 `path` 或 `id`。
+路径按顺序返回。每条路径对应一个挂载，不会重复；同名文件位于不同目录时会得到不同路径。返回时会省略 `/root` 前缀，例如 `/root/movies/movie.mp4` 返回为 `/movies/movie.mp4`。返回的路径可直接作为 `path` 传给查看与删除接口；同时也支持 `id` 和 `name`。
 
 ## 🔎 查看挂载
 

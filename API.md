@@ -52,7 +52,7 @@ curl -H "Authorization: Bearer aress" \
 
 ## 📋 Appositiones enumerare
 
-`GET /api/v1/list` solum nomina fasciculorum appositorum reddit. Viae, URL et alia metadata non includuntur.
+`GET /api/v1/list` solum vias fasciculorum appositorum reddit. URL et alia metadata non includuntur, et praefixum `/root` omittitur.
 
 `POST /api/v1/list` etiam accipitur pro clientibus qui petitiones `GET` mittere non possunt.
 
@@ -65,15 +65,15 @@ curl -H "Authorization: Bearer aress" \
 {
   "ok": true,
   "total": 3,
-  "names": [
-    "cover.jpg",
-    "movie.mp4",
-    "song.flac"
+  "paths": [
+    "/cover.jpg",
+    "/movies/movie.mp4",
+    "/music/song.flac"
   ]
 }
 ```
 
-Nomina ordine viarum redeunt. Idem nomen fasciculi pluries apparere potest cum in diversis directoris apponitur. Quia index sola nomina continet, puncta terminalia inspectionis et deletionis etiam `name` accipiunt; cum plures appositiones idem nomen habent, `path` aut `id` utere.
+Viae ordine viarum redeunt. Quaeque via unum appositionem designat, et eadem via non repetitur; fasciculi eodem nomine in diversis directoris diversas vias habent. Praefixum `/root` omittitur, ita `/root/movies/movie.mp4` ut `/movies/movie.mp4` redditur. Via reddita directe ut `path` punctis terminalibus inspectionis et deletionis tradi potest; `id` et `name` etiam accipiuntur.
 
 ## 🔎 Appositionem inspicere
 

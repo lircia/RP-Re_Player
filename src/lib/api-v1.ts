@@ -142,8 +142,8 @@ export function apiTarget(context: APIContext, body: Record<string, unknown> = {
 export async function apiV1List(env: AppEnv) {
   try {
     const items = await allItems(env);
-    const names = items.map((item) => item.name);
-    return apiJson({ ok: true, total: names.length, names });
+    const paths = items.map((item) => item.path.replace(/^\/root(?=\/|$)/, "") || "/");
+    return apiJson({ ok: true, total: paths.length, paths });
   } catch (error) {
     return apiError("List failed.", 500, error instanceof Error ? error.message : error);
   }

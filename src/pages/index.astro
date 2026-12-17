@@ -282,9 +282,11 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
               preload="auto"
               controls
               theme="light"
+              controlslist="nocrop noaspect nocenterplay"
+              doubletap={false}
               subtitlesize="0.67"
               subtitlecolor="#CCFFFF"
-              style={`--movi-subtitle-size: ${moviSubtitleSize};`}
+              style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-progress-color: #F0FFFF;`}
               fallback="native"
             ></movi-player>
             <div id="videoControls" class="video-controls" style={`--player-glass-opacity: ${playerGlassOpacity};`}>
@@ -822,6 +824,13 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     function installMoviSubtitleStyle() {
       const shadow = d.movi.shadowRoot;
       if (!shadow || shadow.querySelector("#rp-movi-subtitle-tuning")) return;
+      if (!document.querySelector("#rp-movi-subtitle-font")) {
+        const font = document.createElement("link");
+        font.id = "rp-movi-subtitle-font";
+        font.rel = "stylesheet";
+        font.href = "https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700&display=swap";
+        document.head.appendChild(font);
+      }
       const style = document.createElement("style");
       style.id = "rp-movi-subtitle-tuning";
       style.textContent = `
@@ -837,10 +846,101 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         .movi-subtitle-block,
         .movi-subtitle-line {
           text-align: center !important;
+          font-family: "Noto Serif JP", "Noto Serif CJK JP", serif !important;
         }
       `;
       shadow.appendChild(style);
+      installMoviMenuLocalization();
     }
+
+    const moviMenuTranslations: Partial<Record<Lang, Record<string, string>>> = {
+      zh: {
+        Play: "播放", Pause: "暂停", "Play/Pause": "播放/暂停", "Playback Speed": "播放速度", Back: "返回",
+        "Aspect Ratio": "画面比例", Contain: "适应", Cover: "填满", Stretch: "拉伸", Zoom: "缩放",
+        "Audio Track": "音轨", "Audio Output": "音频输出", "Subtitle Track": "字幕轨道", "HDR Mode": "HDR 模式",
+        "Picture in Picture": "画中画", Fullscreen: "全屏", "Rotate Video": "旋转视频", Loop: "循环",
+        Shuffle: "随机播放", "Stable Volume": "稳定音量", "Crop Black Bars": "裁剪黑边", "Ambient Mode": "氛围模式",
+        Snapshot: "截图", Timeline: "时间轴", "Stats for nerds": "极客统计", "Keyboard Shortcuts": "键盘快捷键",
+        Normal: "正常", Settings: "设置", "Close settings": "关闭设置", "Loading video": "正在加载视频",
+        "Previous in queue": "上一个", "Next in queue": "下一个", Mute: "静音", Unmute: "取消静音",
+        Volume: "音量", Seek: "播放进度", Off: "关闭", On: "开启", Default: "默认", Auto: "自动"
+      },
+      ja: {
+        Play: "再生", Pause: "一時停止", "Play/Pause": "再生/一時停止", "Playback Speed": "再生速度", Back: "戻る",
+        "Aspect Ratio": "画面比率", Contain: "全体表示", Cover: "画面に合わせる", Stretch: "引き伸ばす", Zoom: "拡大",
+        "Audio Track": "音声トラック", "Audio Output": "音声出力", "Subtitle Track": "字幕トラック", "HDR Mode": "HDR モード",
+        "Picture in Picture": "ピクチャーインピクチャー", Fullscreen: "全画面表示", "Rotate Video": "動画を回転", Loop: "ループ",
+        Shuffle: "シャッフル", "Stable Volume": "音量を安定化", "Crop Black Bars": "黒帯を切り抜く", "Ambient Mode": "アンビエントモード",
+        Snapshot: "スナップショット", Timeline: "タイムライン", "Stats for nerds": "詳細統計", "Keyboard Shortcuts": "キーボードショートカット",
+        Normal: "標準", Settings: "設定", "Close settings": "設定を閉じる", "Loading video": "動画を読み込み中",
+        "Previous in queue": "前の項目", "Next in queue": "次の項目", Mute: "ミュート", Unmute: "ミュート解除",
+        Volume: "音量", Seek: "再生位置", Off: "オフ", On: "オン", Default: "既定", Auto: "自動"
+      }
+    };
+    const moviOriginalText = new WeakMap<Text, string>();
+    const moviRenderedText = new WeakMap<Text, string>();
+    const moviOriginalAttributes = new WeakMap<Element, Map<string, string>>();
+    const moviRenderedAttributes = new WeakMap<Element, Map<string, string>>();
+    let moviLocalizationObserver: MutationObserver | null = null;
+
+    function applyMoviMenuLanguage() {
+      const shadow = d.movi.shadowRoot;
+      if (!shadow) return;
+      const translations = moviMenuTranslations[s.lang] || {};
+      const walker = document.createTreeWalker(shadow, NodeFilter.SHOW_TEXT);
+      let textNode: Text | null;
+      while ((textNode = walker.nextNode() as Text | null)) {
+        const current = textNode.nodeValue || "";
+        const previousRender = moviRenderedText.get(textNode);
+        if (!moviOriginalText.has(textNode) || (previousRender !== undefined && current !== previousRender)) {
+          moviOriginalText.set(textNode, current);
+        }
+        const original = moviOriginalText.get(textNode) || "";
+        const trimmed = original.trim();
+        if (!trimmed) continue;
+        const translated = translations[trimmed] || trimmed;
+        const leading = original.slice(0, original.indexOf(trimmed));
+        const trailing = original.slice(original.indexOf(trimmed) + trimmed.length);
+        const next = `${leading}${translated}${trailing}`;
+        moviRenderedText.set(textNode, next);
+        if (current !== next) textNode.nodeValue = next;
+      }
+
+      shadow.querySelectorAll<HTMLElement>("[aria-label], [title]").forEach((element) => {
+        const originals = moviOriginalAttributes.get(element) || new Map<string, string>();
+        const rendered = moviRenderedAttributes.get(element) || new Map<string, string>();
+        for (const attribute of ["aria-label", "title"]) {
+          const current = element.getAttribute(attribute);
+          if (current === null) continue;
+          if (!originals.has(attribute) || (rendered.has(attribute) && current !== rendered.get(attribute))) {
+            originals.set(attribute, current);
+          }
+          const original = originals.get(attribute) || current;
+          const translated = translations[original] || original;
+          rendered.set(attribute, translated);
+          if (current !== translated) element.setAttribute(attribute, translated);
+        }
+        moviOriginalAttributes.set(element, originals);
+        moviRenderedAttributes.set(element, rendered);
+      });
+    }
+
+    function installMoviMenuLocalization() {
+      const shadow = d.movi.shadowRoot;
+      if (!shadow) return;
+      if (!moviLocalizationObserver) {
+        moviLocalizationObserver = new MutationObserver(() => applyMoviMenuLanguage());
+        moviLocalizationObserver.observe(shadow, {
+          subtree: true,
+          childList: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ["aria-label", "title"]
+        });
+      }
+      applyMoviMenuLanguage();
+    }
+
     installMoviSubtitleStyle();
     let controlTimer = 0;
     let listRequest = 0;
@@ -1301,13 +1401,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       updateVideoControls();
     }
 
-    function skipVideo(seconds: number) {
-      const media = activeVideo();
-      if (!Number.isFinite(media.duration)) return;
-      media.currentTime = Math.max(0, Math.min(media.duration, media.currentTime + seconds));
-      updateVideoControls();
-    }
-
     function updateVideoControls() {
       const media = activeVideo();
       const paused = media.paused;
@@ -1588,6 +1681,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     function applyLanguage() {
       document.documentElement.lang = s.lang === "zh" ? "zh-CN" : s.lang === "ja" ? "ja" : "en";
+      applyMoviMenuLanguage();
       document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
         const key = el.dataset.i18n as keyof (typeof c)["en"];
         if (key && c[s.lang][key]) el.textContent = t(key);
@@ -2764,6 +2858,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.videoBackend = "movi";
       await import("movi-player/element");
       if (!isCurrentItemLoad(request, route, signal)) return false;
+      d.movi.doubletap = false;
       s.moviActive = true;
       s.playsVideoActive = false;
       s.playsVideoTracks = [];
@@ -3295,17 +3390,22 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       if (d.videoControls.contains(event.target as Node) || isManagedPlayerTarget(event.target)) return;
       window.clearTimeout(videoClickTimer);
       if (event.detail === 2) {
-        const media = activeVideo();
-        const rect = (media instanceof HTMLElement ? media : d.videoFrame).getBoundingClientRect();
-        const ratio = (event.clientX - rect.left) / rect.width;
-        if (ratio < 1 / 3) skipVideo(-10);
-        else if (ratio > 2 / 3) skipVideo(10);
-        else togglePlay();
+        togglePlay();
         return;
       }
       if (event.detail !== 1) return;
       videoClickTimer = window.setTimeout(() => toggleVideoControls(), 250);
     });
+    d.movi.addEventListener("dblclick", (event) => {
+      const mouseEvent = event as MouseEvent;
+      const path = mouseEvent.composedPath();
+      if (path.some((target) => target instanceof Element && target.matches(
+        "button, input, .movi-context-menu, .movi-settings-menu, .movi-progress-container, .movi-subtitle-overlay"
+      ))) return;
+      mouseEvent.preventDefault();
+      mouseEvent.stopImmediatePropagation();
+      togglePlay();
+    }, true);
     d.videoFrame.addEventListener("pointerdown", (event) => {
       if (isManagedPlayerTarget(event.target)) return;
       d.videoFrame.focus({ preventScroll: true });
