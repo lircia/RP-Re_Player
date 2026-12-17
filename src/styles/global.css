@@ -474,6 +474,10 @@ textarea:focus-visible {
   --movi-sub-size-mult: 0.92;
 }
 
+.video-frame .movi-video::part(progress-played) {
+  background: rgb(240, 255, 255) !important;
+}
+
 .video-frame[data-backend="movi"] video {
   display: none;
 }

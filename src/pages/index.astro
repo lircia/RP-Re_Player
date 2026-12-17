@@ -823,7 +823,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     // picture.
     function installMoviSubtitleStyle() {
       const shadow = d.movi.shadowRoot;
-      if (!shadow || shadow.querySelector("#rp-movi-subtitle-tuning")) return;
+      if (!shadow) return;
+      installMoviDoubleClickHandler(shadow);
+      if (shadow.querySelector("#rp-movi-subtitle-tuning")) {
+        installMoviMenuLocalization();
+        return;
+      }
       if (!document.querySelector("#rp-movi-subtitle-font")) {
         const font = document.createElement("link");
         font.id = "rp-movi-subtitle-font";
@@ -891,7 +896,38 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     const moviRenderedText = new WeakMap<Text, string>();
     const moviOriginalAttributes = new WeakMap<Element, Map<string, string>>();
     const moviRenderedAttributes = new WeakMap<Element, Map<string, string>>();
+    const moviDoubleClickRoots = new WeakSet<ShadowRoot>();
     let moviLocalizationObserver: MutationObserver | null = null;
+
+    function installMoviDoubleClickHandler(shadow: ShadowRoot) {
+      if (moviDoubleClickRoots.has(shadow)) return;
+      let clickStartedAt = 0;
+      let pausedAtFirstClick = true;
+      const isTouchGenerated = (event: Event) => (event as PointerEvent).pointerType === "touch"
+        || (event as Event & { sourceCapabilities?: { firesTouchEvents?: boolean } }).sourceCapabilities?.firesTouchEvents === true;
+      shadow.addEventListener("click", (event) => {
+        if (isTouchGenerated(event) || isMoviControlEvent(event)) return;
+        if (event.detail === 1) {
+          pausedAtFirstClick = d.movi.paused;
+          clickStartedAt = performance.now();
+        } else if (event.detail > 1) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
+      shadow.addEventListener("dblclick", (event) => {
+        if (isTouchGenerated(event) || isMoviControlEvent(event)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.clearTimeout(videoClickTimer);
+        const hasFirstClick = clickStartedAt > 0 && performance.now() - clickStartedAt < 1000;
+        const shouldPause = hasFirstClick ? !pausedAtFirstClick : !d.movi.paused;
+        clickStartedAt = 0;
+        if (shouldPause) d.movi.pause();
+        else d.movi.play().catch(() => undefined);
+      }, true);
+      moviDoubleClickRoots.add(shadow);
+    }
 
     function applyMoviMenuLanguage() {
       const shadow = d.movi.shadowRoot;
@@ -3393,12 +3429,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     d.fullscreenToggle.addEventListener("click", () => toggleFullscreen().catch(() => undefined));
     const isMoviEventTarget = (target: EventTarget | null) => s.moviActive && (target === d.movi || (target instanceof Node && d.movi.contains(target)));
     const isMoviControlEvent = (event: Event) => event.composedPath().some((target) => target instanceof Element && target.matches(
-      "button, input, select, textarea, [role='button'], .movi-context-menu, .movi-settings-menu, .movi-progress-container, .movi-subtitle-overlay"
+      "button, input, select, textarea, .movi-controls-bar, .movi-center-play-pause, .movi-context-menu, .movi-settings-menu, .movi-progress-container, .movi-subtitle-overlay"
     ));
     const isManagedPlayerTarget = isMoviEventTarget;
     d.videoFrame.addEventListener("click", (event) => {
       const isMoviTarget = isMoviEventTarget(event.target);
-      if (d.videoControls.contains(event.target as Node) || (isMoviTarget && isMoviControlEvent(event))) return;
+      if (d.videoControls.contains(event.target as Node) || isMoviTarget) return;
       window.clearTimeout(videoClickTimer);
       if (event.detail === 2) {
         togglePlay();
@@ -3409,7 +3445,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       videoClickTimer = window.setTimeout(() => toggleVideoControls(), 250);
     }, true);
     d.videoFrame.addEventListener("dblclick", (event) => {
-      if (isMoviEventTarget(event.target) && isMoviControlEvent(event)) return;
+      if (isMoviEventTarget(event.target)) return;
       event.preventDefault();
       event.stopPropagation();
     }, true);
