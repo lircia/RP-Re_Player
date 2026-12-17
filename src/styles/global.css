@@ -443,7 +443,7 @@ textarea:focus-visible {
   isolation: isolate;
   overflow: clip;
   border-radius: 9px;
-  background: var(--player);
+  background: #000000;
   outline: none;
   -webkit-touch-callout: none;
   user-select: none;
@@ -469,7 +469,7 @@ textarea:focus-visible {
   display: none;
   width: 100%;
   height: 100%;
-  background: var(--player);
+  background: #000000;
   --movi-sub-bottom: 2%;
   --movi-sub-size-mult: 0.92;
 }

@@ -282,11 +282,11 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
               preload="auto"
               controls
               theme="light"
-              controlslist="nocrop noaspect nocenterplay"
+              controlslist="nocrop noaspect nocenterplay noambient"
               doubletap={false}
               subtitlesize="0.67"
               subtitlecolor="#CCFFFF"
-              style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-progress-color: #F0FFFF;`}
+              style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-progress-color: rgb(240, 255, 255); --movi-menu-scale: 0.9;`}
               fallback="native"
             ></movi-player>
             <div id="videoControls" class="video-controls" style={`--player-glass-opacity: ${playerGlassOpacity};`}>
@@ -847,6 +847,16 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         .movi-subtitle-line {
           text-align: center !important;
           font-family: "Noto Serif JP", "Noto Serif CJK JP", serif !important;
+        }
+        .movi-context-menu,
+        .movi-settings-menu {
+          scale: 0.9;
+          transform-origin: bottom right;
+        }
+        .movi-context-menu-item-audiodevice,
+        .movi-context-menu-divider-audiodevice,
+        .movi-context-menu-submenu-audiodevice {
+          display: none !important;
         }
       `;
       shadow.appendChild(style);
@@ -2895,6 +2905,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.movi.addEventListener("error", onError);
         signal.addEventListener("abort", onAbort, { once: true });
         try {
+          d.movi.ambientMode = false;
           d.movi.src = item.url!;
           void d.movi.load().catch(onError);
         } catch (error) {
@@ -3381,30 +3392,26 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     });
     d.fullscreenToggle.addEventListener("click", () => toggleFullscreen().catch(() => undefined));
     const isMoviEventTarget = (target: EventTarget | null) => s.moviActive && (target === d.movi || (target instanceof Node && d.movi.contains(target)));
+    const isMoviControlEvent = (event: Event) => event.composedPath().some((target) => target instanceof Element && target.matches(
+      "button, input, select, textarea, [role='button'], .movi-context-menu, .movi-settings-menu, .movi-progress-container, .movi-subtitle-overlay"
+    ));
     const isManagedPlayerTarget = isMoviEventTarget;
     d.videoFrame.addEventListener("click", (event) => {
-      // Movi owns its controls for H5-difficult files. Events from its shadow
-      // tree are retargeted to the custom element, so do not let the page-level
-      // double-click handler turn a native player button click into a seek or
-      // play/pause action.
-      if (d.videoControls.contains(event.target as Node) || isManagedPlayerTarget(event.target)) return;
+      const isMoviTarget = isMoviEventTarget(event.target);
+      if (d.videoControls.contains(event.target as Node) || (isMoviTarget && isMoviControlEvent(event))) return;
       window.clearTimeout(videoClickTimer);
       if (event.detail === 2) {
         togglePlay();
         return;
       }
+      if (isMoviTarget) return;
       if (event.detail !== 1) return;
       videoClickTimer = window.setTimeout(() => toggleVideoControls(), 250);
-    });
-    d.movi.addEventListener("dblclick", (event) => {
-      const mouseEvent = event as MouseEvent;
-      const path = mouseEvent.composedPath();
-      if (path.some((target) => target instanceof Element && target.matches(
-        "button, input, .movi-context-menu, .movi-settings-menu, .movi-progress-container, .movi-subtitle-overlay"
-      ))) return;
-      mouseEvent.preventDefault();
-      mouseEvent.stopImmediatePropagation();
-      togglePlay();
+    }, true);
+    d.videoFrame.addEventListener("dblclick", (event) => {
+      if (isMoviEventTarget(event.target) && isMoviControlEvent(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
     }, true);
     d.videoFrame.addEventListener("pointerdown", (event) => {
       if (isManagedPlayerTarget(event.target)) return;
