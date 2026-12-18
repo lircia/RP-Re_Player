@@ -480,6 +480,10 @@ textarea:focus-visible {
   background: rgb(240, 255, 255) !important;
 }
 
+.video-frame .movi-video::part(progress-handle) {
+  background: #FFFAFA !important;
+}
+
 .video-frame[data-backend="movi"] video {
   display: none;
 }
@@ -3845,7 +3849,15 @@ body:has(.login-screen)::before {
     grid-column: 3;
     position: static;
     justify-self: end;
+    width: 76px;
+    min-width: 0;
     margin-right: 0;
+  }
+
+  .media-app .app-topbar .language-box select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .media-app .mobile-library-toggle {

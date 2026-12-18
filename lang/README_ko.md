@@ -2,22 +2,47 @@
 
 **Astro와 Cloudflare Workers로 만든 링크 기반 미디어 라이브러리입니다.**
 
-## 한국어 · Inicio
+## 프로젝트 소개
 
-`npm install`로 종속성을 설치하고 `npm run local`로 실행하세요 (Node.js 22 이상).
+관리자는 외부 동영상, 오디오, 이미지 링크를 가상 경로 `/root` 아래에 마운트합니다. 방문자는 폴더 트리를 탐색하고 브라우저에서 미디어를 재생합니다. 저장소 제공자를 직접 마운트하지 않으며 별도의 서버도 필요하지 않습니다.
+
+## 빠른 시작
+
+Node.js 22 이상과 npm 또는 pnpm이 필요합니다.
 
 ```sh
 npm install
 npm run local
 ```
 
-## 한국어 · API
+로컬 서비스는 기본적으로 `http://127.0.0.1:12067`에서 실행되며 `RP_HTTP_PORT`로 포트를 바꿀 수 있습니다. 기본 관리자 비밀번호는 `masteradmin`이고 `P`로 변경합니다. `/admin`에서 로그인하세요. Cloudflare Workers 배포는 `npm run cf:deploy`로 실행합니다.
 
-`/api/v1` API에서 원격 마운트 목록 조회, 상세 보기, 추가 및 삭제를 지원합니다. [API 안내](API_ko.md).
+## 기능 및 경로
 
-## 한국어 · Documentación completa
+- 동영상, 오디오, 이미지 재생 및 `/root` 아래의 가상 마운트.
+- JASSUB/libass 기반 ASS 자막과 동기화된 LRC 가사.
+- 선택 가능한 45개 언어, 다섯 가지 테마, 방문자 분석.
+- `/Loading`에서 언어 선택, `/Local`에서 라이브러리 탐색, `/Local/Pash/...`는 마운트 표시 경로입니다.
+- `/Tree/...`는 `/root/tree` 콘텐츠를 재생하고 `/admin`은 마운트와 설정을 관리합니다.
+- `/table`은 방문 활동을 표시하며 관리자 비밀번호가 필요합니다.
+- `R302=1`이면 `/302`를 사용할 수 있고 `/api/v1`로 원격 마운트를 관리합니다.
 
-- [README en inglés](README.en.md)
-- [README latino](../README.md)
-- [Código fuente en GitHub](https://github.com/lircia/RP-Re_Player)
+## API
 
+API는 기본적으로 활성화됩니다. `V1=false`로 비활성화할 수 있습니다. `API`에는 `aress,oprt`처럼 쉼표로 구분한 키를 설정합니다. 값이 비어 있거나 없으면 요청에 HTTP 502가 반환됩니다. API는 마운트 레코드의 목록, 상세 조회, 추가, 삭제를 지원합니다. 삭제해도 원격 파일은 제거되지 않습니다. [API 안내](API_ko.md)를 참고하세요.
+
+## Cloudflare와 저장소
+
+`wrangler.toml`에는 `D1`이라는 D1 바인딩이 있습니다. 다른 계정에서는 D1 데이터베이스를 만들고 `KV`라는 KV 네임스페이스도 설정하세요. 기본값 `DB=d1`이며 `DB=kv`는 마운트와 방문자 테마에 KV를 사용합니다. 둘 다 사용할 수 없으면 메모리 저장소로 대체됩니다. 마운트, 리디렉션, 재생 진행률, 방문 이벤트, 설정, 테마용 D1 테이블은 자동으로 생성됩니다.
+
+## 환경 변수
+
+`A`/`B`/`C`는 소개 미디어와 시간을 설정합니다. `N`/`PI`/`VA`는 이름, favicon, 브랜딩을 설정하고 `P`는 관리자 비밀번호입니다. `V1`/`API`는 API, `R302`는 리디렉션, `T`는 클라우드 제공자 리디렉션 동작을 제어합니다. `VP`/`AP`는 배경 이미지, `VPS`/`APS`는 투명도입니다. `WM`은 Movi 자막 크기, `PBN`은 컨트롤 바 투명도를 조절합니다. `DB`/`D1`/`KV`는 저장소, `US`/`UI`/`UH`/`UD`는 Umami 설정입니다. `RP_HTTP_PORT`의 기본값은 `12067`입니다. 세부 허용 값은 [영어 README](README.en.md)를 참고하세요.
+
+## 자막과 언어
+
+ASS 자막에는 공개 HTTP(S) URL을 지정할 수 있습니다. MKV는 기본적으로 첫 번째 내장 ASS 트랙을 사용합니다. **H5 difficult playback**을 켜면 해당 동영상이 Movi를 사용하고 내장 트랙을 선택할 수 있습니다. 오디오는 동기화된 LRC를 지원하며 **Bilingual lyrics**는 두 번째 언어 파일을 추가합니다. 서버가 자막과 가사 요청을 중계해 일반적인 브라우저 CORS 제한을 피합니다. 국가나 브라우저 언어로 자동 선택할 수 있으며 고전 언어와 `lzh`는 직접 선택해야 합니다.
+
+## 구조와 라이선스
+
+애플리케이션 코드는 `src/`, 정적 파일은 `public/`, 스크립트는 `scripts/`에 있습니다. Re Player 원본 코드는 MIT 라이선스이며 종속성은 각자의 라이선스를 따릅니다. [제3자 고지](../THIRD-PARTY-NOTICES.md), [라틴어 README](../README.md), [영어](README.en.md), [중국어](README.zh.md), [일본어](README.ja.md)를 확인하세요.

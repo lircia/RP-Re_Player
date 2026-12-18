@@ -174,7 +174,7 @@ Cum sonum addis, URL publicum HTTP(S) `.lrc` pro lyricis synchronis insere. Perm
 
 ### Lingua automatica
 
-RP patriam visitatoris primum determinat et linguam congruentem eligit; lingua navigatri subsidium est. Quadraginta quinque linguae manu eligi possunt. Linguae historicae, lingua Latina atque lingua litteraria Sinica (`lzh`) recognitione automatica excluduntur; `lzh` in grege Sinico manet. Electio servatur in reponendo locali et crustulo `rp_l`. Crustula `rp_p_*` per instrumentum viam et positionem soni/videi servant.
+RP patriam visitatoris primum determinat et linguam congruentem eligit; lingua navigatri subsidium est. Quadraginta quinque linguae manu eligi possunt. Linguae historicae, lingua Latina atque lingua litteraria Sinica (`lzh`) recognitione automatica excluduntur. `lzh` lingua separata est, neque in grege Sinico ponitur. Electio servatur in reponendo locali et crustulo `rp_l`. Crustula `rp_p_*` per instrumentum viam et positionem soni/videi servant.
 
 ## 📁 Structura directoriorum
 

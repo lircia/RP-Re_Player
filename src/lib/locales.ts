@@ -38,7 +38,7 @@ export const languages = [
   { code: "kk", label: "Қазақша" },
   { code: "ar", label: "العربية" },
   { code: "zh-TW", label: "繁體中文" },
-  { code: "lzh", label: "文言文", group: "cn", autoDetect: false },
+  { code: "lzh", label: "文言文", autoDetect: false },
   { code: "sa", label: "संस्कृतम्", autoDetect: false },
   { code: "grc", label: "Ἑλληνικὴ ἀρχαία", autoDetect: false },
   { code: "ang", label: "Ænglisc", autoDetect: false },
@@ -108,6 +108,7 @@ type CommonKey = "language" | "search" | "library" | "refresh" | "loading" | "em
 
 const commonTranslations: Partial<Record<LanguageCode, Partial<Record<CommonKey, string>>>> = {
   la: { language: "Lingua", search: "Quaerere bibliothecam", library: "Bibliotheca", refresh: "Renovare", loading: "Oneratur...", empty: "Hic index vacuus est", folder: "Index", video: "Video", audio: "Sonus", image: "Imago", file: "Tabella", download: "Deponere", play: "Ludere", pause: "Morari", password: "Tessera", signIn: "Intrare", close: "Claudere", cancel: "Abrogare", create: "Creare", delete: "Delere", path: "Semita", actions: "Actiones", type: "Genus", media: "Instrumenta", home: "Domus", parent: "Index superior", settings: "Optiones", start: "Incipe", reIn: "Ingredere iterum" },
+  lzh: { language: "語", search: "搜索藏書", library: "藏書", refresh: "更之", loading: "載入中…", empty: "此目錄無物", folder: "目錄", video: "影像", audio: "音聲", image: "圖", file: "文書", download: "取之", play: "播", pause: "止", password: "密語", signIn: "入", close: "閉", cancel: "罷", create: "作", delete: "除", path: "路", actions: "事", type: "類", media: "媒", home: "家", parent: "上層目錄", settings: "設", start: "始", reIn: "復入", title: "訪客之析", admin: "管理", recent: "近事", time: "時", region: "域", theme: "易其色", unlock: "啟表", wrong: "密語誤", emptyTable: "無訪客之記", notFound: "未得", source: "原路", target: "往路", save: "記", configured: "既設之轉路", publicUrl: "公開網址", description: "使訪客往來於所掛之路。", loginCopy: "請以管理密語入，以治轉址。", deleteConfirm: "除是轉址乎？", saved: "已記。" },
   "zh-TW": { language: "語言", search: "搜尋媒體庫", library: "媒體庫", refresh: "重新整理", loading: "載入中…", empty: "此資料夾是空的", folder: "資料夾", video: "影片", audio: "音訊", image: "圖片", file: "檔案", download: "下載", play: "播放", pause: "暫停", password: "密碼", signIn: "登入", close: "關閉", cancel: "取消", create: "建立", delete: "刪除", path: "路徑", actions: "操作", type: "類型", media: "媒體", home: "首頁", parent: "上層資料夾", settings: "設定", start: "開始", reIn: "重新進入" },
   hi: { language: "भाषा", search: "लाइब्रेरी खोजें", library: "लाइब्रेरी", refresh: "रीफ़्रेश", loading: "लोड हो रहा है…", empty: "यह फ़ोल्डर खाली है", folder: "फ़ोल्डर", video: "वीडियो", audio: "ऑडियो", image: "चित्र", file: "फ़ाइल", download: "डाउनलोड", play: "चलाएँ", pause: "रोकें", password: "पासवर्ड", signIn: "साइन इन", close: "बंद करें", cancel: "रद्द करें", create: "बनाएँ", delete: "हटाएँ", path: "पथ", actions: "कार्रवाइयाँ", type: "प्रकार", media: "मीडिया", home: "होम", parent: "पैरेंट फ़ोल्डर", settings: "सेटिंग्स", start: "शुरू करें", reIn: "फिर प्रवेश करें" },
   pt: { language: "Idioma", search: "Pesquisar biblioteca", library: "Biblioteca", refresh: "Atualizar", loading: "Carregando…", empty: "Esta pasta está vazia", folder: "Pasta", video: "Vídeo", audio: "Áudio", image: "Imagem", file: "Arquivo", download: "Baixar", play: "Reproduzir", pause: "Pausar", password: "Senha", signIn: "Entrar", close: "Fechar", cancel: "Cancelar", create: "Criar", delete: "Excluir", path: "Caminho", actions: "Ações", type: "Tipo", media: "Mídia", home: "Início", parent: "Pasta superior" },
@@ -197,7 +198,5 @@ export function translationsForLanguage(language: LanguageCode): Record<string, 
 }
 
 export function languageOptionsHtml(): string {
-  const ordinary = languages.filter(({ code }) => code !== "zh-TW" && code !== "lzh");
-  const literaryChinese = languages.filter(({ code }) => code === "zh-TW" || code === "lzh");
-  return `${ordinary.map(({ code, label }) => `<option value="${code}">${label}</option>`).join("")}<optgroup label="中文（扩展）">${literaryChinese.map(({ code, label }) => `<option value="${code}">${label}</option>`).join("")}</optgroup>`;
+  return languages.map(({ code, label }) => `<option value="${code}">${label}</option>`).join("");
 }

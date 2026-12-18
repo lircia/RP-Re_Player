@@ -174,7 +174,7 @@ When adding audio, enter a public HTTP(S) `.lrc` URL for synchronized lyrics. En
 
 ### Automatic Language
 
-RP selects a language from the visitor's country using the free `api.country.is` service; Cloudflare request country and the browser language are fallbacks. All 45 languages can be selected manually. Historical languages, Latin, and Literary Chinese (`lzh`) are excluded from automatic detection; `lzh` remains grouped with Chinese. The selected language is saved in local storage and the `rp_l` cookie. Per-media `rp_p_*` cookies store playback positions.
+RP selects a language from the visitor's country using the free `api.country.is` service; Cloudflare request country and the browser language are fallbacks. All 45 languages can be selected manually. Historical languages, Latin, and Literary Chinese (`lzh`) are excluded from automatic detection. Literary Chinese remains a separate language option and is not placed in a Chinese-specific group. The selected language is saved in local storage and the `rp_l` cookie. Per-media `rp_p_*` cookies store playback positions.
 
 ## 📁 Directory Structure
 
