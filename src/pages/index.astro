@@ -284,11 +284,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
               preload="auto"
               controls
               theme="light"
+              themecolor="linear-gradient(110deg, #FFFAFA, #F0FFFF) #F0FFFF"
               controlslist="nocrop noaspect nocenterplay noambient"
               doubletap={false}
               subtitlesize="0.67"
               subtitlecolor="#CCFFFF"
-              style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-progress-color: rgb(240, 255, 255); --movi-menu-scale: 0.9;`}
+              style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-menu-scale: 0.9;`}
               fallback="native"
             ></movi-player>
             <div id="videoControls" class="video-controls" style={`--player-glass-opacity: ${playerGlassOpacity};`}>
