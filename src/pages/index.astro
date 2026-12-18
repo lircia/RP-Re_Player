@@ -285,8 +285,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
               controls
               theme="light"
               themecolor="linear-gradient(110deg, #FFFAFA, #F0FFFF) #F0FFFF"
+              fastseek="gestures"
               controlslist="nocrop noaspect nocenterplay noambient"
-              doubletap={false}
               subtitlesize="0.67"
               subtitlecolor="#CCFFFF"
               style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-menu-scale: 0.9;`}
@@ -2913,7 +2913,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.videoBackend = "movi";
       await import("movi-player/element");
       if (!isCurrentItemLoad(request, route, signal)) return false;
-      d.movi.doubletap = false;
+      d.movi.doubletap = true;
       s.moviActive = true;
       s.playsVideoActive = false;
       s.playsVideoTracks = [];
@@ -3437,21 +3437,102 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     });
     d.fullscreenToggle.addEventListener("click", () => toggleFullscreen().catch(() => undefined));
     const isMoviEventTarget = (target: EventTarget | null) => s.moviActive && (target === d.movi || (target instanceof Node && d.movi.contains(target)));
+    const isTouchGeneratedEvent = (event: Event) => (event as PointerEvent).pointerType === "touch"
+      || (event as Event & { sourceCapabilities?: { firesTouchEvents?: boolean } }).sourceCapabilities?.firesTouchEvents === true;
     const isMoviControlEvent = (event: Event) => event.composedPath().some((target) => target instanceof Element && target.matches(
       "button, input, select, textarea, .movi-controls-bar, .movi-center-play-pause, .movi-context-menu, .movi-settings-menu, .movi-progress-container, .movi-subtitle-overlay"
     ));
     const isManagedPlayerTarget = isMoviEventTarget;
+    let lastTouchTapAt = 0;
+    let lastTouchInteractionAt = 0;
+    let lastTouchDoubleTapAt = 0;
+    let touchPointerId: number | null = null;
+    let touchPointerStartX = 0;
+    let touchPointerStartY = 0;
+    let touchPointerMoved = false;
+    const seekNativeVideo = (offset: number) => {
+      const duration = d.video.duration;
+      const currentTime = Number.isFinite(d.video.currentTime) ? d.video.currentTime : 0;
+      const maximum = Number.isFinite(duration) ? duration : Number.POSITIVE_INFINITY;
+      try {
+        d.video.currentTime = Math.max(0, Math.min(maximum, currentTime + offset));
+      } catch {}
+    };
+    d.videoFrame.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "touch") return;
+      if (s.moviActive || d.videoControls.contains(event.target as Node)) {
+        lastTouchTapAt = 0;
+        touchPointerId = null;
+        return;
+      }
+      lastTouchDoubleTapAt = 0;
+      touchPointerId = event.pointerId;
+      touchPointerStartX = event.clientX;
+      touchPointerStartY = event.clientY;
+      touchPointerMoved = false;
+    }, true);
+    d.videoFrame.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "touch" || event.pointerId !== touchPointerId) return;
+      if (Math.hypot(event.clientX - touchPointerStartX, event.clientY - touchPointerStartY) > 16) {
+        touchPointerMoved = true;
+      }
+    }, true);
+    d.videoFrame.addEventListener("pointercancel", (event) => {
+      if (event.pointerId !== touchPointerId) return;
+      touchPointerId = null;
+      touchPointerMoved = false;
+      lastTouchTapAt = 0;
+    }, true);
+    d.videoFrame.addEventListener("pointerup", (event) => {
+      if (event.pointerType !== "touch") return;
+      lastTouchInteractionAt = performance.now();
+      if (s.moviActive || d.videoControls.contains(event.target as Node)) {
+        lastTouchTapAt = 0;
+        touchPointerId = null;
+        return;
+      }
+      const moved = event.pointerId === touchPointerId && touchPointerMoved;
+      touchPointerId = null;
+      touchPointerMoved = false;
+      if (moved) {
+        lastTouchTapAt = 0;
+        return;
+      }
+      const now = performance.now();
+      if (lastTouchTapAt > 0 && now - lastTouchTapAt <= 400) {
+        lastTouchTapAt = 0;
+        lastTouchDoubleTapAt = now;
+        window.clearTimeout(videoClickTimer);
+        const bounds = d.videoFrame.getBoundingClientRect();
+        const position = (event.clientX - bounds.left) / bounds.width;
+        if (position < 0.3) seekNativeVideo(-10);
+        else if (position > 0.7) seekNativeVideo(10);
+        return;
+      }
+      lastTouchTapAt = now;
+    }, true);
     d.videoFrame.addEventListener("click", (event) => {
       const isMoviTarget = isMoviEventTarget(event.target);
       if (d.videoControls.contains(event.target as Node) || isMoviTarget) return;
       window.clearTimeout(videoClickTimer);
+      const touchGenerated = isTouchGeneratedEvent(event) || (lastTouchInteractionAt > 0 && performance.now() - lastTouchInteractionAt < 800);
+      if (touchGenerated && lastTouchDoubleTapAt > 0 && performance.now() - lastTouchDoubleTapAt < 800) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       if (event.detail === 2) {
+        if (touchGenerated) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
         togglePlay();
         return;
       }
       if (isMoviTarget) return;
       if (event.detail !== 1) return;
-      videoClickTimer = window.setTimeout(() => toggleVideoControls(), 250);
+      videoClickTimer = window.setTimeout(() => toggleVideoControls(), touchGenerated ? 425 : 250);
     }, true);
     d.videoFrame.addEventListener("dblclick", (event) => {
       if (isMoviEventTarget(event.target)) return;

@@ -449,6 +449,7 @@ textarea:focus-visible {
   outline: none;
   -webkit-touch-callout: none;
   user-select: none;
+  touch-action: manipulation;
 }
 
 .video-frame video,
