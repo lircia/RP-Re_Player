@@ -1215,7 +1215,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       try {
         const urls = await Promise.all(chunks.map(async (text) => {
           const url = new URL("https://fonts.googleapis.com/css2");
-          url.searchParams.set("family", "Noto Sans SC:wght@400");
+          url.searchParams.set("family", "Noto Serif JP:wght@400");
           url.searchParams.set("text", text);
           const response = await fetch(url, { signal: controller.signal });
           if (!response.ok) throw new Error("Font CSS request failed.");
@@ -1229,7 +1229,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           if (!response.ok) throw new Error("Font request failed.");
           return new Uint8Array(await response.arrayBuffer());
         }));
-        return { fonts, defaultFont: "Noto Sans SC" };
+        return { fonts, defaultFont: "Noto Serif JP" };
       } catch {
         if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
         const kana = [...content].filter((character) => {
@@ -2380,7 +2380,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       await destroyVideoSubtitle();
       const media = activeVideo();
       if (!(media instanceof HTMLVideoElement)) return;
-      const subContent = normalizeAssFonts(rawSubtitle, "Noto Sans SC");
+      const subContent = normalizeAssFonts(rawSubtitle, "Noto Serif JP");
       let ass: JASSUB | null = null;
       try {
         const { default: JASSUBModule } = await import("jassub");
@@ -2490,7 +2490,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
             "PlayResY: 1080",
             "[V4+ Styles]",
             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-            "Style: Default,Noto Sans SC,48,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,1,2,20,20,30,1"
+            "Style: Default,Noto Serif JP,48,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,1,2,20,20,30,1"
           ].join("\n");
         }
         if (!/^\s*\[Events\]/im.test(header)) {
@@ -2783,6 +2783,13 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     async function loadPlaysVideo(item: MediaItem, request: number, route: number, signal: AbortSignal, shouldPlay: boolean) {
       const { PlaysVideoEngine: Engine } = await import("playsvideo");
       if (!isCurrentItemLoad(request, route, signal)) return false;
+      const response = await fetch(item.url!, { signal });
+      if (!response.ok) throw new Error(t("playFailed"));
+      const blob = await response.blob();
+      if (!isCurrentItemLoad(request, route, signal)) return false;
+      const file = new File([blob], item.name.split("/").pop() || "video", {
+        type: blob.type || response.headers.get("content-type") || "application/octet-stream"
+      });
       const engine = new Engine(d.video, { embeddedSubtitlePolicy: "off" });
       s.playsVideoEngine = engine;
       s.playsVideoActive = true;
@@ -2807,7 +2814,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         });
         signal.addEventListener("abort", onAbort, { once: true });
         try {
-          engine.loadUrl(item.url!);
+          engine.loadFile(file);
         } catch (error) {
           finish(() => reject(error));
         }
