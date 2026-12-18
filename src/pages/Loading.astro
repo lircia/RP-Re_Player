@@ -1,5 +1,6 @@
 ---
 import SiteShell from "../layouts/SiteShell.astro";
+import { languages } from "@lib/locales";
 ---
 
 <SiteShell title="Loading · Re-Player">
@@ -38,9 +39,7 @@ import SiteShell from "../layouts/SiteShell.astro";
     </nav>
 
     <div id="languagePopover" class="loading-language-popover" hidden>
-      <button type="button" data-language="en">English</button>
-      <button type="button" data-language="zh">简体中文</button>
-      <button type="button" data-language="ja">日本語</button>
+      {languages.map(({ code, label }) => <button type="button" data-language={code}>{label}</button>)}
     </div>
   </main>
 
@@ -268,6 +267,9 @@ import SiteShell from "../layouts/SiteShell.astro";
       right: 20.3%;
       display: grid;
       min-width: 150px;
+      max-height: min(65vh, 520px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 8px;
       background: rgb(250 250 250 / 96%);
       border-left: 4px solid var(--accent);
@@ -412,12 +414,13 @@ import SiteShell from "../layouts/SiteShell.astro";
   </style>
 
   <script>
-    type Lang = "en" | "zh" | "ja";
+    import { commonTranslation, isLanguageCode, languageForTag, type LanguageCode } from "@lib/locales";
+    type Lang = LanguageCode;
     const screen = document.querySelector<HTMLElement>("#loadingScreen")!;
     const languageButton = document.querySelector<HTMLButtonElement>('[data-loading-action="language"]')!;
     const languagePopover = document.querySelector<HTMLElement>("#languagePopover")!;
     const languageCookie = "rp_l";
-    const translations: Record<Lang, { settings: string; start: string; reIn: string; language: string }> = {
+    const translations: Partial<Record<Lang, { settings: string; start: string; reIn: string; language: string }>> = {
       en: { settings: "Settings", start: "Start", reIn: "Re In", language: "Language" },
       zh: { settings: "设置", start: "开始", reIn: "重新进入", language: "语言" },
       ja: { settings: "設定", start: "開始", reIn: "再入場", language: "言語" }
@@ -427,30 +430,31 @@ import SiteShell from "../layouts/SiteShell.astro";
     const setCookie = (name: string, value: string) => {
       document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax`;
     };
-    const isLang = (value: string): value is Lang => value === "en" || value === "zh" || value === "ja";
+    const isLang = isLanguageCode;
 
     function applyLanguage(lang: Lang) {
       screen.dataset.lang = lang;
-      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang === "zh-TW" ? "zh-TW" : lang;
+      document.documentElement.dir = ["ar", "arz", "fa", "he", "ur"].includes(lang) ? "rtl" : "ltr";
       document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((element) => {
         const key = element.dataset.i18n as keyof (typeof translations)["en"];
-        element.textContent = translations[lang][key];
+        element.textContent = translations[lang]?.[key] || commonTranslation(lang, key) || translations.en![key];
       });
     }
 
     async function detectLanguage(): Promise<Lang> {
       try {
         const response = await fetch("/api/public/geo");
-        const data = (await response.json()) as { ok?: boolean; lang?: Lang };
+        const data = (await response.json()) as { ok?: boolean; lang?: string };
         if (data.ok && data.lang && isLang(data.lang)) return data.lang;
       } catch {
         // English is the same fallback as the Local page used previously.
       }
-      return "en";
+      return languageForTag(navigator.language || "") || "en";
     }
 
     const languageReady = (async () => {
-      const saved = getCookie(languageCookie);
+      const saved = decodeURIComponent(getCookie(languageCookie));
       const lang = isLang(saved) ? saved : await detectLanguage();
       setCookie(languageCookie, lang);
       applyLanguage(lang);

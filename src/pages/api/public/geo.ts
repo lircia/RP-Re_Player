@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { json } from "@lib/cloudflare";
+import { languageForCountry } from "@lib/locales";
 
 type CfRequest = Request & { cf?: { country?: string } };
 
@@ -19,12 +20,6 @@ function publicIp(request: Request) {
   return value;
 }
 
-function language(country: string) {
-  if (country === "CN") return "zh";
-  if (country === "JP") return "ja";
-  return "en";
-}
-
 export const GET: APIRoute = async (context) => {
   const cfCountry = String((context.request as CfRequest).cf?.country || "").toUpperCase();
   const ip = publicIp(context.request);
@@ -41,12 +36,12 @@ export const GET: APIRoute = async (context) => {
     const data = (await response.json()) as { country?: string };
     const country = String(data.country || cfCountry || "").toUpperCase();
     return json(
-      { ok: true, country, lang: language(country) },
+      { ok: true, country, lang: languageForCountry(country) },
       { headers: { "cache-control": "private, max-age=21600" } }
     );
   } catch {
     return json(
-      { ok: true, country: cfCountry, lang: language(cfCountry) },
+      { ok: true, country: cfCountry, lang: languageForCountry(cfCountry) },
       { headers: { "cache-control": "private, max-age=600" } }
     );
   } finally {

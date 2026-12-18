@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/favicon.svg" width="120" alt="Re Player logo" />
+  <img src="../public/favicon.svg" width="120" alt="Re Player logo" />
 </p>
 
 <div align="center">
@@ -8,9 +8,15 @@
 
 **A link-based media library built with Astro, running on Cloudflare Workers**
 
-[English](README.en.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [Latina](README.md)
+[Latina](../README.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · English
 
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+<details>
+<summary>More languages</summary>
+
+[Português](README_pt.md) · [Español](README_es.md) · [Ελληνικά](README_el.md) · [Русский](README_ru.md) · [한국어](README_ko.md) · [हिन्दी](README_hi.md) · [Tiếng Việt](README_vi.md) · [Українська](README_uk.md) · [Bahasa Indonesia](README_id.md) · [Bahasa Melayu](README_ms.md) · [Italiano](README_it.md) · [Deutsch](README_de.md) · [Nederlands](README_nl.md) · [Svenska](README_sv.md) · [Dansk](README_da.md) · [Čeština](README_cs.md) · [Français](README_fr.md) · [Polski](README_pl.md) · [فارسی](README_fa.md) · [עברית](README_he.md) · [مصرى](README_arz.md) · [Magyar](README_hu.md) · [Suomi](README_fi.md) · [Norsk](README_no.md) · [اردو](README_ur.md) · [বাংলা](README_bn.md) · [தமிழ்](README_ta.md) · [Oʻzbekcha](README_uz.md) · [Кыргызча](README_ky.md) · [Монгол](README_mn.md) · [ไทย](README_th.md) · [Türkçe](README_tr.md) · [Қазақша](README_kk.md) · [العربية](README_ar.md) · [संस्कृतम्](README_sa.md) · [Ἑλληνικὴ ἀρχαία](README_grc.md) · [Ænglisc](README_ang.md) · [Norrœnt mál](README_non.md) · [Esperanto](README_eo.md) · [繁體中文](README_zh-TW.md) · [文言文](README_lzh.md)
+</details>
+
+[![license](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
@@ -28,7 +34,7 @@ Re Player is a **link-based media library**. An administrator mounts external vi
 > [!NOTE]
 > Re Player's original source code is licensed under **MIT**. Third-party components retain their own licenses and notices.
 >
-> The project includes `movi-player` 0.4.1, which is distributed under the Apache License 2.0 together with its listed third-party components. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the included [movi-player license text](THIRD-PARTY-NOTICES) for the applicable notices.
+> The project includes `movi-player` 0.4.1, which is distributed under the Apache License 2.0 together with its listed third-party components. See [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) and the included [movi-player license text](../THIRD-PARTY-NOTICES) for the applicable notices.
 >
 ## 🚀 Quick Start
 
@@ -65,7 +71,7 @@ No change to Cloudflare's build command is required.
 - **🗂️ Link pseudo-mounts** — mount any external media URL under the fixed `/root` path
 - **📝 ASS subtitles** — rendered in-browser with JASSUB/libass plus bundled SC/JP font fallbacks
 - **🎤 LRC lyrics** — real-time synced highlighting with optional bilingual tracks
-- **🌍 Auto language** — IP-based English / 简体中文 / 日本語 selection with manual override
+- **🌍 Language options** — 45 selectable languages, with browser and country detection where applicable and manual selection always available
 - **📊 Visitor analytics** — `/table` shows visit, directory, media, and play events
 - **🌗 Five themes** — Default, Retro, Azure, New Blue, Light Gray, switched from one admin button
 - **🔒 Password protected** — both `/admin` and `/table` require the administrator password
@@ -168,7 +174,7 @@ When adding audio, enter a public HTTP(S) `.lrc` URL for synchronized lyrics. En
 
 ### Automatic Language
 
-When no manual language preference has been saved, RP uses the free, keyless `api.country.is` service to determine the visitor country: `CN` selects Simplified Chinese, `JP` selects Japanese, and every other country selects English. Cloudflare's request country is used as a fallback when the lookup service is unavailable. A manual selection is stored in local storage and the `rp_l` cookie. Per-media `rp_p_*` cookies store every audio/video path and playback position on that device; completed media remains recorded at its full duration.
+RP selects a language from the visitor's country using the free `api.country.is` service; Cloudflare request country and the browser language are fallbacks. All 45 languages can be selected manually. Historical languages, Latin, and Literary Chinese (`lzh`) are excluded from automatic detection; `lzh` remains grouped with Chinese. The selected language is saved in local storage and the `rp_l` cookie. Per-media `rp_p_*` cookies store playback positions.
 
 ## 📁 Directory Structure
 
@@ -202,13 +208,14 @@ RP-Re_Player
 ├── Local.cmd                   # Local-only launcher
 ├── THIRD-PARTY-NOTICES         # Third-party attribution and notices
 ├── README.md                   # Latin documentation
-├── README.en.md                # English documentation
-├── README.zh.md                # Chinese documentation
-├── README.ja.md                # Japanese documentation
+├── lang/README.en.md                # English documentation
+├── lang/README.zh.md                # Chinese documentation
+├── lang/README.ja.md                # Japanese documentation
 ├── API.md                      # Latin API documentation
-├── API_en.md                   # English API documentation
-├── API_zh.md                   # Chinese API documentation
-├── API_jp.md                   # Japanese API documentation
+├── lang/API_en.md                   # English API documentation
+├── lang/API_zh.md                   # Chinese API documentation
+├── lang/API_jp.md                   # Japanese API documentation
+├── lang/                       # README and API quick references in other languages
 ├── astro.config.mjs            # Astro configuration
 ├── wrangler.toml               # Cloudflare configuration
 └── package.json                # Project dependencies
@@ -224,4 +231,4 @@ RP-Re_Player
 
 ## ⚖️ License
 
-The original Re Player source code is licensed under the [MIT License](LICENSE). Third-party dependencies retain their own licenses. `movi-player` 0.4.1 is licensed under Apache License 2.0 and `playsvideo` 0.4.7 under MIT. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) before redistributing a build.
+The original Re Player source code is licensed under the [MIT License](../LICENSE). Third-party dependencies retain their own licenses. `movi-player` 0.4.1 is licensed under Apache License 2.0 and `playsvideo` 0.4.7 under MIT. See [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) before redistributing a build.

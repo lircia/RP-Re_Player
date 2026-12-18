@@ -1,10 +1,11 @@
 ---
 import SiteShell from "../layouts/SiteShell.astro";
+import { isLanguageCode, languageForTag } from "@lib/locales";
 
 const cookie = Astro.request.headers.get("cookie") || "";
 const saved = cookie.match(/(?:^|;\s*)rp_l=([^;]+)/)?.[1] || "";
 const accept = (Astro.request.headers.get("accept-language") || "").toLowerCase();
-const initialLang = saved === "zh" || saved === "ja" || saved === "en" ? saved : accept.startsWith("zh") ? "zh" : accept.startsWith("ja") ? "ja" : "en";
+const initialLang = isLanguageCode(saved) ? saved : languageForTag(accept.split(",")[0]) || "en";
 const currentPath = Astro.url.pathname;
 const initialMessage = initialLang === "zh" ? "此页面已被神秘拦截" : initialLang === "ja" ? "このページは和歌山に配布されました" : "404:Not found";
 const initialEnglish = initialLang === "en";
@@ -32,10 +33,12 @@ const initialEnglish = initialLang === "en";
       if (!page || !code || !copy || !tree) return;
       const saved = document.cookie.split("; ").find((part) => part.startsWith("rp_l="))?.slice(5) || "";
       const browser = (navigator.language || "").toLowerCase();
-      const valid = (value) => value === "zh" || value === "ja" || value === "en";
+      const supportedLanguages = "la ja zh en pt es el ru ko hi vi uk id ms it de nl sv da cs fr pl fa he arz hu fi no ur bn ta uz ky mn th tr kk ar zh-TW lzh sa grc ang non eo".split(" ");
+      const valid = (value) => supportedLanguages.includes(value);
       const apply = (lang) => {
         page.dataset.lang = lang;
-        document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : lang === "zh-TW" ? "zh-TW" : lang;
+        document.documentElement.dir = ["ar", "arz", "fa", "he", "ur"].includes(lang) ? "rtl" : "ltr";
         const messages = {
           zh: "此页面已被神秘拦截",
           ja: "このページは和歌山に配布されました",
@@ -46,10 +49,14 @@ const initialEnglish = initialLang === "en";
         copy.textContent = text;
         tree.textContent = "Path: " + page.dataset.path;
       };
-      const localLang = valid(saved) ? saved : browser.startsWith("zh") ? "zh" : browser.startsWith("ja") ? "ja" : "en";
+      const tags = { "zh-tw": "zh-TW", "zh-hk": "zh-TW", "zh-mo": "zh-TW", en: "en", ja: "ja", zh: "zh", pt: "pt", es: "es", el: "el", ru: "ru", ko: "ko", hi: "hi", vi: "vi", uk: "uk", id: "id", ms: "ms", it: "it", de: "de", nl: "nl", sv: "sv", da: "da", cs: "cs", fr: "fr", pl: "pl", fa: "fa", he: "he", hu: "hu", fi: "fi", no: "no", ur: "ur", bn: "bn", ta: "ta", uz: "uz", ky: "ky", mn: "mn", th: "th", tr: "tr", kk: "kk", ar: "ar" };
+      const localLang = valid(saved) ? saved : tags[browser] || tags[browser.split("-")[0]] || "en";
       apply(localLang);
       if (!valid(saved)) fetch("/api/public/geo").then((response) => response.json()).then((data) => {
         if (data?.ok && valid(data.lang)) { document.cookie = `rp_l=${encodeURIComponent(data.lang)}; Path=/; Max-Age=31536000; SameSite=Lax`; apply(data.lang); }
+      }).catch(() => undefined);
+      fetch(`/api/public/locale?lang=${encodeURIComponent(localLang)}`).then((response) => response.json()).then((data) => {
+        if (data?.ok && data.translations?.notFound) copy.textContent = localLang === "zh" || localLang === "ja" ? copy.textContent : data.translations.notFound;
       }).catch(() => undefined);
     })();
   </script>

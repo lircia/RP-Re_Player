@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/favicon.svg" width="120" alt="Re Player logo" />
+  <img src="../public/favicon.svg" width="120" alt="Re Player logo" />
 </p>
 
 <div align="center">
@@ -8,9 +8,15 @@
 
 **Re Player のリモートマウント管理 API**
 
-[Latina](API.md) · [English](API_en.md) · [简体中文](API_zh.md) · [日本語](API_jp.md)
+[Latina](../API.md) · 日本語 · [简体中文](API_zh.md) · [English](API_en.md)
 
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+<details>
+<summary>その他の言語</summary>
+
+[Português](API_pt.md) · [Español](API_es.md) · [Ελληνικά](API_el.md) · [Русский](API_ru.md) · [한국어](API_ko.md) · [हिन्दी](API_hi.md) · [Tiếng Việt](API_vi.md) · [Українська](API_uk.md) · [Bahasa Indonesia](API_id.md) · [Bahasa Melayu](API_ms.md) · [Italiano](API_it.md) · [Deutsch](API_de.md) · [Nederlands](API_nl.md) · [Svenska](API_sv.md) · [Dansk](API_da.md) · [Čeština](API_cs.md) · [Français](API_fr.md) · [Polski](API_pl.md) · [فارسی](API_fa.md) · [עברית](API_he.md) · [مصرى](API_arz.md) · [Magyar](API_hu.md) · [Suomi](API_fi.md) · [Norsk](API_no.md) · [اردو](API_ur.md) · [বাংলা](API_bn.md) · [தமிழ்](API_ta.md) · [Oʻzbekcha](API_uz.md) · [Кыргызча](API_ky.md) · [Монгол](API_mn.md) · [ไทย](API_th.md) · [Türkçe](API_tr.md) · [Қазақша](API_kk.md) · [العربية](API_ar.md) · [संस्कृतम्](API_sa.md) · [Ἑλληνικὴ ἀρχαία](API_grc.md) · [Ænglisc](API_ang.md) · [Norrœnt mál](API_non.md) · [Esperanto](API_eo.md) · [繁體中文](API_zh-TW.md) · [文言文](API_lzh.md)
+</details>
+
+[![license](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
 
@@ -216,4 +222,4 @@ curl -X POST -H "Authorization: Bearer aress" \
 - [英語 README](README.en.md)
 - [簡体字中国語 README](README.zh.md)
 - [日本語 README](README.ja.md)
-- [ラテン語 README](README.md)
+- [ラテン語 README](../README.md)

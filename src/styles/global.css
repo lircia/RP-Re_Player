@@ -194,6 +194,8 @@ textarea:focus-visible {
 }
 
 .language-box select {
+  min-width: 104px;
+  max-width: min(34vw, 180px);
   height: 36px;
   border: 0;
   outline: 0;
@@ -1575,7 +1577,8 @@ textarea:focus-visible {
   }
 
   .language-box select {
-    width: 76px;
+    width: min(112px, 32vw);
+    min-width: 0;
   }
 
   .mobile-library-scrim {

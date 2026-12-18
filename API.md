@@ -8,7 +8,13 @@
 
 **API administrationis appositionum remotarum pro Re Player**
 
-[Latina](API.md) · [English](API_en.md) · [简体中文](API_zh.md) · [日本語](API_jp.md)
+Latina · [日本語](lang/API_jp.md) · [简体中文](lang/API_zh.md) · [English](lang/API_en.md)
+
+<details>
+<summary>Plures linguae</summary>
+
+[Português](lang/API_pt.md) · [Español](lang/API_es.md) · [Ελληνικά](lang/API_el.md) · [Русский](lang/API_ru.md) · [한국어](lang/API_ko.md) · [हिन्दी](lang/API_hi.md) · [Tiếng Việt](lang/API_vi.md) · [Українська](lang/API_uk.md) · [Bahasa Indonesia](lang/API_id.md) · [Bahasa Melayu](lang/API_ms.md) · [Italiano](lang/API_it.md) · [Deutsch](lang/API_de.md) · [Nederlands](lang/API_nl.md) · [Svenska](lang/API_sv.md) · [Dansk](lang/API_da.md) · [Čeština](lang/API_cs.md) · [Français](lang/API_fr.md) · [Polski](lang/API_pl.md) · [فارسی](lang/API_fa.md) · [עברית](lang/API_he.md) · [مصرى](lang/API_arz.md) · [Magyar](lang/API_hu.md) · [Suomi](lang/API_fi.md) · [Norsk](lang/API_no.md) · [اردو](lang/API_ur.md) · [বাংলা](lang/API_bn.md) · [தமிழ்](lang/API_ta.md) · [Oʻzbekcha](lang/API_uz.md) · [Кыргызча](lang/API_ky.md) · [Монгол](lang/API_mn.md) · [ไทย](lang/API_th.md) · [Türkçe](lang/API_tr.md) · [Қазақша](lang/API_kk.md) · [العربية](lang/API_ar.md) · [संस्कृतम्](lang/API_sa.md) · [Ἑλληνικὴ ἀρχαία](lang/API_grc.md) · [Ænglisc](lang/API_ang.md) · [Norrœnt mál](lang/API_non.md) · [Esperanto](lang/API_eo.md) · [繁體中文](lang/API_zh-TW.md) · [文言文](lang/API_lzh.md)
+</details>
 
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
@@ -213,7 +219,7 @@ Errores validationis et reponendi hoc obiecto JSON utuntur:
 
 ## 🔗 Documenta conexa
 
-- [README Anglicum](README.en.md)
-- [README Sinicum](README.zh.md)
-- [README Iaponicum](README.ja.md)
+- [README Anglicum](lang/README.en.md)
+- [README Sinicum](lang/README.zh.md)
+- [README Iaponicum](lang/README.ja.md)
 - [README Latinum](README.md)

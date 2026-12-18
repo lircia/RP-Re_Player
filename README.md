@@ -8,7 +8,13 @@
 
 **Bibliotheca instrumentorum vinculis innixa, Astro et Cloudflare Workers exstructa**
 
-[English](README.en.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)
+Latina · [日本語](lang/README.ja.md) · [简体中文](lang/README.zh.md) · [English](lang/README.en.md)
+
+<details>
+<summary>Plures linguae</summary>
+
+[Português](lang/README_pt.md) · [Español](lang/README_es.md) · [Ελληνικά](lang/README_el.md) · [Русский](lang/README_ru.md) · [한국어](lang/README_ko.md) · [हिन्दी](lang/README_hi.md) · [Tiếng Việt](lang/README_vi.md) · [Українська](lang/README_uk.md) · [Bahasa Indonesia](lang/README_id.md) · [Bahasa Melayu](lang/README_ms.md) · [Italiano](lang/README_it.md) · [Deutsch](lang/README_de.md) · [Nederlands](lang/README_nl.md) · [Svenska](lang/README_sv.md) · [Dansk](lang/README_da.md) · [Čeština](lang/README_cs.md) · [Français](lang/README_fr.md) · [Polski](lang/README_pl.md) · [فارسی](lang/README_fa.md) · [עברית](lang/README_he.md) · [مصرى](lang/README_arz.md) · [Magyar](lang/README_hu.md) · [Suomi](lang/README_fi.md) · [Norsk](lang/README_no.md) · [اردو](lang/README_ur.md) · [বাংলা](lang/README_bn.md) · [தமிழ்](lang/README_ta.md) · [Oʻzbekcha](lang/README_uz.md) · [Кыргызча](lang/README_ky.md) · [Монгол](lang/README_mn.md) · [ไทย](lang/README_th.md) · [Türkçe](lang/README_tr.md) · [Қазақша](lang/README_kk.md) · [العربية](lang/README_ar.md) · [संस्कृतम्](lang/README_sa.md) · [Ἑλληνικὴ ἀρχαία](lang/README_grc.md) · [Ænglisc](lang/README_ang.md) · [Norrœnt mál](lang/README_non.md) · [Esperanto](lang/README_eo.md) · [繁體中文](lang/README_zh-TW.md) · [文言文](lang/README_lzh.md)
+</details>
 
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
@@ -65,7 +71,7 @@ Nihil mutandum est in mandato aedificationis Cloudflare.
 - **🗂️ Pseudo-appositiones vinculorum** — quodlibet instrumentum externum sub via fixa `/root` appone
 - **📝 Subtituli ASS** — in navigatro per JASSUB/libass redduntur, cum subsidiis fontium SC/JP inclusis
 - **🎤 Lyrica LRC** — illustratio synchronica in tempore reali cum vestigiis bilinguibus optionalibus
-- **🌍 Lingua automatica** — electio Anglica / 简体中文 / Iaponica ex IP, cum mutatione manuali
+- **🌍 Linguae multae** — 45 electiones; lingua navigatri et patriae automatice agnoscuntur ubi congruit, electio manualis semper praesto est
 - **📊 Analytica visitatorum** — `/table` ostendit eventus visitationum, directoriorum, instrumentorum et exsecutionum
 - **🌗 Quinque themata** — Default, Retro, Azure, New Blue, Light Gray, uno puncto administratoris commutata
 - **🔒 Tuta tessera** — `/admin` et `/table` tesseram administratoris postulant
@@ -168,7 +174,7 @@ Cum sonum addis, URL publicum HTTP(S) `.lrc` pro lyricis synchronis insere. Perm
 
 ### Lingua automatica
 
-Cum nulla praeferentia linguae manualis servata est, RP servitio gratuito et sine clave `api.country.is` utitur ut patriam visitatoris determinet: `CN` Sinicam Simplicem eligit, `JP` Iaponicam, et omnes aliae patriae Anglicam. Patria petitionis Cloudflare ut subsidium adhibetur cum servitium quaesitionis non adest. Electio manualis in reponendo locali et in crustulo `rp_l` servatur. Crustula `rp_p_*` per instrumentum omnem viam soni/vimei et positionem exsecutionis in illa machina servant; instrumenta completa ad plenam durationem suam servata manent.
+RP patriam visitatoris primum determinat et linguam congruentem eligit; lingua navigatri subsidium est. Quadraginta quinque linguae manu eligi possunt. Linguae historicae, lingua Latina atque lingua litteraria Sinica (`lzh`) recognitione automatica excluduntur; `lzh` in grege Sinico manet. Electio servatur in reponendo locali et crustulo `rp_l`. Crustula `rp_p_*` per instrumentum viam et positionem soni/videi servant.
 
 ## 📁 Structura directoriorum
 
@@ -202,13 +208,14 @@ RP-Re_Player
 ├── Local.cmd                   # Programma cursus localis
 ├── THIRD-PARTY-NOTICES         # Attributiones et notationes partium tertiarum
 ├── README.md                   # Documenta Latina
-├── README.en.md                # Documenta Anglica
-├── README.zh.md                # Documenta Sinica
-├── README.ja.md                # Documenta Iaponica
+├── lang/README.en.md                # Documenta Anglica
+├── lang/README.zh.md                # Documenta Sinica
+├── lang/README.ja.md                # Documenta Iaponica
 ├── API.md                      # Documenta API Latina
-├── API_en.md                   # Documenta API Anglica
-├── API_zh.md                   # Documenta API Sinica
-├── API_jp.md                   # Documenta API Iaponica
+├── lang/API_en.md                   # Documenta API Anglica
+├── lang/API_zh.md                   # Documenta API Sinica
+├── lang/API_jp.md                   # Documenta API Iaponica
+├── lang/                       # README et documenta API in aliis linguis
 ├── astro.config.mjs            # Configuratio Astro
 ├── wrangler.toml               # Configuratio Cloudflare
 └── package.json                # Dependentiae proiecti

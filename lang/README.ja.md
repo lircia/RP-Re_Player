@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/favicon.svg" width="120" alt="Re Player logo" />
+  <img src="../public/favicon.svg" width="120" alt="Re Player logo" />
 </p>
 
 <div align="center">
@@ -8,9 +8,15 @@
 
 **Astro + Cloudflare Workers で作られたリンク型メディアライブラリ**
 
-[English](README.en.md) · [简体中文](README.zh.md) · 日本語 · [Latina](README.md)
+[Latina](../README.md) · 日本語 · [简体中文](README.zh.md) · [English](README.en.md)
 
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+<details>
+<summary>その他の言語</summary>
+
+[Português](README_pt.md) · [Español](README_es.md) · [Ελληνικά](README_el.md) · [Русский](README_ru.md) · [한국어](README_ko.md) · [हिन्दी](README_hi.md) · [Tiếng Việt](README_vi.md) · [Українська](README_uk.md) · [Bahasa Indonesia](README_id.md) · [Bahasa Melayu](README_ms.md) · [Italiano](README_it.md) · [Deutsch](README_de.md) · [Nederlands](README_nl.md) · [Svenska](README_sv.md) · [Dansk](README_da.md) · [Čeština](README_cs.md) · [Français](README_fr.md) · [Polski](README_pl.md) · [فارسی](README_fa.md) · [עברית](README_he.md) · [مصرى](README_arz.md) · [Magyar](README_hu.md) · [Suomi](README_fi.md) · [Norsk](README_no.md) · [اردو](README_ur.md) · [বাংলা](README_bn.md) · [தமிழ்](README_ta.md) · [Oʻzbekcha](README_uz.md) · [Кыргызча](README_ky.md) · [Монгол](README_mn.md) · [ไทย](README_th.md) · [Türkçe](README_tr.md) · [Қазақша](README_kk.md) · [العربية](README_ar.md) · [संस्कृतम्](README_sa.md) · [Ἑλληνικὴ ἀρχαία](README_grc.md) · [Ænglisc](README_ang.md) · [Norrœnt mál](README_non.md) · [Esperanto](README_eo.md) · [繁體中文](README_zh-TW.md) · [文言文](README_lzh.md)
+</details>
+
+[![license](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
@@ -28,7 +34,7 @@ Re Player は**リンク型メディアライブラリ**です。管理者が外
 > [!NOTE]
 > Re Player 独自のソースコードは **MIT** ライセンスです。サードパーティコンポーネントは各自のライセンスと通知に従います。
 >
-> 本プロジェクトには Apache License 2.0 で提供される `movi-player` 0.4.1 と、そのライセンスに記載されたサードパーティコンポーネントが含まれます。詳しくは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) と同梱の [movi-player ライセンス本文](THIRD-PARTY-NOTICES) を参照してください。
+> 本プロジェクトには Apache License 2.0 で提供される `movi-player` 0.4.1 と、そのライセンスに記載されたサードパーティコンポーネントが含まれます。詳しくは [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) と同梱の [movi-player ライセンス本文](../THIRD-PARTY-NOTICES) を参照してください。
 >
 
 ## 🚀 クイックスタート
@@ -66,7 +72,7 @@ Cloudflare のビルドコマンドを変更する必要はありません。
 - **🗂️ リンク型疑似マウント** — 固定 `/root` 配下に任意の外部メディア URL をマウント
 - **📝 ASS 字幕** — JASSUB/libass によるブラウザ内描画、SC/JP フォントのフォールバック付き
 - **🎤 LRC 歌詞** — リアルタイム同期・ハイライト、二言語歌詞に対応
-- **🌍 自動言語** — IP に基づく英語・中国語・日本語の自動選択と手動変更
+- **🌍 言語選択** — 45 言語に対応し、対応するブラウザー言語・国を判定。手動選択も可能
 - **📊 訪問者統計** — `/table` で訪問・ディレクトリ・メディア・再生イベントを確認
 - **🌗 5 つのテーマ** — デフォルト・レトロ・アズール・ニューブルー・ライトグレーを一括切替
 - **🔒 パスワード保護** — `/admin` と `/table` はどちらも管理者パスワードが必要
@@ -169,7 +175,7 @@ D1 が利用できる場合、RP は `env:変数名` キーがまだないとき
 
 ### 自動言語
 
-手動の言語設定が保存されていない場合、RP は無料で鍵不要の `api.country.is` サービスで訪問者の国を判定します。`CN` は簡体字中国語、`JP` は日本語、それ以外は英語になります。サービスが利用できない場合は Cloudflare のリクエスト国情報をフォールバックとして使用します。手動選択はローカルストレージと `rp_l` Cookie に保存されます。メディアごとの `rp_p_*` Cookie は、そのデバイスのすべての音声/動画パスと再生位置を保存し、完走したメディアは完全な長さで記録されます。
+RP は無料の `api.country.is` で訪問者の国を判定して言語を選びます。失敗時は Cloudflare のリクエスト国とブラウザー言語を使います。45 言語を手動で選択できます。古語、ラテン語、文言文（`lzh`）は自動判定の対象外です。文言文は中国語グループに属します。選択はローカルストレージと `rp_l` Cookie に保存されます。
 
 ## 📁 ディレクトリ構造
 
@@ -203,13 +209,14 @@ RP-Re_Player
 ├── Local.cmd                   # ローカル専用起動スクリプト
 ├── THIRD-PARTY-NOTICES         # サードパーティに関する表示
 ├── README.md                   # ラテン語ドキュメント
-├── README.en.md                # 英語ドキュメント
-├── README.zh.md                # 中国語ドキュメント
-├── README.ja.md                # 日本語ドキュメント
+├── lang/README.en.md                # 英語ドキュメント
+├── lang/README.zh.md                # 中国語ドキュメント
+├── lang/README.ja.md                # 日本語ドキュメント
 ├── API.md                      # ラテン語 API ドキュメント
-├── API_en.md                   # 英語 API ドキュメント
-├── API_zh.md                   # 中国語 API ドキュメント
-├── API_jp.md                   # 日本語 API ドキュメント
+├── lang/API_en.md                   # 英語 API ドキュメント
+├── lang/API_zh.md                   # 中国語 API ドキュメント
+├── lang/API_jp.md                   # 日本語 API ドキュメント
+├── lang/                       # その他の言語の README と API 概要
 ├── astro.config.mjs            # Astro 設定
 ├── wrangler.toml               # Cloudflare 設定
 └── package.json                # 依存関係
@@ -225,4 +232,4 @@ RP-Re_Player
 
 ## ⚖️ ライセンス
 
-Re Player 独自のソースコードは [MIT License](LICENSE) で提供されます。サードパーティ依存関係はそれぞれのライセンスに従い、`movi-player` 0.4.1 は Apache License 2.0、`playsvideo` 0.4.7 は MIT です。再配布前に [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) を確認してください。
+Re Player 独自のソースコードは [MIT License](../LICENSE) で提供されます。サードパーティ依存関係はそれぞれのライセンスに従い、`movi-player` 0.4.1 は Apache License 2.0、`playsvideo` 0.4.7 は MIT です。再配布前に [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) を確認してください。
