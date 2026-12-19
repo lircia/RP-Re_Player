@@ -46,7 +46,7 @@ const boundedEnvNumber = (input: string | undefined, fallback: number, min: numb
   const value = Number(input);
   return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
 };
-const moviSubtitleSize = boundedEnvNumber(env.WM, 0.78, 0.1, 3);
+const moviSubtitleSize = boundedEnvNumber(env.WM, 1, 0.1, 3);
 const playerGlassOpacity = boundedEnvNumber(env.PBN, 0.12, 0, 1);
 const externalUrl = (input?: string) => {
   const value = input?.trim();
@@ -287,8 +287,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
               themecolor="linear-gradient(110deg, #FFFAFA, #F0FFFF) #F0FFFF"
               fastseek="gestures"
               controlslist="nocrop noaspect nocenterplay noambient"
-              subtitlesize="0.67"
-              subtitlecolor="#CCFFFF"
+              subtitlesize="1"
+              subtitlecolor="#FFFFFF"
               subtitlebg="0"
               style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-menu-scale: 0.9;`}
               fallback="native"
@@ -850,7 +850,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       style.textContent = `
         .movi-subtitle-overlay {
           --movi-sub-bottom: 2% !important;
-          --movi-sub-size-mult: var(--movi-subtitle-size, 0.78) !important;
+          --movi-sub-size-mult: var(--movi-subtitle-size, 1) !important;
         }
         .movi-subtitle-anchor {
           width: 100% !important;
@@ -1204,6 +1204,37 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       else history.pushState(state, "", next);
     }
     const isFileRoute = (path: string) => /\.[a-z0-9]{1,12}$/i.test(path.split("/").pop() || "");
+    let ebGaramondFontPromise: Promise<Uint8Array | null> | null = null;
+    const loadEbGaramondFont = async () => {
+      ebGaramondFontPromise ??= (async () => {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 6000);
+        try {
+          const glyphs = [
+            ...Array.from({ length: 0x5f }, (_, index) => String.fromCodePoint(0x20 + index)),
+            ...Array.from({ length: 0x190 }, (_, index) => String.fromCodePoint(0xa0 + index))
+          ].join("");
+          const url = new URL("https://fonts.googleapis.com/css2");
+          url.searchParams.set("family", "EB Garamond:wght@400");
+          url.searchParams.set("text", glyphs);
+          const cssResponse = await fetch(url, { signal: controller.signal });
+          if (!cssResponse.ok) return null;
+          const css = await cssResponse.text();
+          const fontUrl = css.match(/url\((https:\/\/[^)]+\.woff2)\)/)?.[1];
+          if (!fontUrl) return null;
+          const fontResponse = await fetch(fontUrl, { signal: controller.signal });
+          return fontResponse.ok ? new Uint8Array(await fontResponse.arrayBuffer()) : null;
+        } catch {
+          return null;
+        } finally {
+          window.clearTimeout(timer);
+        }
+      })();
+      const request = ebGaramondFontPromise;
+      const font = await request;
+      if (!font && ebGaramondFontPromise === request) ebGaramondFontPromise = null;
+      return font ? font.slice() : null;
+    };
     const subtitleFontUrls = async (content: string, externalSignal?: AbortSignal) => {
       const hasHan = [...content].some((character) => {
         const point = character.codePointAt(0) || 0;
@@ -1234,6 +1265,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       const timer = window.setTimeout(() => controller.abort(), 6000);
       const abortGoogleFonts = () => controller.abort();
       externalSignal?.addEventListener("abort", abortGoogleFonts, { once: true });
+      const englishFontPromise = loadEbGaramondFont();
       try {
         const urls = await Promise.all(chunks.map(async (text) => {
           const url = new URL("https://fonts.googleapis.com/css2");
@@ -1251,7 +1283,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           if (!response.ok) throw new Error("Font request failed.");
           return new Uint8Array(await response.arrayBuffer());
         }));
-        return { fonts: [...fonts, ...await loadChineseFallback()], defaultFont: "Noto Serif JP" };
+        const [chineseFonts, englishFont] = await Promise.all([loadChineseFallback(), englishFontPromise]);
+        if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
+        return { fonts: [...fonts, ...chineseFonts, ...(englishFont ? [englishFont] : [])], defaultFont: "Noto Serif JP" };
       } catch {
         if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
         const kana = [...content].filter((character) => {
@@ -1266,8 +1300,10 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         const url = japanese ? "/fonts/NotoSansJP-Regular.woff2" : "/fonts/NotoSansSC-Regular.woff2";
         const response = await fetch(url, externalSignal ? { signal: externalSignal } : undefined);
         const fonts = response.ok ? [new Uint8Array(await response.arrayBuffer())] : [];
+        const [chineseFonts, englishFont] = await Promise.all([loadChineseFallback(), englishFontPromise]);
+        if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
         return {
-          fonts: [...fonts, ...await loadChineseFallback()],
+          fonts: [...fonts, ...chineseFonts, ...(englishFont ? [englishFont] : [])],
           defaultFont: japanese ? "Noto Sans JP" : "Noto Sans SC"
         };
       } finally {
@@ -1278,22 +1314,46 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     const normalizeAssFonts = (content: string, defaultFont: string) => {
       const hasKana = (value: string) => /[\u3040-\u30ff\uff66-\uff9f]/.test(value);
       const hasHan = (value: string) => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(value);
+      const languageFor = (styleName: string, declaredFont: string, text = "") => {
+        const styleHint = styleName.toLowerCase();
+        if (/(?:^|[^a-z])(?:cn|chs|sc|zh)(?:[^a-z]|$)|chinese|mandarin/.test(styleHint)) return "zh";
+        if (/(?:^|[^a-z])(?:jp|jpn|ja)(?:[^a-z]|$)|japanese|nihongo/.test(styleHint)) return "ja";
+        if (/(?:^|[^a-z])(?:en|eng)(?:[^a-z]|$)|english/.test(styleHint)) return "en";
+        if (/(?:^|[_\s-])[a-z]{2,3}(?:[_\s-]?\d+)?$/i.test(styleName)) return "other";
+        if (/[\uac00-\ud7af\u0400-\u052f\u0370-\u03ff\u0590-\u05ff\u0600-\u06ff\u0900-\u097f]/.test(text)) return "other";
+        if (hasKana(text)) return "ja";
+        if (hasHan(text)) return "zh";
+        if (/[A-Za-z]/.test(text)) return "en";
+        const fontHint = declaredFont.toLowerCase();
+        if (/eb garamond/.test(fontHint)) return "en";
+        if (/(?:^|[^a-z])(?:jp|jpn|ja)(?:[^a-z]|$)|japan|cezanne|seurat|shuei|dnp/.test(fontHint)) return "ja";
+        if (/(?:^|[^a-z])(?:cn|chs|sc|zh)(?:[^a-z]|$)|chinese|gbk|gb2312|youhei|lanting|yousong/.test(fontHint)) return "zh";
+        return "other";
+      };
+      const sizeFor = (styleName: string, declaredFont: string, text = "") => {
+        const language = languageFor(styleName, declaredFont, text);
+        return language === "zh" ? 62 : language === "ja" ? 52 : 56;
+      };
       const fontFor = (styleName: string, declaredFont: string, text = "") => {
-        const hint = `${styleName} ${declaredFont}`.toLowerCase();
-        if (/(?:^|[^a-z])(?:cn|chs|sc|zh)(?:[^a-z]|$)/.test(hint) || /gbk|gb2312|youhei|lanting|yousong/.test(hint)) {
-          return "Noto Sans SC";
-        }
-        if (/(?:^|[^a-z])(?:jp|jpn|ja)(?:[^a-z]|$)/.test(hint) || /japan|cezanne|seurat|shuei|dnp/.test(hint)) {
-          return "Noto Serif JP";
-        }
-        if (hasKana(text)) return "Noto Serif JP";
-        if (hasHan(text)) return "Noto Sans SC";
-        return defaultFont;
+        const language = languageFor(styleName, declaredFont, text);
+        return language === "zh" ? "Noto Sans SC" : language === "ja" ? "Noto Serif JP" : language === "en" ? "EB Garamond" : defaultFont;
+      };
+      const applyDialogueStyle = (text: string, fontName: string, fontSize: number) => {
+        const hasFontOverride = /\\fn[^\\}]+/i.test(text);
+        const hasSizeOverride = /\\fs[+-]?\d+(?:\.\d+)?/i.test(text);
+        let output = text
+          .replace(/\\fn[^\\}]*(?=\\|})/gi, `\\fn${fontName}`)
+          .replace(/\\fs[+-]?\d+(?:\.\d+)?/gi, `\\fs${fontSize}`);
+        const missingOverrides = `${hasFontOverride ? "" : `\\fn${fontName}`}${hasSizeOverride ? "" : `\\fs${fontSize}`}`;
+        if (!missingOverrides) return output;
+        const initialOverride = output.match(/^\{([^}]*)\}/);
+        if (initialOverride) return `{${initialOverride[1]}${missingOverrides}}${output.slice(initialOverride[0].length)}`;
+        return `{${missingOverrides}}${output}`;
       };
       let section = "";
       let styleFormat: string[] = [];
       let eventFormat: string[] = [];
-      const styleFonts = new Map<string, string>();
+      const styleDefinitions = new Map<string, { declaredFont: string }>();
       return content.split(/\r?\n/).map((line) => {
         const sectionMatch = line.match(/^\s*\[([^\]]+)\]\s*$/);
         if (sectionMatch) {
@@ -1316,7 +1376,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
             const declaredFont = fields[fontIndex >= 0 ? fontIndex : 1]?.trim() || "";
             const selectedFont = fontFor(name, declaredFont);
             if (fontIndex >= 0 && fields.length > fontIndex) fields[fontIndex] = selectedFont;
-            styleFonts.set(name.toLowerCase(), selectedFont);
+            const fontSizeIndex = styleFormat.indexOf("fontsize");
+            if (fontSizeIndex >= 0 && fields.length > fontSizeIndex) fields[fontSizeIndex] = String(sizeFor(name, declaredFont));
+            styleDefinitions.set(name.toLowerCase(), { declaredFont });
             return `${prefix}${fields.join(",")}`;
           }
         }
@@ -1331,12 +1393,17 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
             const styleIndex = eventFormat.indexOf("style");
             const textIndex = eventFormat.indexOf("text");
             const styleName = fields[styleIndex >= 0 ? styleIndex : 3]?.trim() || "";
-            const text = fields.slice(textIndex >= 0 ? textIndex : 9).join(",");
-            const selectedFont = styleFonts.get(styleName.toLowerCase()) || fontFor(styleName, "", text);
-            return `${prefix}${fields.join(",")}`.replace(/\\fn[^\\}]+/g, `\\fn${selectedFont}`);
+            const resolvedTextIndex = textIndex >= 0 ? textIndex : 9;
+            const text = fields.slice(resolvedTextIndex).join(",");
+            const plainText = text.replace(/\{[^}]*\}/g, "").replace(/\\[Nnh]/g, " ");
+            const style = styleDefinitions.get(styleName.toLowerCase());
+            const selectedFont = fontFor(styleName, style?.declaredFont || "", plainText);
+            const selectedSize = sizeFor(styleName, style?.declaredFont || "", plainText);
+            const normalizedText = applyDialogueStyle(text, selectedFont, selectedSize);
+            return `${prefix}${fields.slice(0, resolvedTextIndex).join(",")},${normalizedText}`;
           }
         }
-        return line.replace(/\\fn[^\\}]+/g, `\\fn${fontFor("", "", line)}`);
+        return line;
       }).join("\n");
     };
     function scaleAssSubtitle(content: string, scale: number) {
@@ -2330,7 +2397,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     function moviSubtitleScale() {
       const scale = Number.parseFloat(getComputedStyle(d.movi).getPropertyValue("--movi-subtitle-size"));
-      return Number.isFinite(scale) && scale > 0 ? scale : 0.78;
+      return Number.isFinite(scale) && scale > 0 ? scale : 1;
     }
 
     function assToWebVtt(content: string) {
@@ -2713,7 +2780,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         }
 
         try {
-          await this.configureScript(header, [...this.fonts, ...(fonts || [])], "Noto Sans SC");
+          const englishFont = await loadEbGaramondFont();
+          const script = scaleAssSubtitle(normalizeAssFonts(header, "Noto Sans SC"), moviSubtitleScale());
+          await this.configureScript(script, [...this.fonts, ...(fonts || []), ...(englishFont ? [englishFont] : [])], "Noto Sans SC");
         } catch (error) {
           this.reportFailure();
           throw error;
@@ -2794,7 +2863,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           const duration = packet.duration > 0 ? packet.duration : 3;
           const end = Math.max(start + 0.01, start + duration);
           const dialogue = `Dialogue: ${fields[1]},${assTime(start)},${assTime(end)},${fields.slice(2).join(",")}`;
-          await ass.renderer.processData(dialogue);
+          const eventScript = `[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n${dialogue}`;
+          const normalizedDialogue = normalizeAssFonts(eventScript, "Noto Sans SC").split("\n").at(-1) || dialogue;
+          await ass.renderer.processData(scaleAssSubtitle(normalizedDialogue, moviSubtitleScale()));
         }).catch((error) => {
           console.warn("Could not pass an embedded ASS subtitle packet to JASSUB.", error);
           this.reportFailure();
