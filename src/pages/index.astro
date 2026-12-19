@@ -289,6 +289,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
               controlslist="nocrop noaspect nocenterplay noambient"
               subtitlesize="0.67"
               subtitlecolor="#CCFFFF"
+              subtitlebg="0"
               style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-menu-scale: 0.9;`}
               fallback="native"
             ></movi-player>
@@ -701,6 +702,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       moviSubtitleFonts: Uint8Array[];
       moviSubtitleRenderer: MoviAssRenderer | null;
       moviExternalSubtitle: string | null;
+      moviExternalSubtitleAss: boolean;
+      moviExternalSubtitleFallback: string | null;
       externalSubtitleRaw: string | null;
       moviExternalObjectUrl: string | null;
       subtitleSelection: SubtitleSelection;
@@ -730,6 +733,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       moviSubtitleFonts: [],
       moviSubtitleRenderer: null,
       moviExternalSubtitle: null,
+      moviExternalSubtitleAss: false,
+      moviExternalSubtitleFallback: null,
       externalSubtitleRaw: null,
       moviExternalObjectUrl: null,
       subtitleSelection: "off",
@@ -2160,19 +2165,37 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.moviSubtitleFonts = [];
       s.moviSubtitleRenderer = null;
       s.moviExternalSubtitle = null;
+      s.moviExternalSubtitleAss = false;
+      s.moviExternalSubtitleFallback = null;
       s.externalSubtitleRaw = null;
       d.videoFrame.dataset.backend = "native";
     }
 
     function setMoviAssRenderer(track: MoviSubtitleTrack | undefined) {
-      if (!isAssMoviTrack(track)) {
+      if (!track || !isAssMoviTrack(track)) {
         d.movi.setSubtitleRenderer(null);
         s.moviSubtitleRenderer = null;
         return;
       }
+      const trackId = track.id;
       if (!s.moviSubtitleRenderer) {
-        s.moviSubtitleRenderer = new MoviAssRenderer(s.moviSubtitleFonts);
-        d.movi.setSubtitleRenderer(s.moviSubtitleRenderer);
+        let renderer: MoviAssRenderer;
+        renderer = new MoviAssRenderer(s.moviSubtitleFonts, () => {
+          if (!s.moviActive || s.subtitleSelection !== `embedded:${trackId}` || s.moviSubtitleRenderer !== renderer) return;
+          const player = d.movi.player;
+          if (!player) return;
+          console.warn("Could not render the embedded ASS subtitle with its original styles; using Movi's built-in subtitle renderer.");
+          d.movi.setSubtitleRenderer(null);
+          s.moviSubtitleRenderer = null;
+          void player.selectSubtitleTrack(null).then(() => {
+            if (s.moviActive && s.subtitleSelection === `embedded:${trackId}`) {
+              return player.selectSubtitleTrack(trackId);
+            }
+            return false;
+          }).catch((error) => console.warn("Could not fall back to Movi's built-in subtitle renderer.", error));
+        });
+        s.moviSubtitleRenderer = renderer;
+        d.movi.setSubtitleRenderer(renderer);
       }
     }
 
@@ -2223,6 +2246,29 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       return content;
     }
 
+    function setMoviExternalSubtitleTrack(content: string) {
+      const player = d.movi.player;
+      if (!player || !s.moviExternalSubtitle) return;
+      const url = URL.createObjectURL(new Blob([content], { type: "text/vtt" }));
+      const previousUrl = s.moviExternalObjectUrl;
+      s.moviExternalObjectUrl = url;
+      player.addSubtitleTrack({ url, lang: s.moviExternalSubtitle, label: t("externalSubtitle"), format: "vtt" });
+      if (previousUrl) URL.revokeObjectURL(previousUrl);
+    }
+
+    async function fallbackMoviExternalSubtitle(request: number, route: number, signal: AbortSignal) {
+      if (!isCurrentItemLoad(request, route, signal) || s.subtitleSelection !== "external" || !s.moviExternalSubtitle || !s.moviExternalSubtitleFallback) return false;
+      const player = d.movi.player;
+      if (!player) return false;
+      d.movi.setSubtitleRenderer(null);
+      s.moviSubtitleRenderer = null;
+      s.moviExternalSubtitleAss = false;
+      setMoviExternalSubtitleTrack(s.moviExternalSubtitleFallback);
+      const selected = await player.selectSubtitleLang(s.moviExternalSubtitle);
+      renderSubtitleOptions();
+      return selected;
+    }
+
     async function applyMoviSubtitle(request: number, route: number, signal: AbortSignal) {
       if (!isCurrentItemLoad(request, route, signal) || !s.moviActive) return false;
       await destroyVideoSubtitle();
@@ -2237,9 +2283,34 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       }
       if (s.subtitleSelection === "external") {
         setMoviAssRenderer(undefined);
-        const selected = s.moviExternalSubtitle
-          ? await player.selectSubtitleLang(s.moviExternalSubtitle)
-          : false;
+        if (!s.moviExternalSubtitle) return false;
+        if (s.moviExternalSubtitleAss && s.externalSubtitleRaw?.trim()) {
+          const selected = await player.selectSubtitleLang(s.moviExternalSubtitle);
+          if (!selected || !isCurrentItemLoad(request, route, signal)) return false;
+          let fallbackPromise: Promise<boolean> | null = null;
+          const fallback = () => {
+            fallbackPromise ??= fallbackMoviExternalSubtitle(request, route, signal);
+            return fallbackPromise;
+          };
+          const renderer = new MoviAssRenderer(s.moviSubtitleFonts, () => {
+            void fallback().catch((error) => console.warn("Could not activate the WebVTT subtitle fallback.", error));
+          });
+          s.moviSubtitleRenderer = renderer;
+          d.movi.setSubtitleRenderer(renderer);
+          try {
+            const font = await subtitleFontUrls(s.externalSubtitleRaw, signal);
+            if (!isCurrentItemLoad(request, route, signal)) return false;
+            await renderer.configureExternal(s.externalSubtitleRaw, font.fonts, font.defaultFont);
+            renderSubtitleOptions();
+            return true;
+          } catch (error) {
+            if (signal.aborted) throw error;
+            if (s.subtitleSelection !== "external") return false;
+            console.warn("Could not render the external ASS subtitle with its original styles; using WebVTT fallback.", error);
+            return fallback();
+          }
+        }
+        const selected = await player.selectSubtitleLang(s.moviExternalSubtitle);
         renderSubtitleOptions();
         return selected;
       }
@@ -2380,14 +2451,19 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       await destroyVideoSubtitle();
       const media = activeVideo();
       if (!(media instanceof HTMLVideoElement)) return;
-      const subContent = normalizeAssFonts(rawSubtitle, "Noto Serif JP");
       let ass: JASSUB | null = null;
       try {
-        const { default: JASSUBModule } = await import("jassub");
+        const [{ default: JASSUBModule }, font] = await Promise.all([
+          import("jassub"),
+          subtitleFontUrls(rawSubtitle, signal)
+        ]);
         if (!isCurrentItemLoad(request, route, signal)) return;
+        const subContent = normalizeAssFonts(rawSubtitle, font.defaultFont);
         ass = new JASSUBModule({
           video: media,
-          subContent
+          subContent,
+          fonts: font.fonts,
+          defaultFont: font.defaultFont
         });
         if (!isCurrentItemLoad(request, route, signal)) {
           if (s.ass === ass) s.ass = null;
@@ -2396,15 +2472,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         }
         s.ass = ass;
         d.videoFrame.dataset.subtitleReady = "0";
-        const fontPromise = subtitleFontUrls(rawSubtitle, signal);
-        const [, font] = await Promise.all([ass.ready, fontPromise]);
+        await ass.ready;
         if (!isCurrentItemLoad(request, route, signal) || s.ass !== ass) {
           if (s.ass === ass) s.ass = null;
           await ass.destroy().catch(() => undefined);
           return;
         }
-        await ass.renderer.addFonts(font.fonts);
-        ass.renderer.setDefaultFont(font.defaultFont);
         await ass.resize(true);
         if (isCurrentItemLoad(request, route, signal) && s.ass === ass) {
           d.videoFrame.dataset.subtitleReady = "1";
@@ -2458,9 +2531,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       private generation = 0;
       private packetQueue: Promise<void> = Promise.resolve();
       private delay = 0;
+      private onFailure: (() => void) | null;
+      private failureReported = false;
 
-      constructor(fonts: Uint8Array[]) {
+      constructor(fonts: Uint8Array[], onFailure?: () => void) {
         this.fonts = fonts;
+        this.onFailure = onFailure || null;
       }
 
       mount(container: HTMLElement) {
@@ -2469,15 +2545,14 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       }
 
       async configure(track: MoviSubtitleTrack, extradata?: Uint8Array, fonts?: Uint8Array[]) {
-        const generation = ++this.generation;
-        const previous = this.ass;
-        this.ass = null;
-        await this.packetQueue.catch(() => undefined);
-        if (previous) await previous.destroy().catch(() => undefined);
-        if (generation !== this.generation) return;
-        this.canvas?.remove();
-        this.canvas = null;
-        if (!isAssMoviTrack(track) || !this.overlay) return;
+        if (!isAssMoviTrack(track)) {
+          await this.configureScript("", [], "Noto Sans SC");
+          return;
+        }
+        if (!this.overlay) {
+          this.reportFailure();
+          throw new Error("The Movi subtitle overlay is unavailable.");
+        }
 
         const bytes = extradata || track.extradata;
         let header = bytes ? new TextDecoder().decode(bytes) : "";
@@ -2497,6 +2572,41 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           header += "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text";
         }
 
+        try {
+          await this.configureScript(header, [...this.fonts, ...(fonts || [])], "Noto Sans SC");
+        } catch (error) {
+          this.reportFailure();
+          throw error;
+        }
+      }
+
+      async configureExternal(content: string, fonts: Uint8Array[], defaultFont: string) {
+        const script = content.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+        if (!/^\s*\[Script Info\]/im.test(script) || !/^\s*\[Events\]/im.test(script) || !/^\s*Dialogue\s*:/im.test(script)) {
+          throw new Error("The external subtitle is not a complete ASS/SSA script.");
+        }
+        if (!this.overlay) throw new Error("The Movi subtitle overlay is unavailable.");
+        try {
+          await this.configureScript(script, [...this.fonts, ...fonts], defaultFont);
+          if (!this.ass) throw new Error("The ASS renderer stopped before initialization completed.");
+        } catch (error) {
+          this.reportFailure();
+          throw error;
+        }
+      }
+
+      private async configureScript(script: string, fonts: Uint8Array[], defaultFont: string) {
+        const generation = ++this.generation;
+        this.failureReported = false;
+        const previous = this.ass;
+        this.ass = null;
+        await this.packetQueue.catch(() => undefined);
+        if (previous) await previous.destroy().catch(() => undefined);
+        if (generation !== this.generation) return;
+        this.canvas?.remove();
+        this.canvas = null;
+        if (!script || !this.overlay) return;
+
         const canvas = document.createElement("canvas");
         canvas.setAttribute("aria-hidden", "true");
         canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
@@ -2512,10 +2622,13 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         }
         const ass = new JASSUBModule({
           canvas,
-          subContent: header,
-          fonts: [...this.fonts, ...(fonts || [])],
-          availableFonts: { "Noto Sans SC": "/fonts/NotoSansSC-Regular.woff2" },
-          defaultFont: "Noto Sans SC",
+          subContent: script,
+          fonts,
+          availableFonts: {
+            "Noto Sans JP": "/fonts/NotoSansJP-Regular.woff2",
+            "Noto Sans SC": "/fonts/NotoSansSC-Regular.woff2"
+          },
+          defaultFont,
           queryFonts: "local"
         });
         this.ass = ass;
@@ -2541,18 +2654,35 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           const end = Math.max(start + 0.01, start + duration);
           const dialogue = `Dialogue: ${fields[1]},${assTime(start)},${assTime(end)},${fields.slice(2).join(",")}`;
           await ass.renderer.processData(dialogue);
-        }).catch((error) => console.warn("Could not pass an embedded ASS subtitle packet to JASSUB.", error));
+        }).catch((error) => {
+          console.warn("Could not pass an embedded ASS subtitle packet to JASSUB.", error);
+          this.reportFailure();
+        });
         return this.packetQueue;
+      }
+
+      private reportFailure() {
+        if (this.failureReported) return;
+        this.failureReported = true;
+        this.onFailure?.();
       }
 
       render(mediaTime: number, videoWidth: number, videoHeight: number) {
         if (!this.ass || videoWidth <= 0 || videoHeight <= 0) return;
-        return this.ass.manualRender({
-          expectedDisplayTime: performance.now(),
-          width: videoWidth,
-          height: videoHeight,
-          mediaTime
-        });
+        try {
+          return Promise.resolve(this.ass.manualRender({
+            expectedDisplayTime: performance.now(),
+            width: videoWidth,
+            height: videoHeight,
+            mediaTime
+          })).catch((error) => {
+            console.warn("Could not render an ASS subtitle frame with JASSUB.", error);
+            this.reportFailure();
+          });
+        } catch (error) {
+          console.warn("Could not render an ASS subtitle frame with JASSUB.", error);
+          this.reportFailure();
+        }
       }
 
       setDelay(seconds: number) {
@@ -2568,6 +2698,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         this.generation += 1;
         const ass = this.ass;
         this.ass = null;
+        this.onFailure = null;
         await this.packetQueue.catch(() => undefined);
         if (ass) await ass.destroy().catch(() => undefined);
         this.canvas?.remove();
@@ -2771,12 +2902,14 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       if (!item.sub || !d.movi.player) return false;
       const raw = await loadExternalVideoSubtitle(item, signal);
       if (!raw.trim()) return false;
-      const vtt = assToWebVtt(raw);
-      const url = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
-      if (s.moviExternalObjectUrl) URL.revokeObjectURL(s.moviExternalObjectUrl);
-      s.moviExternalObjectUrl = url;
+      if (!isCurrentItemLoad(itemRequest, routeRequest, signal)) return false;
+      s.externalSubtitleRaw = raw;
       s.moviExternalSubtitle = "external-ass";
-      d.movi.player.addSubtitleTrack({ url, lang: s.moviExternalSubtitle, label: t("externalSubtitle"), format: "vtt" });
+      s.moviExternalSubtitleAss = /^\s*\[Script Info\]/im.test(raw)
+        && /^\s*\[Events\]/im.test(raw)
+        && /^\s*Dialogue\s*:/im.test(raw);
+      s.moviExternalSubtitleFallback = assToWebVtt(raw);
+      setMoviExternalSubtitleTrack(s.moviExternalSubtitleAss ? "WEBVTT\n\n" : s.moviExternalSubtitleFallback);
       return true;
     }
 
@@ -2862,6 +2995,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.playsVideoTracks = [];
       s.moviSubtitleTracks = [];
       s.moviExternalSubtitle = null;
+      s.moviExternalSubtitleAss = false;
+      s.moviExternalSubtitleFallback = null;
       s.externalSubtitleRaw = null;
       s.nativeEmbeddedSubtitle = null;
       d.videoFrame.dataset.backend = "native";
@@ -2900,6 +3035,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.movi.hidden = true;
         d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
         s.moviExternalSubtitle = null;
+        s.moviExternalSubtitleAss = false;
+        s.moviExternalSubtitleFallback = null;
         s.externalSubtitleRaw = null;
         s.moviSubtitleTracks = [];
         s.playsVideoTracks = [];
@@ -2928,6 +3065,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.moviSubtitleTracks = [];
       s.moviSubtitleFonts = [];
       s.moviExternalSubtitle = null;
+      s.moviExternalSubtitleAss = false;
+      s.moviExternalSubtitleFallback = null;
       s.externalSubtitleRaw = null;
       d.videoFrame.dataset.backend = "movi";
       d.video.hidden = true;
@@ -3070,6 +3209,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.nativeEmbeddedSubtitle = null;
       s.moviSubtitleTracks = [];
       s.moviExternalSubtitle = null;
+      s.moviExternalSubtitleAss = false;
+      s.moviExternalSubtitleFallback = null;
       s.externalSubtitleRaw = null;
       s.subtitleSelection = "off";
       renderSubtitleOptions();
@@ -3532,9 +3673,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         if (touchGenerated) {
           event.preventDefault();
           event.stopImmediatePropagation();
-          return;
         }
-        togglePlay();
         return;
       }
       if (isMoviTarget) return;
@@ -3543,8 +3682,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     }, true);
     d.videoFrame.addEventListener("dblclick", (event) => {
       if (isMoviEventTarget(event.target)) return;
+      if (d.videoControls.contains(event.target as Node)) return;
+      const touchGenerated = isTouchGeneratedEvent(event)
+        || (lastTouchInteractionAt > 0 && performance.now() - lastTouchInteractionAt < 800);
       event.preventDefault();
       event.stopPropagation();
+      if (!touchGenerated) togglePlay();
     }, true);
     d.videoFrame.addEventListener("pointerdown", (event) => {
       if (isManagedPlayerTarget(event.target)) return;
