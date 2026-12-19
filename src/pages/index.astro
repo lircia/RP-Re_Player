@@ -1275,20 +1275,68 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         externalSignal?.removeEventListener("abort", abortGoogleFonts);
       }
     };
-    const normalizeAssFonts = (content: string, font: string) => {
-      let styles = false;
+    const normalizeAssFonts = (content: string, defaultFont: string) => {
+      const hasKana = (value: string) => /[\u3040-\u30ff\uff66-\uff9f]/.test(value);
+      const hasHan = (value: string) => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(value);
+      const fontFor = (styleName: string, declaredFont: string, text = "") => {
+        const hint = `${styleName} ${declaredFont}`.toLowerCase();
+        if (/(?:^|[^a-z])(?:cn|chs|sc|zh)(?:[^a-z]|$)/.test(hint) || /gbk|gb2312|youhei|lanting|yousong/.test(hint)) {
+          return "Noto Sans SC";
+        }
+        if (/(?:^|[^a-z])(?:jp|jpn|ja)(?:[^a-z]|$)/.test(hint) || /japan|cezanne|seurat|shuei|dnp/.test(hint)) {
+          return "Noto Serif JP";
+        }
+        if (hasKana(text)) return "Noto Serif JP";
+        if (hasHan(text)) return "Noto Sans SC";
+        return defaultFont;
+      };
+      let section = "";
+      let styleFormat: string[] = [];
+      let eventFormat: string[] = [];
+      const styleFonts = new Map<string, string>();
       return content.split(/\r?\n/).map((line) => {
-        if (/^\s*\[(V4\+? Styles)\]\s*$/i.test(line)) {
-          styles = true;
+        const sectionMatch = line.match(/^\s*\[([^\]]+)\]\s*$/);
+        if (sectionMatch) {
+          section = sectionMatch[1].trim().toLowerCase();
+          styleFormat = [];
+          eventFormat = [];
           return line;
         }
-        if (/^\s*\[.+\]\s*$/.test(line)) styles = false;
-        if (styles && /^\s*Style\s*:/i.test(line)) {
-          const fields = line.split(",");
-          if (fields.length > 2) fields[1] = font;
-          line = fields.join(",");
+        if (section === "v4 styles" || section === "v4+ styles") {
+          if (/^\s*Format\s*:/i.test(line)) {
+            styleFormat = line.slice(line.indexOf(":") + 1).split(",").map((field) => field.trim().toLowerCase());
+            return line;
+          }
+          if (/^\s*Style\s*:/i.test(line)) {
+            const prefix = line.slice(0, line.indexOf(":") + 1);
+            const fields = line.slice(line.indexOf(":") + 1).split(",");
+            const nameIndex = styleFormat.indexOf("name");
+            const fontIndex = styleFormat.indexOf("fontname");
+            const name = fields[nameIndex >= 0 ? nameIndex : 0]?.trim() || "";
+            const declaredFont = fields[fontIndex >= 0 ? fontIndex : 1]?.trim() || "";
+            const selectedFont = fontFor(name, declaredFont);
+            if (fontIndex >= 0 && fields.length > fontIndex) fields[fontIndex] = selectedFont;
+            styleFonts.set(name.toLowerCase(), selectedFont);
+            return `${prefix}${fields.join(",")}`;
+          }
         }
-        return line.replace(/\\fn[^\\}]+/g, `\\fn${font}`);
+        if (section === "events") {
+          if (/^\s*Format\s*:/i.test(line)) {
+            eventFormat = line.slice(line.indexOf(":") + 1).split(",").map((field) => field.trim().toLowerCase());
+            return line;
+          }
+          if (/^\s*Dialogue\s*:/i.test(line)) {
+            const prefix = line.slice(0, line.indexOf(":") + 1);
+            const fields = line.slice(line.indexOf(":") + 1).split(",");
+            const styleIndex = eventFormat.indexOf("style");
+            const textIndex = eventFormat.indexOf("text");
+            const styleName = fields[styleIndex >= 0 ? styleIndex : 3]?.trim() || "";
+            const text = fields.slice(textIndex >= 0 ? textIndex : 9).join(",");
+            const selectedFont = styleFonts.get(styleName.toLowerCase()) || fontFor(styleName, "", text);
+            return `${prefix}${fields.join(",")}`.replace(/\\fn[^\\}]+/g, `\\fn${selectedFont}`);
+          }
+        }
+        return line.replace(/\\fn[^\\}]+/g, `\\fn${fontFor("", "", line)}`);
       }).join("\n");
     };
     function scaleAssSubtitle(content: string, scale: number) {
@@ -2356,7 +2404,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           };
           const renderer = new MoviAssRenderer(s.moviSubtitleFonts, () => {
             void fallback().catch((error) => console.warn("Could not activate the WebVTT subtitle fallback.", error));
-          });
+          }, true);
           s.moviSubtitleRenderer = renderer;
           d.movi.setSubtitleRenderer(renderer);
           try {
@@ -2594,11 +2642,13 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       private packetQueue: Promise<void> = Promise.resolve();
       private delay = 0;
       private onFailure: (() => void) | null;
+      private externalMode: boolean;
       private failureReported = false;
 
-      constructor(fonts: Uint8Array[], onFailure?: () => void) {
+      constructor(fonts: Uint8Array[], onFailure?: () => void, externalMode = false) {
         this.fonts = fonts;
         this.onFailure = onFailure || null;
+        this.externalMode = externalMode;
       }
 
       mount(container: HTMLElement) {
@@ -2607,6 +2657,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       }
 
       async configure(track: MoviSubtitleTrack, extradata?: Uint8Array, fonts?: Uint8Array[]) {
+        if (this.externalMode) return;
         if (!isAssMoviTrack(track)) {
           await this.configureScript("", [], "Noto Sans SC");
           return;
@@ -2643,7 +2694,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       }
 
       async configureExternal(content: string, fonts: Uint8Array[], defaultFont: string, fontSizeScale: number) {
-        const script = scaleAssSubtitle(content, fontSizeScale).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+        const script = scaleAssSubtitle(normalizeAssFonts(content, defaultFont), fontSizeScale).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
         if (!/^\s*\[Script Info\]/im.test(script) || !/^\s*\[Events\]/im.test(script) || !/^\s*Dialogue\s*:/im.test(script)) {
           throw new Error("The external subtitle is not a complete ASS/SSA script.");
         }
@@ -2703,6 +2754,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       }
 
       pushPacket(packet: Parameters<MoviSubtitleRenderer["pushPacket"]>[0]) {
+        if (this.externalMode) return;
         const ass = this.ass;
         const generation = this.generation;
         if (!ass || !packet.data.length) return;
@@ -2971,7 +3023,10 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         && /^\s*\[Events\]/im.test(raw)
         && /^\s*Dialogue\s*:/im.test(raw);
       s.moviExternalSubtitleFallback = assToWebVtt(raw);
-      setMoviExternalSubtitleTrack(s.moviExternalSubtitleAss ? "WEBVTT\n\n" : s.moviExternalSubtitleFallback);
+      const externalTrack = s.moviExternalSubtitleAss
+        ? "WEBVTT\n\n1\n00:00:00.000 --> 99:59:59.000\n\u200B\n"
+        : s.moviExternalSubtitleFallback;
+      setMoviExternalSubtitleTrack(externalTrack);
       return true;
     }
 
