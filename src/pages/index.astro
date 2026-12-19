@@ -2335,7 +2335,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     function assToWebVtt(content: string) {
       if (/^\s*WEBVTT/i.test(content)) return content;
-      const cues: string[] = [];
+      const groups = new Map<string, { start: number; end: number; entries: Array<{ style: string; text: string; order: number }> }>();
+      let order = 0;
       for (const line of content.split(/\r?\n/)) {
         const match = line.match(/^\s*Dialogue:\s*(.*)$/i);
         if (!match) continue;
@@ -2343,6 +2344,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         if (fields.length < 10) continue;
         const start = assTimestampToSeconds(fields[1]);
         const end = assTimestampToSeconds(fields[2]);
+        const style = fields[3].trim();
         const text = fields.slice(9).join(",")
           .replace(/\{[^}]*\}/g, "")
           .replace(/\\N/g, "\n")
@@ -2350,9 +2352,34 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           .replace(/\\h/g, " ")
           .trim();
         if (!text || end <= start) continue;
-        cues.push(`${vttTimestamp(start)} --> ${vttTimestamp(end)}\n${text}`);
+        const key = `${start}:${end}`;
+        const group = groups.get(key) || { start, end, entries: [] };
+        group.entries.push({ style, text, order: order++ });
+        groups.set(key, group);
       }
-      if (cues.length) return `WEBVTT\n\n${cues.join("\n\n")}\n`;
+      const cues: Array<{ start: number; end: number; order: number; text: string }> = [];
+      for (const group of groups.values()) {
+        const chinese = group.entries.filter((entry) => /(?:^|[_-])(?:CN|CHS|ZH)(?:\d+)?$/i.test(entry.style));
+        const japanese = group.entries.filter((entry) => /(?:^|[_-])(?:JP|JPN|JA)(?:\d+)?$/i.test(entry.style));
+        if (chinese.length && japanese.length) {
+          const paired = new Set([...chinese, ...japanese]);
+          cues.push({
+            start: group.start,
+            end: group.end,
+            order: Math.min(...[...chinese, ...japanese].map((entry) => entry.order)),
+            text: [...chinese, ...japanese].map((entry) => entry.text).join("\n")
+          });
+          for (const entry of group.entries) {
+            if (!paired.has(entry)) cues.push({ start: group.start, end: group.end, order: entry.order, text: entry.text });
+          }
+        } else {
+          for (const entry of group.entries) cues.push({ start: group.start, end: group.end, order: entry.order, text: entry.text });
+        }
+      }
+      cues.sort((left, right) => left.start - right.start || left.end - right.end || left.order - right.order);
+      if (cues.length) {
+        return `WEBVTT\n\n${cues.map((cue) => `${vttTimestamp(cue.start)} --> ${vttTimestamp(cue.end)}\n${cue.text}`).join("\n\n")}\n`;
+      }
       return content;
     }
 
