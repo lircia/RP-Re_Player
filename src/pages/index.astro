@@ -1205,6 +1205,23 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     }
     const isFileRoute = (path: string) => /\.[a-z0-9]{1,12}$/i.test(path.split("/").pop() || "");
     const subtitleFontUrls = async (content: string, externalSignal?: AbortSignal) => {
+      const hasHan = [...content].some((character) => {
+        const point = character.codePointAt(0) || 0;
+        return (point >= 0x3400 && point <= 0x4dbf)
+          || (point >= 0x4e00 && point <= 0x9fff)
+          || (point >= 0xf900 && point <= 0xfaff)
+          || (point >= 0x20000 && point <= 0x323af);
+      });
+      const loadChineseFallback = async () => {
+        if (!hasHan) return [];
+        try {
+          const response = await fetch("/fonts/NotoSansSC-Regular.woff2", externalSignal ? { signal: externalSignal } : undefined);
+          return response.ok ? [new Uint8Array(await response.arrayBuffer())] : [];
+        } catch (error) {
+          if (externalSignal?.aborted) throw error;
+          return [];
+        }
+      };
       const characters = [...new Set([...content].filter((character) => {
         const point = character.codePointAt(0) || 0;
         return point >= 0x20 && point !== 0x7f;
@@ -1234,7 +1251,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           if (!response.ok) throw new Error("Font request failed.");
           return new Uint8Array(await response.arrayBuffer());
         }));
-        return { fonts, defaultFont: "Noto Serif JP" };
+        return { fonts: [...fonts, ...await loadChineseFallback()], defaultFont: "Noto Serif JP" };
       } catch {
         if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
         const kana = [...content].filter((character) => {
@@ -1248,8 +1265,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         const japanese = kana * 3 > han;
         const url = japanese ? "/fonts/NotoSansJP-Regular.woff2" : "/fonts/NotoSansSC-Regular.woff2";
         const response = await fetch(url, externalSignal ? { signal: externalSignal } : undefined);
+        const fonts = response.ok ? [new Uint8Array(await response.arrayBuffer())] : [];
         return {
-          fonts: response.ok ? [new Uint8Array(await response.arrayBuffer())] : [],
+          fonts: [...fonts, ...await loadChineseFallback()],
           defaultFont: japanese ? "Noto Sans JP" : "Noto Sans SC"
         };
       } finally {
@@ -1273,6 +1291,45 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         return line.replace(/\\fn[^\\}]+/g, `\\fn${font}`);
       }).join("\n");
     };
+    function scaleAssSubtitle(content: string, scale: number) {
+      if (!Number.isFinite(scale) || scale <= 0 || scale === 1) return content;
+      let section = "";
+      let styleFormat: string[] = [];
+      return content.split(/\r?\n/).map((line) => {
+        const sectionMatch = line.match(/^\s*\[([^\]]+)\]\s*$/);
+        if (sectionMatch) {
+          section = sectionMatch[1].toLowerCase();
+          styleFormat = [];
+          return line;
+        }
+        if (section === "v4 styles" || section === "v4+ styles") {
+          if (/^\s*Format\s*:/i.test(line)) {
+            styleFormat = line.slice(line.indexOf(":") + 1).split(",").map((field) => field.trim().toLowerCase());
+            return line;
+          }
+          if (/^\s*Style\s*:/i.test(line)) {
+            const prefix = line.slice(0, line.indexOf(":") + 1);
+            const fields = line.slice(line.indexOf(":") + 1).split(",");
+            const fontSizeIndex = styleFormat.indexOf("fontsize");
+            const fontSize = Number(fields[fontSizeIndex]);
+            if (fontSizeIndex >= 0 && Number.isFinite(fontSize) && fontSize > 0) {
+              fields[fontSizeIndex] = String(Math.round(fontSize * scale * 10) / 10);
+              return `${prefix}${fields.join(",")}`;
+            }
+          }
+        }
+        if (section === "events" && /^\s*Dialogue\s*:/i.test(line)) {
+          return line.replace(/\\fs([+-]?\d+(?:\.\d+)?)/g, (tag, value: string) => {
+            const relativeSign = value.startsWith("+") || value.startsWith("-") ? value[0] : "";
+            const fontSize = Number(relativeSign ? value.slice(1) : value);
+            return Number.isFinite(fontSize) && fontSize > 0
+              ? `\\fs${relativeSign}${Math.round(fontSize * scale * 10) / 10}`
+              : tag;
+          });
+        }
+        return line;
+      }).join("\n");
+    }
     const icon = (item: MediaItem) => {
       const id = item.isDir ? "iconFolder" : item.kind === "audio" ? "iconAudio" : item.kind === "image" ? "iconImage" : item.kind === "file" ? "iconFile" : "iconVideo";
       return document.querySelector<HTMLTemplateElement>(`#${id}`)?.innerHTML ?? "";
@@ -2223,6 +2280,11 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(Math.floor(rest / 1000)).padStart(2, "0")}.${String(rest % 1000).padStart(3, "0")}`;
     }
 
+    function moviSubtitleScale() {
+      const scale = Number.parseFloat(getComputedStyle(d.movi).getPropertyValue("--movi-subtitle-size"));
+      return Number.isFinite(scale) && scale > 0 ? scale : 0.78;
+    }
+
     function assToWebVtt(content: string) {
       if (/^\s*WEBVTT/i.test(content)) return content;
       const cues: string[] = [];
@@ -2300,7 +2362,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           try {
             const font = await subtitleFontUrls(s.externalSubtitleRaw, signal);
             if (!isCurrentItemLoad(request, route, signal)) return false;
-            await renderer.configureExternal(s.externalSubtitleRaw, font.fonts, font.defaultFont);
+            await renderer.configureExternal(s.externalSubtitleRaw, font.fonts, font.defaultFont, moviSubtitleScale());
             renderSubtitleOptions();
             return true;
           } catch (error) {
@@ -2580,8 +2642,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         }
       }
 
-      async configureExternal(content: string, fonts: Uint8Array[], defaultFont: string) {
-        const script = content.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+      async configureExternal(content: string, fonts: Uint8Array[], defaultFont: string, fontSizeScale: number) {
+        const script = scaleAssSubtitle(content, fontSizeScale).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
         if (!/^\s*\[Script Info\]/im.test(script) || !/^\s*\[Events\]/im.test(script) || !/^\s*Dialogue\s*:/im.test(script)) {
           throw new Error("The external subtitle is not a complete ASS/SSA script.");
         }
