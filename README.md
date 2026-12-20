@@ -144,7 +144,7 @@ Nomen nexus D1 manere debet `D1`. Etiam in ambitu Cloudflare nexum spatii nominu
 | `AP` | Imago fundi paginae administratoris: URL HTTP(S), aut via absoluta fasciculi localis cum `Local.cmd` |
 | `VPS` | Opacitas imaginis fundi visitatoris in centesimis; praedefinitum `100` |
 | `APS` | Opacitas imaginis fundi administratoris in centesimis; praedefinitum `100` |
-| `WM` | Multiplicator magnitudinis subtitulorum Movi; praedefinitum `0.6` (intervallum acceptum `0.1`–`3`) |
+| `WM` | Multiplicator magnitudinis subtitulorum Movi; praedefinitum `0.4` (intervallum acceptum `0.1`–`3`) |
 | `PBN` | Opacitas fundi vitrei regulae imperii vimei; praedefinitum `0.12` (`0` diaphana, `1` opaca) |
 | `DB` | Electio reponendi pro pseudo-appositionibus et themate visitatorum: `d1` aut `kv`; praedefinitum `d1` |
 | `D1` | Nexus D1 optionalis; necessarius pro analytica et pro copia D1 datorum KV |
@@ -162,11 +162,11 @@ Vincula pseudo-appositionum et thema visitatorum KV solum adhibent cum `DB` ad `
 
 ### Subtituli ASS
 
-Cum vimeum addis, URL publicum HTTP(S) ad fasciculum subtitulorum `.ass` insere. RP subtitulum configuratum per suum punctum terminalem publicum subtitulorum legit, restrictiones CORS navigatri ordinarias vitans. Lusor parvas copias Noto Sans pro characteribus ab unoquoque subtitulo adhibitis petit; fontes SC/JP inclusi ut subsidium manent cum servitium fontium non adest. Magnitudines ASS pro Sinica, Iaponica, Anglica aliisque sermonibus respective 62, 52 et 56 sunt; Anglica EB Garamond utitur. Movi multiplicatorem praedefinitum `0.6` adhibet, et magnitudinem Iaponicam ad 48 minuit; color eius subtitulorum praedefinitus albus est. Fons subtitulorum tamen ex Cloudflare Workers attingi debet.
+Cum vimeum addis, URL publicum HTTP(S) ad fasciculum subtitulorum `.ass` insere. RP subtitulum configuratum per suum punctum terminalem publicum subtitulorum legit, restrictiones CORS navigatri ordinarias vitans. Lusor parvas copias Noto Sans pro characteribus ab unoquoque subtitulo adhibitis petit; fontes SC/JP inclusi ut subsidium manent cum servitium fontium non adest. Magnitudines ASS pro Sinica, Iaponica, Anglica aliisque sermonibus respective 62, 52 et 56 sunt; Anglica EB Garamond utitur. Movi multiplicatorem praedefinitum `0.4` adhibet, et magnitudinem Iaponicam ad 48 minuit; color eius subtitulorum praedefinitus albus est. Fons subtitulorum tamen ex Cloudflare Workers attingi debet.
 
 Fasciculi MKV sine subtitulo externo prima vestigia ASS inclusa ex more utuntur. **Exsecutionem difficilem H5** in consola administratoris permittens solum illud vimeum ad [movi-player](https://github.com/MrUjjwalG/movi-player) commutat, quod vestigia Matroska in navigatro legit et selectorem subtitulorum pro omnibus vestigiis inclusis praebet. Vimea quibus haec optio prohibita est via nativa HTML5/JASSUB exsistente utuntur. Subtituli ASS externi in via Movi in WebVTT navigatro compatiblem convertuntur; plena formatio ASS in via nativa manet. Movi petitionibus HTTP Range pro oneratione progressiva utitur, ergo procurator instrumentorum responsa `206 Partial Content` superiora servat et condicionem pro puncto terminali instrumentorum prohibet. Vide [mores petitionum Range](https://developers.cloudflare.com/cache/reference/range-requests/) et [limites Workers Cache](https://developers.cloudflare.com/workers/cache/limitations/) Cloudflare: Workers Cache responsum Worker quod iam `206` est non servat, ergo noli hoc punctum terminale cogere ut `200` syntheticum reddat.
 
-`WM` pone ut multiplicatorem magnitudinis subtitulorum Movi mutes (praedefinitum `0.6`, intervallum acceptum `0.1`–`3`). `PBN` pone ut opacitatem fundi vitrei regulae imperii vimei mutes (praedefinitum `0.12`; `0` diaphana est et `1` opaca).
+`WM` pone ut multiplicatorem magnitudinis subtitulorum Movi mutes (praedefinitum `0.4`, intervallum acceptum `0.1`–`3`). `PBN` pone ut opacitatem fundi vitrei regulae imperii vimei mutes (praedefinitum `0.12`; `0` diaphana est et `1` opaca).
 
 ### Lyrica LRC
 

@@ -144,7 +144,7 @@ The D1 binding name must remain `D1`. Also configure a KV namespace binding name
 | `AP` | Admin page background image: an HTTP(S) URL, or an absolute local file path with `Local.cmd` |
 | `VPS` | Visitor background image opacity in percent; default `100` |
 | `APS` | Admin background image opacity in percent; default `100` |
-| `WM` | Movi subtitle size multiplier; default `0.6` (accepted range `0.1`–`3`) |
+| `WM` | Movi subtitle size multiplier; default `0.4` (accepted range `0.1`–`3`) |
 | `PBN` | Video control bar glass background opacity; default `0.12` (`0` transparent, `1` opaque) |
 | `DB` | Storage selection for pseudo-mounts and visitor theme: `d1` or `kv`; defaults to `d1` |
 | `D1` | Optional D1 binding; required for analytics and the D1 backup of KV data |
@@ -162,11 +162,11 @@ Pseudo-mount links and the visitor theme use KV only when `DB` is set to `kv` an
 
 ### ASS Subtitles
 
-When adding a video, enter a public HTTP(S) URL to an `.ass` subtitle file. RP fetches the configured subtitle through its own public subtitle endpoint, avoiding ordinary browser CORS restrictions. The player requests small Noto Sans subsets for the characters used by each subtitle; bundled SC/JP fonts remain as a fallback when the font service is unavailable. Default-player ASS sizes are normalized to 62 for Chinese, 52 for Japanese, and 56 for English and other languages; English uses EB Garamond. Movi defaults to a `0.6` size multiplier and uses a slightly smaller Japanese base size of 48; its default subtitle color is white. The subtitle source must still be reachable from Cloudflare Workers.
+When adding a video, enter a public HTTP(S) URL to an `.ass` subtitle file. RP fetches the configured subtitle through its own public subtitle endpoint, avoiding ordinary browser CORS restrictions. The player requests small Noto Sans subsets for the characters used by each subtitle; bundled SC/JP fonts remain as a fallback when the font service is unavailable. Default-player ASS sizes are normalized to 62 for Chinese, 52 for Japanese, and 56 for English and other languages; English uses EB Garamond. Movi defaults to a `0.4` size multiplier and uses a slightly smaller Japanese base size of 48; its default subtitle color is white. The subtitle source must still be reachable from Cloudflare Workers.
 
 MKV files without an external subtitle use the first embedded ASS track by default. Enabling **H5 difficult playback** in the admin console switches only that video to [movi-player](https://github.com/MrUjjwalG/movi-player), which reads the Matroska tracks in the browser and provides a subtitle selector for all embedded tracks. Videos with the option disabled continue using the existing native HTML5/JASSUB path. External ASS subtitles in the Movi path are converted to browser-compatible WebVTT; full ASS styling remains available on the native path. Movi uses HTTP Range requests for progressive loading, so the media proxy preserves upstream `206 Partial Content` responses and disables caching for the media endpoint. See Cloudflare's [Range request behavior](https://developers.cloudflare.com/cache/reference/range-requests/) and [Workers Cache limitations](https://developers.cloudflare.com/workers/cache/limitations/): Workers Cache does not store a Worker response that is already `206`, so do not force this endpoint to return a synthetic `200`.
 
-Set `WM` to change the Movi subtitle size multiplier (default `0.6`, accepted range `0.1`–`3`). Set `PBN` to change the video control bar's glass background opacity (default `0.12`; `0` is transparent and `1` is opaque).
+Set `WM` to change the Movi subtitle size multiplier (default `0.4`, accepted range `0.1`–`3`). Set `PBN` to change the video control bar's glass background opacity (default `0.12`; `0` is transparent and `1` is opaque).
 
 ### LRC Lyrics
 
