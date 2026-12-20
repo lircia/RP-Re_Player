@@ -46,7 +46,7 @@ const boundedEnvNumber = (input: string | undefined, fallback: number, min: numb
   const value = Number(input);
   return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
 };
-const moviSubtitleSize = boundedEnvNumber(env.WM, 1, 0.1, 3);
+const moviSubtitleSize = boundedEnvNumber(env.WM, 0.6, 0.1, 3);
 const playerGlassOpacity = boundedEnvNumber(env.PBN, 0.12, 0, 1);
 const externalUrl = (input?: string) => {
   const value = input?.trim();
@@ -287,7 +287,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
               themecolor="linear-gradient(110deg, #FFFAFA, #F0FFFF) #F0FFFF"
               fastseek="gestures"
               controlslist="nocrop noaspect nocenterplay noambient"
-              subtitlesize="1"
+              subtitlesize={String(moviSubtitleSize)}
               subtitlecolor="#FFFFFF"
               subtitlebg="0"
               style={`--movi-subtitle-size: ${moviSubtitleSize}; --movi-menu-scale: 0.9;`}
@@ -850,15 +850,30 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       style.textContent = `
         .movi-subtitle-overlay {
           --movi-sub-bottom: 2% !important;
-          --movi-sub-size-mult: var(--movi-subtitle-size, 1) !important;
-        }
-        .movi-subtitle-anchor {
-          width: 100% !important;
-          padding-left: 0 !important;
+          --movi-sub-size-mult: var(--movi-subtitle-size, 0.6) !important;
+          left: 0 !important;
+          right: 0 !important;
+          padding-inline: 0 !important;
           text-align: center !important;
         }
-        .movi-subtitle-block,
+        .movi-subtitle-anchor {
+          display: block !important;
+          width: 100% !important;
+          margin-inline: 0 !important;
+          padding-inline: 0 !important;
+          text-align: center !important;
+        }
+        .movi-subtitle-block {
+          display: inline-block !important;
+          margin-inline: auto !important;
+          max-width: 100% !important;
+          text-align: center !important;
+        }
         .movi-subtitle-line {
+          display: block !important;
+          width: fit-content !important;
+          max-width: 100% !important;
+          margin-inline: auto !important;
           text-align: center !important;
           font-family: "Noto Serif JP", "Noto Serif CJK JP", serif !important;
         }
@@ -1311,7 +1326,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         externalSignal?.removeEventListener("abort", abortGoogleFonts);
       }
     };
-    const normalizeAssFonts = (content: string, defaultFont: string) => {
+    const normalizeAssFonts = (content: string, defaultFont: string, movi = false) => {
       const hasKana = (value: string) => /[\u3040-\u30ff\uff66-\uff9f]/.test(value);
       const hasHan = (value: string) => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(value);
       const languageFor = (styleName: string, declaredFont: string, text = "") => {
@@ -1332,7 +1347,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       };
       const sizeFor = (styleName: string, declaredFont: string, text = "") => {
         const language = languageFor(styleName, declaredFont, text);
-        return language === "zh" ? 62 : language === "ja" ? 52 : 56;
+        return language === "zh" ? 62 : language === "ja" ? (movi ? 48 : 52) : 56;
       };
       const fontFor = (styleName: string, declaredFont: string, text = "") => {
         const language = languageFor(styleName, declaredFont, text);
@@ -2397,7 +2412,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     function moviSubtitleScale() {
       const scale = Number.parseFloat(getComputedStyle(d.movi).getPropertyValue("--movi-subtitle-size"));
-      return Number.isFinite(scale) && scale > 0 ? scale : 1;
+      return Number.isFinite(scale) && scale > 0 ? scale : 0.6;
     }
 
     function assToWebVtt(content: string) {
@@ -2781,7 +2796,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
         try {
           const englishFont = await loadEbGaramondFont();
-          const script = scaleAssSubtitle(normalizeAssFonts(header, "Noto Sans SC"), moviSubtitleScale());
+          const script = scaleAssSubtitle(normalizeAssFonts(header, "Noto Sans SC", true), moviSubtitleScale());
           await this.configureScript(script, [...this.fonts, ...(fonts || []), ...(englishFont ? [englishFont] : [])], "Noto Sans SC");
         } catch (error) {
           this.reportFailure();
@@ -2790,7 +2805,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       }
 
       async configureExternal(content: string, fonts: Uint8Array[], defaultFont: string, fontSizeScale: number) {
-        const script = scaleAssSubtitle(normalizeAssFonts(content, defaultFont), fontSizeScale).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+        const script = scaleAssSubtitle(normalizeAssFonts(content, defaultFont, true), fontSizeScale).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
         if (!/^\s*\[Script Info\]/im.test(script) || !/^\s*\[Events\]/im.test(script) || !/^\s*Dialogue\s*:/im.test(script)) {
           throw new Error("The external subtitle is not a complete ASS/SSA script.");
         }
@@ -2864,7 +2879,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           const end = Math.max(start + 0.01, start + duration);
           const dialogue = `Dialogue: ${fields[1]},${assTime(start)},${assTime(end)},${fields.slice(2).join(",")}`;
           const eventScript = `[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n${dialogue}`;
-          const normalizedDialogue = normalizeAssFonts(eventScript, "Noto Sans SC").split("\n").at(-1) || dialogue;
+          const normalizedDialogue = normalizeAssFonts(eventScript, "Noto Sans SC", true).split("\n").at(-1) || dialogue;
           await ass.renderer.processData(scaleAssSubtitle(normalizedDialogue, moviSubtitleScale()));
         }).catch((error) => {
           console.warn("Could not pass an embedded ASS subtitle packet to JASSUB.", error);
