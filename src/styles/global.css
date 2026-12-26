@@ -3015,6 +3015,7 @@ body:has(.login-screen)::before {
   background: #ffffff;
   box-shadow: 0 5px 15px rgba(54, 75, 87, 0.1);
   color: #5f7e8d;
+  object-fit: contain;
 }
 
 .admin-app .language-box,

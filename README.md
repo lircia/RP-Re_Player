@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/favicon.svg" width="120" alt="Re Player logo" />
+  <img src="public/site-icon.png" width="120" alt="Re Player logo" />
 </p>
 
 <div align="center">
@@ -132,7 +132,7 @@ Nomen nexus D1 manere debet `D1`. Etiam in ambitu Cloudflare nexum spatii nominu
 | `B` | Tempus maximum ostensionis/exsecutionis pro `A` et `C`, in secundis; praedefinitum `4.2`. Valores vacui, nulli, negativi aut invalidi animationem introitus omittunt |
 | `C` | URL soni externi optionalis una cum `A` exsecuti; sonum vimei `A` mutum reddit cum ponitur |
 | `N` | Textus notae visitatoris et administratoris et titulus navigatri; praedefinitum `Re-Player`. Textus notae visitatoris colore iridis manet |
-| `PI` | URL imaginis faviconis HTTP(S) optionalis; ex more vacuus et ad `/favicon.svg` redit si onerari non potest |
+| `PI` | URL imaginis faviconis HTTP(S) optionalis; ex more vacuus et ad `/site-icon.png` redit si onerari non potest |
 | `VA` | Nota visitatoris in summo laevo: `0` iconem et textum celat, `1` iconem ostendit, `1.5` textum ostendit, `2` utrumque ostendit; praedefinitum `2`, valores invalidi `2` utuntur |
 | `P` | Tessera administratoris |
 | `V1` | `/api/v1` permittit: `true` (praedefinitum), vacuum aut absens permittit; `false` prohibet |

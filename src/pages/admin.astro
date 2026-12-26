@@ -19,11 +19,12 @@ import {
 import SiteShell from "../layouts/SiteShell.astro";
 import { getEnv } from "@lib/cloudflare";
 import { isAdmin } from "@lib/admin";
-import { getVisitorTheme, visitorThemeLabels, visitorThemes } from "@lib/theme";
+import { getVisitorTheme, themeFavicon, visitorThemeLabels, visitorThemes } from "@lib/theme";
 
 const env = await getEnv(Astro);
 const loggedIn = await isAdmin(Astro.request, env);
 const visitorTheme = await getVisitorTheme(env);
+const themeIcon = themeFavicon(visitorTheme);
 const siteName = env.N?.trim() || "Re-Player";
 ---
 
@@ -44,7 +45,7 @@ const siteName = env.N?.trim() || "Re-Player";
 
         <section class="login-panel">
           <div class="login-brand" aria-label={siteName}>
-            <span class="app-brand-mark">RP</span>
+            <img class="app-brand-mark" data-site-brand-icon src={themeIcon} alt="" aria-hidden="true" />
             <span>
               <strong>{siteName}</strong>
               <small data-i18n="console">Admin console</small>
@@ -66,7 +67,7 @@ const siteName = env.N?.trim() || "Re-Player";
       <div class="admin-app" data-theme={visitorTheme}>
         <header class="admin-topbar">
           <div class="app-brand" aria-label={siteName}>
-            <span class="app-brand-mark">RP</span>
+            <img class="app-brand-mark" data-site-brand-icon src={themeIcon} alt="" aria-hidden="true" />
             <span>
               <strong>{siteName}</strong>
               <small data-i18n="console">Admin console</small>

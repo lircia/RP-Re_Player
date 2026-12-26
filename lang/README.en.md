@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../public/favicon.svg" width="120" alt="Re Player logo" />
+  <img src="../public/site-icon.png" width="120" alt="Re Player logo" />
 </p>
 
 <div align="center">
@@ -132,7 +132,7 @@ The D1 binding name must remain `D1`. Also configure a KV namespace binding name
 | `B` | Maximum display/playback time for `A` and `C`, in seconds; default `4.2`. Empty, zero, negative, or invalid values skip the entry animation |
 | `C` | Optional external audio URL played together with `A`; mutes the `A` video when set |
 | `N` | Visitor and admin brand text plus browser title; defaults to `Re-Player`. Visitor brand text stays rainbow-colored |
-| `PI` | Optional HTTP(S) favicon image URL; empty by default and falls back to `/favicon.svg` if it cannot load |
+| `PI` | Optional HTTP(S) favicon image URL; empty by default and falls back to `/site-icon.png` if it cannot load |
 | `VA` | Visitor top-left branding: `0` hides icon and text, `1` shows the icon, `1.5` shows the text, and `2` shows both; default `2`, invalid values use `2` |
 | `P` | Administrator password |
 | `V1` | Enables `/api/v1`: `true` (default), empty, or missing enables it; `false` disables it |

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../public/favicon.svg" width="120" alt="Re Player logo" />
+  <img src="../public/site-icon.png" width="120" alt="Re Player logo" />
 </p>
 
 <div align="center">

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../public/favicon.svg" width="120" alt="Re Player logo" />
+  <img src="../public/site-icon.png" width="120" alt="Re Player logo" />
 </p>
 
 <div align="center">
@@ -132,7 +132,7 @@ D1 绑定名必须保持为 `D1`。另需在 Cloudflare 环境绑定一个名为
 | `B` | `A` 与 `C` 的最大显示或播放时间（秒），默认 `4.2`；为空、0、负数或无效值时跳过入场动画 |
 | `C` | 与 `A` 同时播放的可选外部音频地址；设置后 `A` 视频静音 |
 | `N` | 访客页与管理页名称及浏览器标题，默认 `Re-Player`；访客页品牌字样始终显示彩虹色 |
-| `PI` | 可选的 HTTP(S) 网页图标 URL，默认空；加载失败时回退到 `/favicon.svg` |
+| `PI` | 可选的 HTTP(S) 网页图标 URL，默认空；加载失败时回退到 `/site-icon.png` |
 | `VA` | 控制访客页左上角品牌显示：`0` 隐藏图标和文字，`1` 只显示图标，`1.5` 只显示文字，`2` 两者都显示；默认 `2`，无效值按 `2` 处理 |
 | `P` | 管理员密码 |
 | `V1` | 控制 `/api/v1`：`true`（默认）、空值或未设置时开启；`false` 时关闭 |

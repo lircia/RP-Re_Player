@@ -5,12 +5,12 @@ export const visitorThemes = ["default", "ant", "light", "dark", "irao", "atoe"]
 export type VisitorTheme = (typeof visitorThemes)[number];
 
 export const themeFavicons: Record<VisitorTheme, string> = {
-  default: "/favicon.svg",
-  ant: "/favicons/ant.svg",
-  light: "/favicons/light.svg",
-  dark: "/favicons/dark.svg",
-  irao: "/favicons/irao.svg",
-  atoe: "/favicon.svg"
+  default: "/site-icon.png",
+  ant: "/site-icon.png",
+  light: "/site-icon.png",
+  dark: "/site-icon.png",
+  irao: "/site-icon.png",
+  atoe: "/site-icon.png"
 };
 
 export const visitorThemeLabels: Record<VisitorTheme, string> = {
