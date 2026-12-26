@@ -1,7 +1,7 @@
 ---
 import SiteShell from "../../layouts/SiteShell.astro";
 import { getEnv } from "@lib/cloudflare";
-import { getItem, publicMediaPath } from "@lib/pseudo";
+import { getItem, publicPlaybackPath } from "@lib/pseudo";
 import { recordVisitorEvent } from "@lib/visitor-events";
 
 const pathname = Astro.url.pathname;
@@ -20,7 +20,7 @@ try {
 const env = await getEnv(Astro);
 // Await the write so direct Tree visits are reliably persisted before the request ends.
 if (item) await recordVisitorEvent(env, Astro.request, "media", item.path, Astro.locals.cfContext?.waitUntil.bind(Astro.locals.cfContext));
-const mediaUrl = item ? publicMediaPath(item.path) : "";
+const mediaUrl = item ? publicPlaybackPath(item) : "";
 ---
 
 <SiteShell title={item?.name || "Tree - Re-Player"}>

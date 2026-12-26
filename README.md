@@ -168,6 +168,12 @@ Fasciculi MKV sine subtitulo externo prima vestigia ASS inclusa ex more utuntur.
 
 `WM` pone ut multiplicatorem magnitudinis subtitulorum Movi mutes (praedefinitum `0.6`, intervallum acceptum `0.1`–`3`). `PBN` pone ut opacitatem fundi vitrei regulae imperii vimei mutes (praedefinitum `0.12`; `0` diaphana est et `1` opaca).
 
+### Viae lusoriae directa
+
+RP separat vias publicas secundum modum lusoris: vimea ordinaria et vimea **self-select** ad `/api/v2/video/...` utuntur; vimea quae **PlaysVideo** eligunt ad `/api/v3/video/...`; vimea quae **Movi** eligunt ad `/api/v5/video/...`. Sonus ad `/api/v2/voice/...` et imagines ad `/api/re/pics/...` utuntur. Responsum API viam aptam in campo `mediaUrl` reddit.
+
+Via abscondita `/api/v4/video/...` solum hic memoratur et manu adhibenda est pro vimeo quod per viam v2 praesto est. Haec via externa subtitle non adiungit nec in video urit: ad verum subtitle-in-video opus est servitio transcodificationis video extra hunc Worker; sine eo v4 pro vimeo cum campo `sub` HTTP `501` reddit.
+
 ### Lyrica LRC
 
 Cum sonum addis, URL publicum HTTP(S) `.lrc` pro lyricis synchronis insere. Permitte **Lyrica bilingua** ut fasciculum linguae secundae addas. RP utrumque fasciculum procurat ut restrictiones CORS vitet, versum currentem in tempore reali illustrat et volvit, et lyrica Sinica detecta supra versum linguae peregrinae ponit. Si detectio linguae incerta est, fasciculus alterius linguae supra fasciculum praedefinitum apparet. Unum LRC duos versus eodem tempore habens automatice adaptatur.

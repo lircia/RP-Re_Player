@@ -123,13 +123,13 @@ curl -X POST -H "Authorization: Bearer aress" \
     "embeddedMulti": false,
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z",
-    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "mediaUrl": "/api/v2/video/movies/movie.mp4",
     "downloadUrl": "/api/public/download/movies/movie.mp4"
   }
 }
 ```
 
-Optional fields such as `description`, `poster`, `sub`, `h5Player`, `lrc`, and `lrc2` are present only when configured. `mediaUrl` and `downloadUrl` are site-relative paths.
+Optional fields such as `description`, `poster`, `sub`, `h5Player`, `lrc`, and `lrc2` are present only when configured. `mediaUrl` and `downloadUrl` are site-relative paths. `mediaUrl` routes ordinary or self-select video to `/api/v2/video/...`, PlaysVideo to `/api/v3/video/...`, Movi to `/api/v5/video/...`, audio to `/api/v2/voice/...`, and images to `/api/re/pics/...`.
 
 ## 🗑️ Delete a mount
 
@@ -155,7 +155,7 @@ curl -X DELETE -H "Authorization: Bearer aress" \
     "kind": "video",
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z",
-    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "mediaUrl": "/api/v2/video/movies/movie.mp4",
     "downloadUrl": "/api/public/download/movies/movie.mp4"
   }
 }

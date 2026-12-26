@@ -6,7 +6,7 @@ import {
   deleteItem,
   getItem,
   publicDownloadPath,
-  publicMediaPath,
+  publicPlaybackPath,
   type H5Player,
   type PseudoItem,
   type PseudoKind
@@ -103,7 +103,7 @@ export async function authorizeApiV1(context: APIContext): Promise<AppEnv | Resp
 export function apiItem(item: PseudoItem) {
   return {
     ...item,
-    mediaUrl: item.kind === "file" ? publicDownloadPath(item.path) : publicMediaPath(item.path),
+    mediaUrl: publicPlaybackPath(item),
     downloadUrl: publicDownloadPath(item.path)
   };
 }

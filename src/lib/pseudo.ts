@@ -3,6 +3,7 @@ import { PSEUDO_KV_PREFIX, pseudoKvKey, usesKvForPseudoAndTheme } from "./storag
 
 export type PseudoKind = "video" | "audio" | "image" | "file";
 export type H5Player = "playsvideo" | "movi" | "select";
+export type VideoPathVersion = "v2" | "v3" | "v4" | "v5";
 
 export interface PseudoItem {
   id: string;
@@ -30,6 +31,8 @@ export interface PublicNode {
   artist?: string;
   poster?: string;
   sub?: string;
+  embeddedMulti?: boolean;
+  h5Player?: H5Player;
   updatedAt?: string;
 }
 
@@ -83,8 +86,30 @@ function assertRoutableFolder(folder: string) {
   }
 }
 
-export function publicMediaPath(path: string) {
-  return publicAssetPath("/api/public/media", path);
+export function publicVideoPath(path: string, version: VideoPathVersion = "v2") {
+  return publicAssetPath(`/api/${version}/video`, path);
+}
+
+export function publicVoicePath(path: string) {
+  return publicAssetPath("/api/v2/voice", path);
+}
+
+export function publicPicturePath(path: string) {
+  return publicAssetPath("/api/re/pics", path);
+}
+
+export function publicPlaybackPath(item: Pick<PseudoItem, "path" | "kind" | "h5Player" | "embeddedMulti">) {
+  if (item.kind === "video") {
+    const version = item.embeddedMulti && item.h5Player === "playsvideo"
+      ? "v3"
+      : item.embeddedMulti && item.h5Player !== "select"
+        ? "v5"
+        : "v2";
+    return publicVideoPath(item.path, version);
+  }
+  if (item.kind === "audio") return publicVoicePath(item.path);
+  if (item.kind === "image") return publicPicturePath(item.path);
+  return publicDownloadPath(item.path);
 }
 
 export function publicDownloadPath(path: string) {
@@ -355,6 +380,8 @@ export async function listPublic(env: AppEnv, path = "/root", query = "") {
           artist: item.artist,
           poster: item.poster,
           sub: item.sub,
+          embeddedMulti: item.embeddedMulti,
+          h5Player: item.h5Player,
           updatedAt: item.updatedAt
         });
       }
@@ -391,6 +418,8 @@ export async function listPublic(env: AppEnv, path = "/root", query = "") {
         kind: item.kind,
         poster: item.poster,
         sub: item.sub,
+        embeddedMulti: item.embeddedMulti,
+        h5Player: item.h5Player,
         updatedAt: item.updatedAt
       });
     }

@@ -123,13 +123,13 @@ curl -X POST -H "Authorization: Bearer aress" \
     "embeddedMulti": false,
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z",
-    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "mediaUrl": "/api/v2/video/movies/movie.mp4",
     "downloadUrl": "/api/public/download/movies/movie.mp4"
   }
 }
 ```
 
-`description`、`poster`、`sub`、`h5Player`、`lrc`、`lrc2` 等可选字段仅在配置后出现。`mediaUrl` 与 `downloadUrl` 是站点相对路径。
+`description`、`poster`、`sub`、`h5Player`、`lrc`、`lrc2` 等可选字段仅在配置后出现。`mediaUrl` 与 `downloadUrl` 是站点相对路径。`mediaUrl` 会将普通视频或自择视频指向 `/api/v2/video/...`，PlaysVideo 指向 `/api/v3/video/...`，Movi 指向 `/api/v5/video/...`，音频指向 `/api/v2/voice/...`，图片指向 `/api/re/pics/...`。
 
 ## 🗑️ 删除挂载
 
@@ -155,7 +155,7 @@ curl -X DELETE -H "Authorization: Bearer aress" \
     "kind": "video",
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z",
-    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "mediaUrl": "/api/v2/video/movies/movie.mp4",
     "downloadUrl": "/api/public/download/movies/movie.mp4"
   }
 }

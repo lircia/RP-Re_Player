@@ -8,7 +8,16 @@ export type EmbeddedAudioCover = {
 
 const coverWindowBytes = 8 * 1024 * 1024;
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
-const internalPrefixes = ["/api/public/media", "/api/public/download", "/api/public/cover"];
+const internalPrefixes = [
+  "/api/v2/video",
+  "/api/v3/video",
+  "/api/v4/video",
+  "/api/v5/video",
+  "/api/v2/voice",
+  "/api/re/pics",
+  "/api/public/download",
+  "/api/public/cover"
+];
 const mp4Containers = new Set(["moov", "udta", "meta", "ilst", "covr"]);
 
 function ascii(data: Uint8Array, start: number, length: number) {

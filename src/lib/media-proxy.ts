@@ -1,11 +1,20 @@
 import type { APIContext } from "astro";
 import { getEnv } from "./cloudflare";
-import { getItem, normalizeRootPath, publicDownloadPath, publicMediaPath, type PseudoKind } from "./pseudo";
+import { getItem, normalizeRootPath, publicDownloadPath, type PseudoKind, type VideoPathVersion } from "./pseudo";
 
 const forwardedHeaders = ["range", "if-range", "if-none-match", "if-modified-since"];
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
-const mediaPrefix = "/api/public/media";
 const downloadPrefix = "/api/public/download";
+const playbackPrefixes = [
+  "/api/v2/video",
+  "/api/v3/video",
+  "/api/v4/video",
+  "/api/v5/video",
+  "/api/v2/voice",
+  "/api/re/pics",
+  downloadPrefix,
+  "/api/public/cover"
+];
 const maxProxyDepth = 5;
 const maxRedirects = 5;
 
@@ -73,7 +82,11 @@ export async function serveMedia(
   context: APIContext,
   path: string | null,
   method: "GET" | "HEAD",
-  options: { disposition?: "inline" | "attachment"; kind?: PseudoKind } = {}
+  options: {
+    disposition?: "inline" | "attachment";
+    kind?: PseudoKind;
+    videoVersion?: VideoPathVersion;
+  } = {}
 ) {
   if (!path || path === "/root") return new Response("Not found.", { status: 404 });
 
@@ -86,6 +99,29 @@ export async function serveMedia(
   if (!item) return new Response("Not found.", { status: 404 });
   if (options.kind && item.kind !== options.kind) return new Response("Not found.", { status: 404 });
   if (!options.kind && item.kind === "file") return new Response("Not found.", { status: 404 });
+  if (options.videoVersion && item.kind !== "video") return new Response("Not found.", { status: 404 });
+
+  const configuredVideoPlayer = item.embeddedMulti ? item.h5Player ?? "movi" : "default";
+  if (options.videoVersion === "v2" && configuredVideoPlayer !== "default" && configuredVideoPlayer !== "select") {
+    return new Response("This video is not available through the v2 video endpoint.", { status: 404 });
+  }
+  if (options.videoVersion === "v3" && configuredVideoPlayer !== "playsvideo") {
+    return new Response("This video is not available through the v3 video endpoint.", { status: 404 });
+  }
+  if (options.videoVersion === "v5" && configuredVideoPlayer !== "movi") {
+    return new Response("This video is not available through the v5 video endpoint.", { status: 404 });
+  }
+  if (options.videoVersion === "v4") {
+    if (configuredVideoPlayer !== "default" && configuredVideoPlayer !== "select") {
+      return new Response("The v4 video endpoint only accepts v2 videos.", { status: 404 });
+    }
+    if (item.sub) {
+      return new Response("The v4 subtitle-burn-in endpoint requires a configured video transcoder.", {
+        status: 501,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+      });
+    }
+  }
 
   let source: URL;
   try {
@@ -104,16 +140,11 @@ export async function serveMedia(
   let upstream: Response | undefined;
   let currentSource = source;
   for (let redirects = 0; redirects <= maxRedirects; redirects += 1) {
-    const selfPath = publicMediaPath(item.path);
     const selfDownloadPath = publicDownloadPath(item.path);
     const isInternalProxy = currentSource.origin === context.url.origin &&
       (currentSource.pathname === context.url.pathname ||
-        currentSource.pathname === selfPath ||
         currentSource.pathname === selfDownloadPath ||
-        currentSource.pathname === mediaPrefix ||
-        currentSource.pathname.startsWith(`${mediaPrefix}/`) ||
-        currentSource.pathname === downloadPrefix ||
-        currentSource.pathname.startsWith(`${downloadPrefix}/`));
+        playbackPrefixes.some((prefix) => currentSource.pathname === prefix || currentSource.pathname.startsWith(`${prefix}/`)));
     if ((currentSource.protocol !== "http:" && currentSource.protocol !== "https:") || isInternalProxy) {
       return new Response("Invalid media source.", { status: 502 });
     }

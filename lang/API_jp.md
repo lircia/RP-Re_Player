@@ -123,13 +123,13 @@ curl -X POST -H "Authorization: Bearer aress" \
     "embeddedMulti": false,
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z",
-    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "mediaUrl": "/api/v2/video/movies/movie.mp4",
     "downloadUrl": "/api/public/download/movies/movie.mp4"
   }
 }
 ```
 
-`description`、`poster`、`sub`、`h5Player`、`lrc`、`lrc2` などの任意フィールドは、設定されている場合だけ含まれます。`mediaUrl` と `downloadUrl` はサイトからの相対パスです。
+`description`、`poster`、`sub`、`h5Player`、`lrc`、`lrc2` などの任意フィールドは、設定されている場合だけ含まれます。`mediaUrl` と `downloadUrl` はサイトからの相対パスです。`mediaUrl` は通常動画またはプレーヤー自動選択を `/api/v2/video/...`、PlaysVideo を `/api/v3/video/...`、Movi を `/api/v5/video/...`、音声を `/api/v2/voice/...`、画像を `/api/re/pics/...` に振り分けます。
 
 ## 🗑️ マウント削除
 
@@ -155,7 +155,7 @@ curl -X DELETE -H "Authorization: Bearer aress" \
     "kind": "video",
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z",
-    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "mediaUrl": "/api/v2/video/movies/movie.mp4",
     "downloadUrl": "/api/public/download/movies/movie.mp4"
   }
 }

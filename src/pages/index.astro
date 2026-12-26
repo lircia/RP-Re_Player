@@ -465,7 +465,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     import type { PlaysVideoEngine } from "playsvideo";
     import { buildLyrics, type LyricCue, type LyricWord } from "../lib/lrc";
     import { commonTranslation, isLanguageCode, languageForTag, languageOptionsHtml, type LanguageCode } from "@lib/locales";
-    import { publicCoverPath, publicMediaPath } from "../lib/pseudo";
+    import { publicCoverPath, publicPicturePath, publicPlaybackPath } from "../lib/pseudo";
     import { parentPseudoPath, pseudoPathFromVisitorUrl, visitorUrl } from "../lib/visitor-route";
 
     const c = {
@@ -2008,7 +2008,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     function captureAtoeVideoPoster(item: MediaItem) {
       return new Promise<void>((resolve) => {
-        const source = publicMediaPath(item.path);
+        const source = publicPlaybackPath({
+          path: item.path,
+          kind: "video",
+          embeddedMulti: item.embeddedMulti,
+          h5Player: item.h5Player
+        });
         if (!source) return resolve();
         atoePosterPending.add(item.path);
         const video = document.createElement("video");
@@ -2106,7 +2111,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       const kind = s.current?.kind || "video";
       const poster = s.current?.poster
         || (kind === "audio" && s.current ? publicCoverPath(s.current.path) : "")
-        || (kind === "image" && s.current ? publicMediaPath(s.current.path) : "")
+        || (kind === "image" && s.current ? publicPicturePath(s.current.path) : "")
         || (kind === "video" && s.current ? atoePosterCache.get(s.current.path) || "" : "");
       frame.dataset.kind = kind;
       fallback.innerHTML = s.current ? icon(s.current) : icon({ name: "", path: "", kind } as MediaItem);
@@ -2136,7 +2141,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         const kind = type(item);
         const poster = item.poster
           || (item.kind === "audio" ? publicCoverPath(item.path) : "")
-          || (item.kind === "image" ? publicMediaPath(item.path) : "")
+          || (item.kind === "image" ? publicPicturePath(item.path) : "")
           || (item.kind === "video" ? atoePosterCache.get(item.path) || "" : "");
         const wantsFrame = !poster && item.kind === "video";
         const image = (poster || wantsFrame)

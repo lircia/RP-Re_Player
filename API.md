@@ -123,13 +123,13 @@ curl -X POST -H "Authorization: Bearer aress" \
     "embeddedMulti": false,
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z",
-    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "mediaUrl": "/api/v2/video/movies/movie.mp4",
     "downloadUrl": "/api/public/download/movies/movie.mp4"
   }
 }
 ```
 
-Campi optionales ut `description`, `poster`, `sub`, `h5Player`, `lrc` et `lrc2` solum adsunt cum configurantur. `mediaUrl` et `downloadUrl` sunt viae relativae situs.
+Campi optionales ut `description`, `poster`, `sub`, `h5Player`, `lrc` et `lrc2` solum adsunt cum configurantur. `mediaUrl` et `downloadUrl` sunt viae relativae situs. `mediaUrl` video ordinarium vel self-select ad `/api/v2/video/...`, PlaysVideo ad `/api/v3/video/...`, Movi ad `/api/v5/video/...`, sonum ad `/api/v2/voice/...` et imaginem ad `/api/re/pics/...` dirigit.
 
 ## 🗑️ Appositionem delere
 
@@ -155,7 +155,7 @@ curl -X DELETE -H "Authorization: Bearer aress" \
     "kind": "video",
     "createdAt": "2026-12-07T10:00:00.000Z",
     "updatedAt": "2026-12-07T10:00:00.000Z",
-    "mediaUrl": "/api/public/media/movies/movie.mp4",
+    "mediaUrl": "/api/v2/video/movies/movie.mp4",
     "downloadUrl": "/api/public/download/movies/movie.mp4"
   }
 }
