@@ -1,6 +1,6 @@
 import type { APIContext } from "astro";
 import { getEnv } from "./cloudflare";
-import { getItem, normalizeRootPath, publicDownloadPath, type PseudoKind, type VideoPathVersion } from "./pseudo";
+import { getItem, normalizeRootPath, publicDownloadPath, type PseudoItem, type PseudoKind, type VideoPathVersion } from "./pseudo";
 
 const forwardedHeaders = ["range", "if-range", "if-none-match", "if-modified-since"];
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
@@ -9,6 +9,7 @@ const playbackPrefixes = [
   "/api/v2/video",
   "/api/v3/video",
   "/api/v4/video",
+  "/api/v4/sub",
   "/api/v5/video",
   "/api/v2/voice",
   "/api/re/pics",
@@ -17,6 +18,15 @@ const playbackPrefixes = [
 ];
 const maxProxyDepth = 5;
 const maxRedirects = 5;
+
+function configuredVideoPlayer(item: Pick<PseudoItem, "embeddedMulti" | "h5Player">) {
+  return item.embeddedMulti ? item.h5Player ?? "movi" : "default";
+}
+
+function isV2Video(item: Pick<PseudoItem, "embeddedMulti" | "h5Player">) {
+  const player = configuredVideoPlayer(item);
+  return player === "default" || player === "select";
+}
 
 function mediaType(name: string) {
   const extension = name.toLowerCase().split(".").pop();
@@ -101,26 +111,18 @@ export async function serveMedia(
   if (!options.kind && item.kind === "file") return new Response("Not found.", { status: 404 });
   if (options.videoVersion && item.kind !== "video") return new Response("Not found.", { status: 404 });
 
-  const configuredVideoPlayer = item.embeddedMulti ? item.h5Player ?? "movi" : "default";
-  if (options.videoVersion === "v2" && configuredVideoPlayer !== "default" && configuredVideoPlayer !== "select") {
+  const player = configuredVideoPlayer(item);
+  if (options.videoVersion === "v2" && !isV2Video(item)) {
     return new Response("This video is not available through the v2 video endpoint.", { status: 404 });
   }
-  if (options.videoVersion === "v3" && configuredVideoPlayer !== "playsvideo") {
+  if (options.videoVersion === "v3" && player !== "playsvideo") {
     return new Response("This video is not available through the v3 video endpoint.", { status: 404 });
   }
-  if (options.videoVersion === "v5" && configuredVideoPlayer !== "movi") {
+  if (options.videoVersion === "v5" && player !== "movi") {
     return new Response("This video is not available through the v5 video endpoint.", { status: 404 });
   }
-  if (options.videoVersion === "v4") {
-    if (configuredVideoPlayer !== "default" && configuredVideoPlayer !== "select") {
-      return new Response("The v4 video endpoint only accepts v2 videos.", { status: 404 });
-    }
-    if (item.sub) {
-      return new Response("The v4 subtitle-burn-in endpoint requires a configured video transcoder.", {
-        status: 501,
-        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
-      });
-    }
+  if (options.videoVersion === "v4" && !isV2Video(item)) {
+    return new Response("The v4 video endpoint only accepts v2 videos.", { status: 404 });
   }
 
   let source: URL;
@@ -184,6 +186,101 @@ export async function serveMedia(
   if (options.disposition !== "attachment") headers.set("cache-control", "no-store");
 
   return new Response(method === "HEAD" ? null : upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers
+  });
+}
+
+function subtitleType(url: URL) {
+  const extension = url.pathname.toLowerCase().split(".").pop();
+  if (extension === "vtt") return "text/vtt; charset=utf-8";
+  if (extension === "srt") return "application/x-subrip; charset=utf-8";
+  return "text/x-ssa; charset=utf-8";
+}
+
+function subtitleName(item: PseudoItem, url: URL) {
+  const encodedName = url.pathname.split("/").pop();
+  if (encodedName) {
+    try {
+      const decodedName = decodeURIComponent(encodedName);
+      if (decodedName) return decodedName;
+    } catch {}
+  }
+  return `${item.name.replace(/\.[^.]+$/, "") || "subtitle"}.ass`;
+}
+
+export async function serveV4Subtitle(
+  context: APIContext,
+  path: string | null,
+  method: "GET" | "HEAD"
+) {
+  if (!path || path === "/root") return new Response("Not found.", { status: 404 });
+
+  const item = await getItem(await getEnv(context), path);
+  if (!item || item.kind !== "video" || !isV2Video(item) || !item.sub) {
+    return new Response("Not found.", { status: 404 });
+  }
+
+  let source: URL;
+  try {
+    source = new URL(item.sub);
+  } catch {
+    return new Response("Invalid subtitle source.", { status: 502 });
+  }
+
+  const requestHeaders = new Headers({ accept: "text/plain,*/*;q=0.8" });
+  for (const name of ["if-none-match", "if-modified-since"]) {
+    const value = context.request.headers.get(name);
+    if (value) requestHeaders.set(name, value);
+  }
+
+  let upstream: Response | undefined;
+  let currentSource = source;
+  for (let redirects = 0; redirects <= maxRedirects; redirects += 1) {
+    const isInternalProxy = currentSource.origin === context.url.origin &&
+      (currentSource.pathname === context.url.pathname ||
+        currentSource.pathname === "/api/public/sub" ||
+        currentSource.pathname === "/api/v4/sub" ||
+        currentSource.pathname.startsWith("/api/v4/sub/"));
+    if ((currentSource.protocol !== "http:" && currentSource.protocol !== "https:") || isInternalProxy) {
+      return new Response("Invalid subtitle source.", { status: 502 });
+    }
+
+    try {
+      upstream = await fetch(currentSource, { method, headers: requestHeaders, redirect: "manual" });
+    } catch {
+      return new Response("Subtitle source is unavailable.", { status: 502 });
+    }
+
+    const location = upstream.headers.get("location");
+    if (!redirectStatuses.has(upstream.status) || !location) break;
+    if (redirects === maxRedirects) {
+      return new Response("Subtitle source redirected too many times.", { status: 502 });
+    }
+    try {
+      currentSource = new URL(location, currentSource);
+    } catch {
+      return new Response("Invalid subtitle redirect.", { status: 502 });
+    }
+  }
+
+  if (!upstream || (!upstream.ok && upstream.status !== 304)) {
+    return new Response("Subtitle source is unavailable.", { status: 502 });
+  }
+
+  const headers = new Headers(upstream.headers);
+  headers.delete("set-cookie");
+  headers.delete("set-cookie2");
+  const contentType = headers.get("content-type")?.toLowerCase() || "";
+  if (!contentType || contentType.startsWith("application/octet-stream")) {
+    headers.set("content-type", subtitleType(currentSource));
+  }
+  headers.set("content-disposition", `inline; filename*=UTF-8''${contentDispositionName(subtitleName(item, currentSource))}`);
+  headers.set("cache-control", "public, max-age=300");
+  headers.set("access-control-allow-origin", "*");
+
+  return new Response(method === "HEAD" || upstream.status === 304 ? null : upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers

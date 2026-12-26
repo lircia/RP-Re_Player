@@ -172,7 +172,7 @@ Fasciculi MKV sine subtitulo externo prima vestigia ASS inclusa ex more utuntur.
 
 RP separat vias publicas secundum modum lusoris: vimea ordinaria et vimea **self-select** ad `/api/v2/video/...` utuntur; vimea quae **PlaysVideo** eligunt ad `/api/v3/video/...`; vimea quae **Movi** eligunt ad `/api/v5/video/...`. Sonus ad `/api/v2/voice/...` et imagines ad `/api/re/pics/...` utuntur. Responsum API viam aptam in campo `mediaUrl` reddit.
 
-Via abscondita `/api/v4/video/...` solum hic memoratur et manu adhibenda est pro vimeo quod per viam v2 praesto est. Haec via externa subtitle non adiungit nec in video urit: ad verum subtitle-in-video opus est servitio transcodificationis video extra hunc Worker; sine eo v4 pro vimeo cum campo `sub` HTTP `501` reddit.
+Via abscondita `/api/v4/video/...` solum hic memoratur et manu adhibenda est pro vimeo quod per viam v2 praesto est. Nunc eandem rationem procurationis ac v2 adhibet neque subtitulum in vimeum urit. Si eidem appositioni subtitulus externus configuratus est, `/api/v4/sub/...` cum eadem via fasciculi subtitulum ipsum reddit; exempli gratia `/api/v4/video/cinemata/exemplum.mkv` cum `/api/v4/sub/cinemata/exemplum.mkv` congruit. Via subtituli `404` reddit si appositio subtitulum externum non habet aut per v2 praesto non est.
 
 ### Lyrica LRC
 
