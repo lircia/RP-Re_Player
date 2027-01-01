@@ -9,7 +9,6 @@ import {
   FolderUp,
   Languages,
   Maximize,
-  Menu,
   Music2,
   Minimize,
   Pause,
@@ -29,8 +28,7 @@ import NothingPlaying from "../components/shared/NothingPlaying.astro";
 import { getEnv } from "@lib/cloudflare";
 import { getVisitorTheme, themeFavicon } from "@lib/theme";
 
-const isEntry = Astro.url.pathname === "/Re";
-if (Astro.url.pathname === "/") return Astro.redirect("/Re", 302);
+if (Astro.url.pathname === "/") return Astro.redirect("/Local", 302);
 
 const env = await getEnv(Astro);
 const visitorTheme = await getVisitorTheme(env);
@@ -48,131 +46,9 @@ const boundedEnvNumber = (input: string | undefined, fallback: number, min: numb
 };
 const moviSubtitleSize = boundedEnvNumber(env.WM, 0.6, 0.1, 3);
 const playerGlassOpacity = boundedEnvNumber(env.PBN, 0.12, 0, 1);
-const externalUrl = (input?: string) => {
-  const value = input?.trim();
-  if (!value) return "";
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
-};
-const introSource = externalUrl(env.A);
-const introAudioSource = externalUrl(env.C);
-const introIsVideo = /\.(?:mp4|webm|ogv|ogg|m4v|mov)(?:$|[?#])/i.test(introSource);
-const introMaxSeconds = (() => {
-  if (env.B === undefined) return 4.2;
-  const raw = env.B.trim();
-  if (!raw) return 0;
-  const value = Number(raw);
-  return Number.isFinite(value) && value > 0 ? Math.min(value, 86400) : 0;
-})();
-const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 ---
 
 <SiteShell title={siteName} pageBackground="visitor">
-  {
-    showIntro && (
-      <div id="externalIntro" class="external-intro" data-max-seconds={introMaxSeconds || undefined}>
-        {introIsVideo ? (
-          <video class="external-intro-media" src={introSource} autoplay muted={Boolean(introAudioSource)} playsinline preload="auto" />
-        ) : (
-          <img class="external-intro-media" src={introSource} alt="" />
-        )}
-        {introAudioSource && <audio class="external-intro-audio" src={introAudioSource} autoplay preload="auto" />}
-      </div>
-    )
-  }
-  <script is:inline>
-    (() => {
-      const intro = document.querySelector("#externalIntro");
-      const visual = intro?.querySelector(".external-intro-media");
-      const music = intro?.querySelector(".external-intro-audio");
-      if (!intro || !visual) {
-        if (location.pathname === "/Re") location.replace(/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "/Local" : "/Loading");
-        return;
-      }
-      const maxSeconds = Number(intro.dataset.maxSeconds) || 0;
-      const playable = [visual instanceof HTMLVideoElement ? visual : null, music instanceof HTMLAudioElement ? music : null].filter(Boolean);
-      let closed = false;
-      let starting = false;
-      let timer = 0;
-      const stopPlayback = () => {
-        playable.forEach((item) => {
-          item.pause();
-          item.removeAttribute("src");
-          item.load();
-        });
-      };
-      const close = () => {
-        if (closed) return;
-        closed = true;
-        if (timer) window.clearTimeout(timer);
-        intro.classList.add("is-leaving");
-        window.setTimeout(() => {
-          stopPlayback();
-          intro.remove();
-          location.replace(/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "/Local" : "/Loading");
-        }, 260);
-      };
-      const schedule = (seconds) => {
-        if (!(seconds > 0) || timer) return;
-        timer = window.setTimeout(close, seconds * 1000);
-      };
-      const playMusic = async () => {
-        if (!(music instanceof HTMLAudioElement)) return;
-        music.removeAttribute("muted");
-        music.muted = false;
-        music.volume = 1;
-        try {
-          await music.play();
-        } catch {
-          music.pause();
-          music.removeAttribute("src");
-          music.load();
-        }
-      };
-      const playVideo = async () => {
-        if (!(visual instanceof HTMLVideoElement)) return;
-        const useExternalAudio = music instanceof HTMLAudioElement;
-        visual.defaultMuted = useExternalAudio;
-        visual.muted = useExternalAudio;
-        if (useExternalAudio) visual.setAttribute("muted", "");
-        else visual.removeAttribute("muted");
-        try {
-          await visual.play();
-        } catch {
-          if (useExternalAudio) return;
-          visual.defaultMuted = true;
-          visual.muted = true;
-          visual.setAttribute("muted", "");
-          await visual.play().catch(close);
-        }
-      };
-      const startPlayback = async () => {
-        if (starting || closed) return;
-        starting = true;
-        await Promise.allSettled([playVideo(), playMusic()]);
-        starting = false;
-        schedule(maxSeconds || 4.2);
-      };
-      intro.addEventListener("pointerdown", close, { once: true });
-      if (visual instanceof HTMLVideoElement) {
-        visual.addEventListener("ended", close, { once: true });
-        visual.addEventListener("error", close, { once: true });
-        startPlayback();
-      } else if (visual instanceof HTMLImageElement) {
-        const show = () => playable.length ? startPlayback() : schedule(maxSeconds || 4.2);
-        visual.addEventListener("error", close, { once: true });
-        if (music instanceof HTMLAudioElement) music.addEventListener("ended", close, { once: true });
-        if (visual.complete && visual.naturalWidth) show();
-        else visual.addEventListener("load", show, { once: true });
-      }
-    })();
-  </script>
-  {!isEntry && (
-    <>
   <div class="media-app" data-theme={visitorTheme}>
     <header class="app-topbar">
       {(showVisitorBrandIcon || showVisitorBrandName) && (
@@ -183,42 +59,19 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       )}
 
       <button id="mobileLibraryToggle" class="icon-button mobile-library-toggle" type="button" title="Show library" aria-label="Show library" aria-controls="libraryPane" aria-expanded="false" hidden disabled>
-        {visitorTheme === "atoe" ? <Menu size={19} /> : <ArrowLeft size={19} />}
+        <ArrowLeft size={19} />
       </button>
 
-      {visitorTheme === "atoe" ? (
-        <>
-          <nav class="atoe-top-nav" aria-label="Media">
-            <button id="atoeMediaTab" class="atoe-nav-pill is-active" type="button" data-i18n="media">Media</button>
-          </nav>
-          <div class="atoe-top-actions">
-            <button id="atoeTopRefresh" class="atoe-top-action atoe-refresh-action" type="button" title="Refresh" aria-label="Refresh">
-              <RefreshCw size={18} />
-            </button>
-            <label class="language-box atoe-language">
-              <Languages size={17} aria-hidden="true" />
-              <span class="sr-only" data-i18n="language">Language</span>
-              <select id="languageSelect" aria-label="Language">
-                <option value="la">Latina</option>
-                <option value="ja">日本語</option>
-                <option value="zh">简体中文</option>
-                <option value="en">English</option>
-              </select>
-            </label>
-          </div>
-        </>
-      ) : (
-        <label class="language-box">
-          <Languages size={18} aria-hidden="true" />
-          <span class="sr-only" data-i18n="language">Language</span>
-          <select id="languageSelect" aria-label="Language">
-            <option value="la">Latina</option>
-            <option value="ja">日本語</option>
-            <option value="zh">简体中文</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-      )}
+      <label class="language-box">
+        <Languages size={18} aria-hidden="true" />
+        <span class="sr-only" data-i18n="language">Language</span>
+        <select id="languageSelect" aria-label="Language">
+          <option value="la">Latina</option>
+          <option value="ja">日本語</option>
+          <option value="zh">简体中文</option>
+          <option value="en">English</option>
+        </select>
+      </label>
 
     </header>
 
@@ -228,7 +81,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       <aside id="libraryPane" class="library-pane" aria-label="Media library">
         <div class="library-heading">
           <div>
-            <p class="section-kicker" data-i18n={visitorTheme === "atoe" ? "media" : "library"}>{visitorTheme === "atoe" ? "Media" : "Library"}</p>
+            <p class="section-kicker" data-i18n="library">Library</p>
             <h1 id="pathTitle">/</h1>
           </div>
           <div class="icon-actions">
@@ -260,18 +113,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       </aside>
 
       <main class="player-pane">
-        {visitorTheme === "atoe" && (
-          <section id="atoeMediaHome" class="atoe-media-home" aria-live="polite">
-            <div class="atoe-media-home-heading">
-              <div>
-                <p class="atoe-media-eyebrow" data-i18n="media">Media</p>
-                <h2 id="atoeMediaTitle" data-i18n="media">Media</h2>
-              </div>
-              <span id="atoeMediaCount" class="atoe-media-count">0 items</span>
-            </div>
-            <div id="atoeMediaGrid" class="atoe-media-grid"></div>
-          </section>
-        )}
         <section id="playerStage" class="player-stage">
           <NothingPlaying variant={visitorTheme} />
 
@@ -397,12 +238,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         </section>
 
         <section class="now-playing">
-          {visitorTheme === "atoe" && (
-            <div id="atoeDetailArtFrame" class="atoe-detail-art" aria-hidden="true" data-kind="video">
-              <span id="atoeDetailArtIcon" class="atoe-detail-art-icon"><Film size={32} /></span>
-              <img id="atoeDetailArt" alt="" hidden />
-            </div>
-          )}
           <div class="now-playing-copy">
             <div class="media-labels">
               <span id="kindBadge" class="media-badge" data-i18n="ready">Ready</span>
@@ -429,26 +264,10 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
             </div>
             <h2 id="mediaTitle" data-i18n="nothingSelected">Nothing selected</h2>
             <p id="mediaPath">/</p>
-            {visitorTheme === "atoe" && (
-              <div class="atoe-detail-actions">
-                <button id="atoePlayButton" class="atoe-play-button" type="button" disabled>
-                  <Play size={18} fill="currentColor" />
-                  <span data-i18n="play">Play</span>
-                </button>
-                <button id="atoeRefreshButton" class="atoe-secondary-button" type="button">
-                  <RefreshCw size={17} />
-                  <span data-i18n="refresh">Refresh</span>
-                </button>
-              </div>
-            )}
           </div>
         </section>
 
         <div id="playerStatus" class="player-status" role="status"></div>
-        <div id="playerStats" class="player-stats" hidden>
-          <span id="playCount"></span>
-          <span id="completionRate"></span>
-        </div>
       </main>
     </div>
   </div>
@@ -461,12 +280,12 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
   <script>
     import type JASSUB from "jassub";
-    import defaultSubtitleFontUrl from "jassub/dist/default.woff2?url";
     import type { MoviElement, SubtitleRenderer as MoviSubtitleRenderer, SubtitleTrack as MoviSubtitleTrack } from "movi-player/element";
     import type { PlaysVideoEngine } from "playsvideo";
     import { buildLyrics, type LyricCue, type LyricWord } from "../lib/lrc";
     import { commonTranslation, isLanguageCode, languageForTag, languageOptionsHtml, type LanguageCode } from "@lib/locales";
-    import { publicCoverPath, publicPicturePath, publicPlaybackPath } from "../lib/pseudo";
+    import { subtitleFonts } from "@lib/subtitle-fonts";
+    import { publicCoverPath } from "../lib/pseudo";
     import { parentPseudoPath, pseudoPathFromVisitorUrl, visitorUrl } from "../lib/visitor-route";
 
     const c = {
@@ -507,8 +326,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         playFailed: "The video could not be started.",
         playing: "Now playing",
         buffering: "Buffering...",
-        playCount: "Play count",
-        completionRate: "Completion rate",
         play: "Play",
         pause: "Pause",
         mute: "Mute",
@@ -566,8 +383,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         playFailed: "视频无法开始播放。",
         playing: "正在播放",
         buffering: "正在缓冲...",
-        playCount: "播放次数",
-        completionRate: "完播率",
         play: "播放",
         pause: "暂停",
         mute: "静音",
@@ -625,8 +440,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         playFailed: "動画を再生できませんでした。",
         playing: "再生中",
         buffering: "バッファリング中...",
-        playCount: "再生回数",
-        completionRate: "完走率",
         play: "再生",
         pause: "一時停止",
         mute: "ミュート",
@@ -652,11 +465,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     type Lang = LanguageCode;
     type AudioMode = "one" | "list" | "shuffle";
     type NavigationMode = "none" | "push" | "replace";
-    type MediaStat = {
-      plays: number;
-      completions: number;
-      rate: number;
-    };
     type SavedProgress = { p: string; t: number; d?: number; e?: 1 };
     type EmbeddedSubtitle = {
       value: string;
@@ -683,7 +491,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       lrc2?: string;
       isDir?: boolean;
     };
-    type ItemPayload = { item: MediaItem; stat?: MediaStat };
+    type ItemPayload = { item: MediaItem };
 
     const s: {
       path: string;
@@ -714,7 +522,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       lyricManual: boolean;
       lyricScrollTimer: number;
       audioMode: AudioMode;
-      stat: MediaStat;
       query: string;
     } = {
       path: "/root",
@@ -745,7 +552,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       lyricManual: false,
       lyricScrollTimer: 0,
       audioMode: "one",
-      stat: { plays: 0, completions: 0, rate: 0 },
       query: ""
     };
 
@@ -822,9 +628,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       title: document.querySelector<HTMLElement>("#mediaTitle")!,
       mediaPath: document.querySelector<HTMLElement>("#mediaPath")!,
       playerStatus: document.querySelector<HTMLElement>("#playerStatus")!,
-      playerStats: document.querySelector<HTMLElement>("#playerStats")!,
-      playCount: document.querySelector<HTMLElement>("#playCount")!,
-      completionRate: document.querySelector<HTMLElement>("#completionRate")!
     };
 
     // Movi renders its captions inside its shadow root.  Keep the caption
@@ -835,14 +638,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       const shadow = d.movi.shadowRoot;
       if (!shadow) return;
       installMoviDoubleClickHandler(shadow);
-      void Promise.resolve().then(() => loadLocalFontManifest()).then((manifest) => {
-        const url = findLocalFontUrl(manifest, "Noto Serif JP");
-        if (!url || document.querySelector("#rp-movi-subtitle-font")) return;
-        const font = document.createElement("style");
-        font.id = "rp-movi-subtitle-font";
-        font.textContent = `@font-face { font-family: "Noto Serif JP"; src: url(${JSON.stringify(url)}); font-weight: 400; font-style: normal; font-display: swap; }`;
-        document.head.appendChild(font);
-      });
       if (shadow.querySelector("#rp-movi-subtitle-tuning")) {
         installMoviMenuLocalization();
         return;
@@ -1026,9 +821,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     let lyricFrame = 0;
     let itemAbortController: AbortController | null = null;
     let subtitleAbortController: AbortController | null = null;
-    let statSession = 0;
-    let statPlayed = false;
-    let statProgress = 0;
     let progressStamp = 0;
     let lastProgressPath = "";
     let lastProgressTime = -1;
@@ -1123,8 +915,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       const duration = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : undefined;
       media.currentTime = duration ? (saved.e ? duration : Math.min(saved.t, duration)) : saved.t;
     }
-    let statCompleted = false;
-    let statTask: Promise<void> = Promise.resolve();
 
     const VIDEO_RATES = [1, 1.25, 1.5, 2, 3, 4, 5, 7, 10];
 
@@ -1221,195 +1011,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       else history.pushState(state, "", next);
     }
     const isFileRoute = (path: string) => /\.[a-z0-9]{1,12}$/i.test(path.split("/").pop() || "");
-    type LocalFontManifest = Record<string, string>;
-    let localFontManifestPromise: Promise<LocalFontManifest> | null = null;
-    const localFontAliases = new WeakMap<LocalFontManifest, Map<string, string>>();
-    const loadLocalFontManifest = async (externalSignal?: AbortSignal): Promise<LocalFontManifest> => {
-      localFontManifestPromise ??= fetch("/fonts/manifest.json", { cache: "no-cache", signal: AbortSignal.timeout(5000) })
-        .then(async (response) => {
-          if (!response.ok) throw new Error("The local font manifest is unavailable.");
-          return await response.json() as LocalFontManifest;
-        })
-        .catch(() => {
-          localFontManifestPromise = null;
-          return {};
-        });
-      const manifest = await localFontManifestPromise;
-      if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
-      return manifest;
-    };
     const normalizeFontName = (value: string) => value.normalize("NFKC").trim().replace(/^@/, "").replace(/[\s_-]+/g, " ").toLowerCase();
-    const findLocalFontUrl = (manifest: LocalFontManifest, fontName: string) => {
-      let aliases = localFontAliases.get(manifest);
-      if (!aliases) {
-        aliases = new Map(Object.entries(manifest).map(([name, url]) => [normalizeFontName(name), url]));
-        localFontAliases.set(manifest, aliases);
-      }
-      const name = normalizeFontName(fontName);
-      return aliases.get(name) || aliases.get(`${name} regular`) || null;
-    };
-    const availableLocalFonts = (content: string, manifest: LocalFontManifest) => {
-      const fonts: Record<string, string> = {
-        "liberation sans": defaultSubtitleFontUrl,
-        "Noto Sans JP": "/fonts/woff2/NotoSansJP-Regular.woff2",
-        "Noto Sans SC": "/fonts/woff2/NotoSansSC-Regular.woff2",
-        ...manifest
-      };
-      const addFont = (name: string) => {
-        const url = findLocalFontUrl(manifest, name);
-        if (url && name.trim()) fonts[name.trim()] = url;
-      };
-      for (const name of ["Noto Serif JP", "Noto Sans JP", "Noto Sans SC", "EB Garamond"]) addFont(name);
-      for (const match of content.matchAll(/\\fn([^\\}]+)/gi)) addFont(match[1]);
-      let section = "";
-      let styleFormat: string[] = [];
-      for (const line of content.split(/\r?\n/)) {
-        const sectionMatch = line.match(/^\s*\[([^\]]+)\]\s*$/);
-        if (sectionMatch) {
-          section = sectionMatch[1].trim().toLowerCase();
-          styleFormat = [];
-          continue;
-        }
-        if (section !== "v4 styles" && section !== "v4+ styles") continue;
-        if (/^\s*Format\s*:/i.test(line)) {
-          styleFormat = line.slice(line.indexOf(":") + 1).split(",").map((field) => field.trim().toLowerCase());
-        } else if (/^\s*Style\s*:/i.test(line)) {
-          const fields = line.slice(line.indexOf(":") + 1).split(",");
-          const fontIndex = styleFormat.indexOf("fontname");
-          addFont(fields[fontIndex >= 0 ? fontIndex : 1]?.trim() || "");
-        }
-      }
-      return fonts;
-    };
-    const fetchGoogleFontResource = async (value: string, externalSignal?: AbortSignal): Promise<Uint8Array | null> => {
-      let source: URL;
-      try {
-        source = new URL(value);
-      } catch {
-        return null;
-      }
-      if (source.protocol !== "https:" || !["fonts.googleapis.com", "fonts.gstatic.com"].includes(source.hostname)) return null;
-      const candidates = [source.href, `/api/public/font?url=${encodeURIComponent(source.href)}`];
-      const controllers = candidates.map(() => new AbortController());
-      const abortRequests = () => controllers.forEach((controller) => controller.abort());
-      if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
-      externalSignal?.addEventListener("abort", abortRequests, { once: true });
-      const timeout = window.setTimeout(abortRequests, 8000);
-      try {
-        return await Promise.any(candidates.map(async (candidate, index) => {
-          const response = await fetch(candidate, { signal: controllers[index].signal, cache: "force-cache" });
-          if (!response.ok) {
-            await response.body?.cancel().catch(() => undefined);
-            throw new Error("Font resource request failed.");
-          }
-          const bytes = new Uint8Array(await response.arrayBuffer());
-          if (!bytes.byteLength) throw new Error("Font resource is empty.");
-          if (source.hostname === "fonts.googleapis.com") {
-            if (!/url\([\"']?https:\/\/fonts\.gstatic\.com\//i.test(new TextDecoder().decode(bytes))) {
-              throw new Error("Font stylesheet is invalid.");
-            }
-          } else {
-            const signature = new TextDecoder().decode(bytes.subarray(0, 4));
-            if (!["wOF2", "wOFF", "OTTO", "ttcf"].includes(signature) && !(bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0)) {
-              throw new Error("Font data is invalid.");
-            }
-          }
-          return bytes;
-        }));
-      } catch {
-        if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
-        return null;
-      } finally {
-        window.clearTimeout(timeout);
-        externalSignal?.removeEventListener("abort", abortRequests);
-        abortRequests();
-      }
-    };
-    const loadGoogleFontSubset = async (family: string, text: string, externalSignal?: AbortSignal) => {
-      const characters = [...new Set([...text].filter((character) => {
-        const point = character.codePointAt(0) || 0;
-        return point >= 0x20 && point !== 0x7f;
-      }))];
-      const chunks: string[] = [];
-      let chunk = "";
-      let encodedLength = 0;
-      for (const character of characters) {
-        const length = encodeURIComponent(character).length;
-        if (encodedLength + length > 3500) {
-          chunks.push(chunk);
-          chunk = "";
-          encodedLength = 0;
-        }
-        chunk += character;
-        encodedLength += length;
-      }
-      if (chunk || !chunks.length) chunks.push(chunk);
-      const results = await Promise.allSettled(chunks.map(async (chunk) => {
-        const url = new URL("https://fonts.googleapis.com/css2");
-        url.searchParams.set("family", family);
-        url.searchParams.set("text", chunk);
-        const cssBytes = await fetchGoogleFontResource(url.href, externalSignal);
-        if (!cssBytes) throw new Error("Google Fonts CSS could not be loaded.");
-        const fontUrl = new TextDecoder().decode(cssBytes).match(/url\([\"']?(https:\/\/[^)\"']+)[\"']?\)/i)?.[1];
-        if (!fontUrl) throw new Error("Google Fonts did not return a font URL.");
-        const font = await fetchGoogleFontResource(fontUrl, externalSignal);
-        if (!font) throw new Error("Google Fonts font data could not be loaded.");
-        return font;
-      }));
-      if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
-      if (results.some((result) => result.status === "rejected")) return [];
-      return results.map((result) => (result as PromiseFulfilledResult<Uint8Array>).value);
-    };
-    let ebGaramondFontPromise: Promise<Uint8Array | null> | null = null;
-    const loadEbGaramondFont = async () => {
-      ebGaramondFontPromise ??= (async () => {
-        try {
-          const glyphs = [
-            ...Array.from({ length: 0x5f }, (_, index) => String.fromCodePoint(0x20 + index)),
-            ...Array.from({ length: 0x190 }, (_, index) => String.fromCodePoint(0xa0 + index))
-          ].join("");
-          return (await loadGoogleFontSubset("EB Garamond:wght@400", glyphs))[0] || null;
-        } catch {
-          return null;
-        }
-      })();
-      const request = ebGaramondFontPromise;
-      const font = await request;
-      if (!font && ebGaramondFontPromise === request) ebGaramondFontPromise = null;
-      return font ? font.slice() : null;
-    };
-    const subtitleFontUrls = async (content: string, externalSignal?: AbortSignal) => {
-      const manifest = await loadLocalFontManifest(externalSignal);
-      const hasHan = [...content].some((character) => {
-        const point = character.codePointAt(0) || 0;
-        return (point >= 0x3400 && point <= 0x4dbf)
-          || (point >= 0x4e00 && point <= 0x9fff)
-          || (point >= 0xf900 && point <= 0xfaff)
-          || (point >= 0x20000 && point <= 0x323af);
-      });
-      const hasKana = [...content].some((character) => {
-        const point = character.codePointAt(0) || 0;
-        return point >= 0x3040 && point <= 0x30ff;
-      });
-      const [serifFonts, englishFont] = await Promise.all([
-        loadGoogleFontSubset("Noto Serif JP:wght@400", content, externalSignal).catch((error) => {
-          if (externalSignal?.aborted) throw error;
-          return [];
-        }),
-        /[A-Za-z\u00c0-\u024f]/.test(content)
-          ? loadEbGaramondFont()
-          : Promise.resolve(null)
-      ]);
-      if (externalSignal?.aborted) throw new DOMException("Subtitle font loading was aborted.", "AbortError");
-      const localFonts = availableLocalFonts(content, manifest);
-      const localSerif = findLocalFontUrl(manifest, "Noto Serif JP");
-      const defaultFont = (localSerif || serifFonts.length) ? "Noto Serif JP" : hasKana ? "Noto Sans JP" : hasHan ? "Noto Sans SC" : "liberation sans";
-      const fonts: Array<Uint8Array | string> = [...serifFonts, ...(englishFont ? [englishFont] : [])];
-      if (hasHan) fonts.push(localFonts["Noto Sans SC"]);
-      if (!serifFonts.length) fonts.push(localSerif || localFonts[defaultFont]);
-      return { fonts: [...new Set(fonts)], defaultFont, availableFonts: localFonts, manifest };
-    };
-    const normalizeAssFonts = (content: string, defaultFont: string, movi = false, manifest: LocalFontManifest = {}) => {
+    const normalizeAssFonts = (content: string, defaultFont: string, movi = false, availableFonts: Record<string, Uint8Array> = {}) => {
+      const hasFont = (name: string) => Boolean(name.trim() && availableFonts[normalizeFontName(name)]);
       const hasKana = (value: string) => /[\u3040-\u30ff\uff66-\uff9f]/.test(value);
       const hasHan = (value: string) => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(value);
       const languageFor = (styleName: string, declaredFont: string, text = "") => {
@@ -1433,15 +1037,22 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         return language === "zh" ? 62 : language === "ja" ? (movi ? 48 : 52) : 56;
       };
       const fontFor = (styleName: string, declaredFont: string, text = "") => {
-        if (declaredFont && findLocalFontUrl(manifest, declaredFont)) return declaredFont;
+        if (hasFont(declaredFont)) return declaredFont.trim();
         const language = languageFor(styleName, declaredFont, text);
-        return language === "zh" ? "Noto Sans SC" : language === "ja" ? "Noto Serif JP" : language === "en" ? "EB Garamond" : defaultFont;
+        const candidates = language === "zh"
+          ? ["Noto Sans SC", "Noto Serif JP", defaultFont]
+          : language === "ja"
+            ? ["Noto Sans JP", "Noto Serif JP", "Noto Sans SC", defaultFont]
+            : language === "en"
+              ? ["EB Garamond", "Noto Serif JP", "Liberation Sans", defaultFont]
+              : [defaultFont];
+        return candidates.find(hasFont) || defaultFont;
       };
       const applyDialogueStyle = (text: string, fontName: string, fontSize: number) => {
         const hasFontOverride = /\\fn[^\\}]+/i.test(text);
         const hasSizeOverride = /\\fs[+-]?\d+(?:\.\d+)?/i.test(text);
         let output = text
-          .replace(/\\fn([^\\}]*)(?=\\|})/gi, (_tag, declaredFont: string) => `\\fn${findLocalFontUrl(manifest, declaredFont) ? declaredFont.trim() : fontName}`)
+          .replace(/\\fn([^\\}]*)(?=\\|})/gi, (_tag, declaredFont: string) => `\\fn${hasFont(declaredFont) ? declaredFont.trim() : fontName}`)
           .replace(/\\fs[+-]?\d+(?:\.\d+)?/gi, `\\fs${fontSize}`);
         const missingOverrides = `${hasFontOverride ? "" : `\\fn${fontName}`}${hasSizeOverride ? "" : `\\fs${fontSize}`}`;
         if (!missingOverrides) return output;
@@ -1570,74 +1181,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       setStatus(d.playerStatus);
     }
 
-    function renderStats() {
-      d.playerStats.hidden = !s.current || s.current.kind === "file";
-      if (!s.current || s.current.kind === "file") return;
-      d.playCount.textContent = `${t("playCount")}: ${s.stat.plays}`;
-      d.completionRate.textContent = `${t("completionRate")}: ${s.stat.rate}%`;
-    }
-
-    function resetStatSession(stat?: MediaStat) {
-      statSession += 1;
-      statPlayed = false;
-      statCompleted = false;
-      statProgress = 0;
-      if (stat) s.stat = stat;
-      renderStats();
-    }
-
-    function recordStat(event: "play" | "complete" | "progress", progress = 0) {
-      if (!s.current) return Promise.resolve();
-      if (event === "play") {
-        if (statPlayed) return statTask;
-        statPlayed = true;
-      } else if (event === "complete") {
-        if (statCompleted) return statTask;
-        statCompleted = true;
-      } else {
-        const next = Math.min(1, Math.max(0, progress));
-        if (next <= statProgress) return statTask;
-        statProgress = next;
-      }
-
-      const session = statSession;
-      const path = s.current.path;
-      if (event === "play") trackVisitor("play", path);
-      statTask = statTask.catch(() => undefined).then(async () => {
-        const response = await fetch("/api/public/stat", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ path, event, progress: event === "progress" ? progress : undefined })
-        });
-        const data = (await response.json()) as { ok?: boolean; stat?: MediaStat };
-        if (!response.ok || !data.ok || !data.stat) return;
-        if (session !== statSession || s.current?.path !== path) return;
-        s.stat = data.stat;
-        renderStats();
-      }).catch(() => undefined);
-      return statTask;
-    }
-
-    function recordProgress(media: VideoMedia | HTMLAudioElement) {
-      const duration = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : 0;
-      if (!duration || !s.current || !isProgressTracked(s.current)) return;
-      const progress = media.currentTime / duration;
-      if (progress > statProgress && progress > 0.5) recordStat("progress", progress);
-    }
-
-    function recordPlay() {
-      if (statCompleted) resetStatSession();
-      return recordStat("play");
-    }
-
-    function trackVisitor(event: "visit" | "directory" | "media" | "play", path: string) {
-      fetch("/api/public/track", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ event, path }),
-        keepalive: true
-      }).catch(() => undefined);
-    }
 
     const formatTime = (seconds: number) => {
       if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
@@ -2031,227 +1574,14 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       setLibraryOpen(d.app.classList.contains("is-library-open"));
       render();
       renderCurrent();
-      renderStats();
     }
 
-    const atoePosterCache = new Map<string, string>();
-    const atoePosterPending = new Set<string>();
-    const atoePosterQueue: MediaItem[] = [];
-    let atoePosterActive = 0;
-    const atoePosterCacheLimit = 48;
-    const atoePosterObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        atoePosterObserver.unobserve(entry.target);
-        const path = (entry.target as HTMLElement).dataset.atoePosterPath;
-        const item = s.items.find((candidate) => candidate.path === path);
-        queueAtoeVideoPoster(item);
-      }
-    }, { root: document.querySelector(".player-pane"), rootMargin: "240px", threshold: 0.01 });
-
-    function rememberAtoePoster(path: string, poster: string) {
-      if (!atoePosterCache.has(path) && atoePosterCache.size >= atoePosterCacheLimit) {
-        const oldest = atoePosterCache.keys().next().value;
-        if (oldest) atoePosterCache.delete(oldest);
-      }
-      atoePosterCache.set(path, poster);
-    }
-
-    function applyAtoeCardPoster(path: string, poster: string) {
-      document.querySelectorAll<HTMLImageElement>("img[data-atoe-frame]").forEach((image) => {
-        if (image.dataset.atoeFrame !== path) return;
-        image.src = poster;
-        image.hidden = false;
-        image.dataset.atoeCardCover = "";
-      });
-      if (s.current?.path === path) {
-        d.video.poster = poster;
-        d.movi.poster = poster;
-        updateAtoeDetailActions();
-      }
-    }
-
-    function pumpAtoePosterQueue() {
-      while (atoePosterActive < 2 && atoePosterQueue.length) {
-        const item = atoePosterQueue.shift()!;
-        atoePosterActive += 1;
-        captureAtoeVideoPoster(item).catch(() => undefined).finally(() => {
-          atoePosterActive -= 1;
-          pumpAtoePosterQueue();
-        });
-      }
-    }
-
-    function queueAtoeVideoPoster(item?: MediaItem | null) {
-      if (!item || item.kind !== "video" || item.poster) return;
-      if (atoePosterCache.has(item.path) || atoePosterPending.has(item.path)) return;
-      if (atoePosterQueue.some((entry) => entry.path === item.path)) return;
-      atoePosterQueue.push(item);
-      pumpAtoePosterQueue();
-    }
-
-    function captureAtoeVideoPoster(item: MediaItem) {
-      return new Promise<void>((resolve) => {
-        const source = publicPlaybackPath({
-          path: item.path,
-          kind: "video",
-          embeddedMulti: item.embeddedMulti,
-          h5Player: item.h5Player
-        });
-        if (!source) return resolve();
-        atoePosterPending.add(item.path);
-        const video = document.createElement("video");
-        video.muted = true;
-        video.defaultMuted = true;
-        video.playsInline = true;
-        video.preload = "auto";
-        video.setAttribute("aria-hidden", "true");
-        video.tabIndex = -1;
-        video.style.cssText = "position:fixed;left:-10000px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;";
-        let settled = false;
-        let timeout = 0;
-        let seekFallback = 0;
-        const cleanup = () => {
-          window.clearTimeout(timeout);
-          window.clearTimeout(seekFallback);
-          video.removeEventListener("loadeddata", onLoaded);
-          video.removeEventListener("seeked", onSeeked);
-          video.removeEventListener("error", fail);
-          video.pause();
-          video.removeAttribute("src");
-          video.load();
-          video.remove();
-          atoePosterPending.delete(item.path);
-        };
-        const fail = () => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          resolve();
-        };
-        const capture = () => {
-          if (settled || !video.videoWidth || !video.videoHeight) return;
-          try {
-            const scale = Math.min(1, 480 / Math.max(video.videoWidth, video.videoHeight));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-            canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
-            const context = canvas.getContext("2d");
-            if (!context) return fail();
-            context.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const poster = canvas.toDataURL("image/jpeg", 0.82);
-            if (!poster || poster === "data:,") return fail();
-            rememberAtoePoster(item.path, poster);
-            settled = true;
-            cleanup();
-            applyAtoeCardPoster(item.path, poster);
-            resolve();
-          } catch {
-            fail();
-          }
-        };
-        const onLoaded = () => {
-          if (Number.isFinite(video.duration) && video.duration > 0.2) {
-            video.addEventListener("seeked", onSeeked, { once: true });
-            seekFallback = window.setTimeout(capture, 1500);
-            try {
-              video.currentTime = 0.2;
-              return;
-            } catch {
-              window.clearTimeout(seekFallback);
-              video.removeEventListener("seeked", onSeeked);
-            }
-          }
-          capture();
-        };
-        const onSeeked = () => {
-          window.clearTimeout(seekFallback);
-          capture();
-        };
-        timeout = window.setTimeout(fail, 12000);
-        video.addEventListener("loadeddata", onLoaded, { once: true });
-        video.addEventListener("error", fail, { once: true });
-        video.src = source;
-        document.body.appendChild(video);
-        video.load();
-      });
-    }
-
-    function fitAtoeArtwork(image: HTMLImageElement) {
-      const frame = image.closest<HTMLElement>(".atoe-media-card-art, .atoe-detail-art");
-      if (!frame || !image.naturalWidth || !image.naturalHeight) return;
-      if (image.naturalWidth < frame.clientWidth || image.naturalHeight < frame.clientHeight) image.dataset.fit = "native";
-      else delete image.dataset.fit;
-    }
-
-    function updateAtoeDetailActions() {
-      const playButton = document.querySelector<HTMLButtonElement>("#atoePlayButton");
-      if (!playButton) return;
-      playButton.disabled = !(s.current?.kind === "video" || s.current?.kind === "audio");
-      const frame = document.querySelector<HTMLElement>("#atoeDetailArtFrame");
-      const image = document.querySelector<HTMLImageElement>("#atoeDetailArt");
-      const fallback = document.querySelector<HTMLElement>("#atoeDetailArtIcon");
-      if (!frame || !image || !fallback) return;
-      const kind = s.current?.kind || "video";
-      const poster = s.current?.poster
-        || (kind === "audio" && s.current ? publicCoverPath(s.current.path) : "")
-        || (kind === "image" && s.current ? publicPicturePath(s.current.path) : "")
-        || (kind === "video" && s.current ? atoePosterCache.get(s.current.path) || "" : "");
-      frame.dataset.kind = kind;
-      fallback.innerHTML = s.current ? icon(s.current) : icon({ name: "", path: "", kind } as MediaItem);
-      image.alt = s.current?.name || "";
-      image.hidden = !poster;
-      fallback.hidden = Boolean(poster);
-      if (poster) {
-        image.src = poster;
-      } else {
-        image.removeAttribute("src");
-      }
-      if (kind === "video" && !poster) queueAtoeVideoPoster(s.current);
-    }
-
-    function renderAtoeMediaGrid() {
-      const grid = document.querySelector<HTMLElement>("#atoeMediaGrid");
-      if (!grid) return;
-      const count = document.querySelector<HTMLElement>("#atoeMediaCount");
-      if (count) count.textContent = `${s.items.length} ${s.items.length === 1 ? t("item") : t("items")}`;
-      if (!s.items.length) {
-        grid.querySelectorAll<HTMLElement>("[data-atoe-poster-path]").forEach((card) => atoePosterObserver.unobserve(card));
-        grid.innerHTML = `<div class="atoe-media-empty">${esc(t("empty"))}</div>`;
-        return;
-      }
-      grid.querySelectorAll<HTMLElement>("[data-atoe-poster-path]").forEach((card) => atoePosterObserver.unobserve(card));
-      grid.innerHTML = s.items.map((item) => {
-        const kind = type(item);
-        const poster = item.poster
-          || (item.kind === "audio" ? publicCoverPath(item.path) : "")
-          || (item.kind === "image" ? publicPicturePath(item.path) : "")
-          || (item.kind === "video" ? atoePosterCache.get(item.path) || "" : "");
-        const wantsFrame = !poster && item.kind === "video";
-        const image = (poster || wantsFrame)
-          ? `<img${poster ? ` src="${esc(poster)}"` : ""}${wantsFrame ? ` data-atoe-frame="${esc(item.path)}"` : ""} alt="" loading="lazy" data-atoe-card-cover${poster ? "" : " hidden"} />`
-          : "";
-        const art = `${image}<span class="atoe-media-card-icon file-icon-${esc(kind)}">${icon(item)}</span>`;
-        return `
-          <button class="atoe-media-card${s.current?.path === item.path ? " is-active" : ""}${hasPlayedProgress(item) ? " is-played" : ""}" type="button" data-path="${esc(item.path)}" data-dir="${item.isDir ? "1" : "0"}"${wantsFrame ? ` data-atoe-poster-path="${esc(item.path)}"` : ""}>
-            <span class="atoe-media-card-art" data-kind="${esc(kind)}">${art}</span>
-            <span class="atoe-media-card-copy">
-              <strong>${esc(item.name)}</strong>
-              <small>${esc(s.query ? displayPath(item.path) : item.artist || t(kind as "folder" | "video" | "audio" | "image" | "file"))}</small>
-            </span>
-          </button>
-        `;
-      }).join("");
-      grid.querySelectorAll<HTMLElement>(".atoe-media-card[data-atoe-poster-path]").forEach((card) => atoePosterObserver.observe(card));
-    }
 
     function render() {
-      updateAtoeDetailActions();
-      d.path.textContent = d.app.dataset.theme === "atoe" && s.path === "/root" ? t("media") : displayPath(s.path);
+      d.path.textContent = displayPath(s.path);
       d.parent.disabled = s.path === "/root";
       const items = s.items;
       d.count.textContent = `${items.length} ${items.length === 1 ? t("item") : t("items")}`;
-      renderAtoeMediaGrid();
       if (!items.length) {
         d.list.innerHTML = `<div class="list-state">${esc(t("empty"))}</div>`;
         return;
@@ -2269,7 +1599,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
 
     function renderCurrent() {
       updateMediaNavigation();
-      updateAtoeDetailActions();
       d.app.classList.toggle("has-current", Boolean(s.current));
       if (!s.current) return;
       d.kind.textContent = t(s.current.kind || "video");
@@ -2325,18 +1654,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       s.path = data.path || "/root";
       s.items = data.items || [];
       s.query = data.query || "";
-      if (d.app.dataset.theme === "atoe" && navigation !== "none" && s.current) {
-        await clearMedia();
-        s.current = null;
-        d.app.classList.remove("has-current");
-        d.title.textContent = t("nothingSelected");
-        d.mediaPath.textContent = displayPath(s.path);
-        updateAtoeDetailActions();
-      }
       setStatus(d.libraryStatus);
       render();
       updateVisitorUrl(s.path, navigation);
-      if (navigation !== "none") trackVisitor(s.path === "/root" ? "visit" : "directory", s.path);
       return true;
     }
 
@@ -2606,9 +1926,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           s.moviSubtitleRenderer = renderer;
           d.movi.setSubtitleRenderer(renderer);
           try {
-            const font = await subtitleFontUrls(s.externalSubtitleRaw, signal);
+            const font = await subtitleFonts(s.externalSubtitleRaw);
             if (!isCurrentItemLoad(request, route, signal)) return false;
-            await renderer.configureExternal(s.externalSubtitleRaw, font.fonts, font.defaultFont, moviSubtitleScale(), font.availableFonts, font.manifest);
+            await renderer.configureExternal(s.externalSubtitleRaw, font, moviSubtitleScale());
             renderSubtitleOptions();
             return true;
           } catch (error) {
@@ -2763,17 +2083,18 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       try {
         const [{ default: JASSUBModule }, font] = await Promise.all([
           import("jassub"),
-          subtitleFontUrls(rawSubtitle, signal)
+          subtitleFonts(rawSubtitle)
         ]);
         if (!isCurrentItemLoad(request, route, signal)) return;
-        const subContent = normalizeAssFonts(rawSubtitle, font.defaultFont, false, font.manifest);
+        const defaultFont = font.defaultFont ?? "Liberation Sans";
+        const subContent = normalizeAssFonts(rawSubtitle, defaultFont, false, font.availableFonts);
         ass = new JASSUBModule({
           video: media,
           subContent,
           fonts: font.fonts,
           availableFonts: font.availableFonts,
-          defaultFont: font.defaultFont,
-          queryFonts: "local"
+          defaultFont,
+          queryFonts: false
         });
         if (!isCurrentItemLoad(request, route, signal)) {
           if (s.ass === ass) s.ass = null;
@@ -2844,7 +2165,8 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       private onFailure: (() => void) | null;
       private externalMode: boolean;
       private failureReported = false;
-      private fontManifest: LocalFontManifest = {};
+      private availableFonts: Record<string, Uint8Array> = {};
+      private defaultFont = "Noto Sans SC";
       private subtitleHeader = "";
 
       constructor(fonts: Uint8Array[], onFailure?: () => void, externalMode = false) {
@@ -2888,26 +2210,28 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         }
 
         try {
-          const [englishFont, manifest] = await Promise.all([loadEbGaramondFont(), loadLocalFontManifest()]);
-          this.fontManifest = manifest;
+          const font = await subtitleFonts(header);
           this.subtitleHeader = header;
-          const localFonts = availableLocalFonts(header, manifest);
-          const script = scaleAssSubtitle(normalizeAssFonts(header, "Noto Sans SC", true, manifest), moviSubtitleScale());
-          await this.configureScript(script, [...this.fonts, ...(fonts || []), ...(englishFont ? [englishFont] : []), localFonts["Noto Sans SC"]], "Noto Sans SC", localFonts);
+          this.availableFonts = font.availableFonts;
+          this.defaultFont = font.defaultFont || "Noto Sans SC";
+          const script = scaleAssSubtitle(normalizeAssFonts(header, this.defaultFont, true, this.availableFonts), moviSubtitleScale());
+          await this.configureScript(script, [...this.fonts, ...(fonts || []), ...font.fonts], this.defaultFont, this.availableFonts);
         } catch (error) {
           this.reportFailure();
           throw error;
         }
       }
 
-      async configureExternal(content: string, fonts: Array<Uint8Array | string>, defaultFont: string, fontSizeScale: number, availableFonts: Record<string, string>, manifest: LocalFontManifest) {
-        const script = scaleAssSubtitle(normalizeAssFonts(content, defaultFont, true, manifest), fontSizeScale).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+      async configureExternal(content: string, font: Awaited<ReturnType<typeof subtitleFonts>>, fontSizeScale: number) {
+        this.availableFonts = font.availableFonts;
+        this.defaultFont = font.defaultFont || "Noto Sans SC";
+        const script = scaleAssSubtitle(normalizeAssFonts(content, this.defaultFont, true, this.availableFonts), fontSizeScale).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
         if (!/^\s*\[Script Info\]/im.test(script) || !/^\s*\[Events\]/im.test(script) || !/^\s*Dialogue\s*:/im.test(script)) {
           throw new Error("The external subtitle is not a complete ASS/SSA script.");
         }
         if (!this.overlay) throw new Error("The Movi subtitle overlay is unavailable.");
         try {
-          await this.configureScript(script, [...this.fonts, ...fonts], defaultFont, availableFonts);
+          await this.configureScript(script, [...this.fonts, ...font.fonts], this.defaultFont, this.availableFonts);
           if (!this.ass) throw new Error("The ASS renderer stopped before initialization completed.");
         } catch (error) {
           this.reportFailure();
@@ -2915,7 +2239,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         }
       }
 
-      private async configureScript(script: string, fonts: Array<Uint8Array | string>, defaultFont: string, availableFonts: Record<string, string> = {}) {
+      private async configureScript(script: string, fonts: Uint8Array[], defaultFont: string, availableFonts: Record<string, Uint8Array> = {}) {
         const generation = ++this.generation;
         this.failureReported = false;
         const previous = this.ass;
@@ -2944,14 +2268,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           canvas,
           subContent: script,
           fonts,
-          availableFonts: {
-            "liberation sans": defaultSubtitleFontUrl,
-            "Noto Sans JP": "/fonts/woff2/NotoSansJP-Regular.woff2",
-            "Noto Sans SC": "/fonts/woff2/NotoSansSC-Regular.woff2",
-            ...availableFonts
-          },
+          availableFonts,
           defaultFont,
-          queryFonts: "local"
+          queryFonts: false
         });
         this.ass = ass;
         await ass.ready;
@@ -2977,7 +2296,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
           const end = Math.max(start + 0.01, start + duration);
           const dialogue = `Dialogue: ${fields[1]},${assTime(start)},${assTime(end)},${fields.slice(2).join(",")}`;
           const eventScript = `[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n${dialogue}`;
-          const normalizedDialogue = normalizeAssFonts(`${this.subtitleHeader}\n${eventScript}`, "Noto Sans SC", true, this.fontManifest).split("\n").at(-1) || dialogue;
+          const normalizedDialogue = normalizeAssFonts(`${this.subtitleHeader}\n${eventScript}`, this.defaultFont, true, this.availableFonts).split("\n").at(-1) || dialogue;
           await ass.renderer.processData(scaleAssSubtitle(normalizedDialogue, moviSubtitleScale()));
         }).catch((error) => {
           console.warn("Could not pass an embedded ASS subtitle packet to JASSUB.", error);
@@ -3030,6 +2349,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         this.canvas = null;
         this.overlay = null;
         this.fonts = [];
+        this.availableFonts = {};
       }
     }
 
@@ -3330,7 +2650,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       d.videoFrame.dataset.backend = "native";
       d.video.hidden = false;
       d.movi.hidden = true;
-      d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
+      d.video.poster = item.poster || "/poster.svg";
 
       try {
         if (item.sub) s.externalSubtitleRaw = await loadExternalVideoSubtitle(item, signal);
@@ -3361,7 +2681,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.videoFrame.dataset.backend = "playsvideo";
         d.video.hidden = false;
         d.movi.hidden = true;
-        d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
+        d.video.poster = item.poster || "/poster.svg";
         s.moviExternalSubtitle = null;
         s.moviExternalSubtitleAss = false;
         s.moviExternalSubtitleFallback = null;
@@ -3400,7 +2720,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       d.video.hidden = true;
       d.movi.hidden = false;
       installMoviSubtitleStyle();
-      d.movi.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
+      d.movi.poster = item.poster || "/poster.svg";
 
       const ready = new Promise<void>((resolve, reject) => {
         let settled = false;
@@ -3597,13 +2917,11 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         ? item.sub ? "external" : "off"
         : "off";
       s.moviSubtitleTracks = [];
-      resetStatSession(data.stat || { plays: 0, completions: 0, rate: 0 });
       if (item.kind === "audio" && !s.audioQueue.some((entry) => entry.path === item.path)) s.audioQueue = audioQueue;
       if (item.kind === "video" && !s.videoQueue.some((entry) => entry.path === item.path)) s.videoQueue = videoQueue;
       renderCurrent();
       render();
       updateVisitorUrl(item.path, navigation);
-      trackVisitor("media", item.path);
 
       let videoPlaybackStarted = false;
       if (item.kind === "image") {
@@ -3611,7 +2929,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.imageFrame.hidden = false;
         d.image.src = item.url || "";
         d.image.alt = item.name;
-        recordStat("play");
       } else if (item.kind === "file") {
         d.stage.dataset.mode = "file";
         delete d.stage.dataset.signal;
@@ -3640,7 +2957,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.video.hidden = false;
         d.movi.hidden = true;
         d.videoFrame.dataset.backend = "native";
-        d.video.poster = item.poster || atoePosterCache.get(item.path) || "/poster.svg";
+        d.video.poster = item.poster || "/poster.svg";
         d.video.preload = "auto";
         updateVideoControls();
         showControls();
@@ -3717,28 +3034,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         setStatus(row.dataset.dir === "1" ? d.libraryStatus : d.playerStatus, error.message, "error");
       });
     });
-    const atoeMediaGrid = document.querySelector<HTMLElement>("#atoeMediaGrid");
-    atoeMediaGrid?.addEventListener("click", (event) => {
-      const card = (event.target as HTMLElement).closest<HTMLElement>("[data-path]");
-      if (!card?.dataset.path) return;
-      if (card.dataset.dir === "1") clearSearch();
-      const action = card.dataset.dir === "1" ? load(card.dataset.path, "", "push") : openItem(card.dataset.path, "push");
-      action.catch((error) => {
-        if (card.dataset.dir !== "1") d.stage.dataset.signal = "interrupted";
-        setStatus(card.dataset.dir === "1" ? d.libraryStatus : d.playerStatus, error.message, "error");
-      });
-    });
-    atoeMediaGrid?.addEventListener("error", (event) => {
-      const image = event.target;
-      if (image instanceof HTMLImageElement && image.matches("[data-atoe-card-cover]")) image.hidden = true;
-    }, true);
-    atoeMediaGrid?.addEventListener("load", (event) => {
-      const image = event.target;
-      if (image instanceof HTMLImageElement && image.matches("[data-atoe-card-cover]")) fitAtoeArtwork(image);
-    }, true);
-    window.addEventListener("resize", () => {
-      document.querySelectorAll<HTMLImageElement>(".atoe-media-card-art > img, .atoe-detail-art > img").forEach(fitAtoeArtwork);
-    }, { passive: true });
 
     d.parent.addEventListener("click", () => {
       const parent = s.path.split("/").filter(Boolean).slice(0, -1).join("/");
@@ -3752,23 +3047,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       searchTimer = window.setTimeout(() => {
         load(s.path, query).catch((error) => setStatus(d.libraryStatus, error.message, "error"));
       }, 220);
-    });
-    document.querySelector("#atoeTopRefresh")?.addEventListener("click", () => d.refresh.click());
-    document.querySelector("#atoeRefreshButton")?.addEventListener("click", () => d.refresh.click());
-    document.querySelector("#atoePlayButton")?.addEventListener("click", () => {
-      if (s.current?.kind === "video") d.playToggle.click();
-      else if (s.current?.kind === "audio") d.audioPlayToggle.click();
-    });
-    document.querySelector("#atoeMediaTab")?.addEventListener("click", async () => {
-      await clearMedia();
-      s.current = null;
-      d.app.classList.remove("has-current");
-      d.title.textContent = t("nothingSelected");
-      d.mediaPath.textContent = displayPath(s.path);
-      updateAtoeDetailActions();
-      render();
-      updateVisitorUrl(s.path, "push");
-      document.querySelector("#atoeMediaHome")?.scrollIntoView({ block: "start" });
     });
     d.libraryToggle.addEventListener("click", () => setLibraryOpen(!d.app.classList.contains("is-library-open")));
     d.libraryScrim.addEventListener("click", () => setLibraryOpen(false));
@@ -3798,7 +3076,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       syncLyrics();
       updateAudioControls();
       saveProgress();
-      recordProgress(d.audio);
     });
     d.audio.addEventListener("seeked", () => {
       syncLyrics(true);
@@ -3809,7 +3086,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     });
     d.audio.addEventListener("play", () => {
       delete d.stage.dataset.signal;
-      recordPlay();
       startLyricFrame();
     });
     d.audio.addEventListener("loadedmetadata", () => restoreProgress(d.audio));
@@ -3841,7 +3117,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     d.audio.addEventListener("ended", async () => {
       saveProgress(true, true);
       updateAudioControls();
-      await recordStat("complete");
       continueAudio().catch((error) => setStatus(d.playerStatus, error.message, "error"));
     });
     d.audioPlayToggle.addEventListener("click", toggleAudioPlay);
@@ -3876,15 +3151,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.audioPoster.dataset.posterStage = "default";
         d.audioPoster.src = "/poster.svg";
       }
-    });
-    document.querySelector<HTMLImageElement>("#atoeDetailArt")?.addEventListener("load", (event) => {
-      fitAtoeArtwork(event.currentTarget as HTMLImageElement);
-    });
-    document.querySelector<HTMLImageElement>("#atoeDetailArt")?.addEventListener("error", (event) => {
-      const image = event.currentTarget as HTMLImageElement;
-      image.hidden = true;
-      const fallback = document.querySelector<HTMLElement>("#atoeDetailArtIcon");
-      if (fallback) fallback.hidden = false;
     });
     d.lyricsList.addEventListener("wheel", pauseLyricFollow, { passive: true });
     d.lyricsList.addEventListener("touchstart", pauseLyricFollow, { passive: true });
@@ -4065,16 +3331,13 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       updateVideoControls();
       if (event === "timeupdate") {
         saveProgress();
-        recordProgress(media);
       }
       if (event === "seeked") saveProgress(true);
       if (event === "play") {
         scheduleControls();
-        recordPlay();
       }
       if (event === "ended") {
         saveProgress(true, true);
-        recordStat("complete");
       }
       if (event === "pause") saveProgress(true);
       if ((event === "pause" || event === "ended") && !controlsHidden) showControls();
@@ -4220,9 +3483,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     window.addEventListener("popstate", () => {
       restoreVisitorRoute().catch((error) => setStatus(d.libraryStatus, error.message, "error"));
     });
-    trackVisitor("visit", pseudoPathFromVisitorUrl(location.pathname) || "/root");
     restoreVisitorRoute(true).catch((error) => setStatus(d.libraryStatus, error.message, "error"));
   </script>
-    </>
-  )}
 </SiteShell>

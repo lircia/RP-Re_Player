@@ -1,7 +1,8 @@
 node_modules/
 dist/
 .astro/
-public/fonts/manifest.json
+public/fonts/
+media/
 .wrangler/
 .local-data/
 .env

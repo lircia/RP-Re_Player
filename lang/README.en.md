@@ -1,61 +1,41 @@
-<p align="center">
-  <img src="../public/site-icon.png" width="120" alt="Re Player logo" />
-</p>
+# 🎬 Re Player Local
 
-<div align="center">
+Local is a core-only branch of Re Player. It keeps the player, media library, admin console, pseudo-mounts, and proxies while removing optional presentation pages, analytics, and unused assets.
 
-# 🎬 Re Player (RP)
+[Latina](README.md) · [简体中文](README.zh.md)
 
-**A link-based media library built with Astro, running on Cloudflare Workers**
+## 📝 Scope
 
-[Latina](../README.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · English
+- `/Local` is the primary page; `/` redirects to `/Local`.
+- Only the `default`, `light`, and `dark` visitor themes remain.
+- Custom 404, `/Re`, `/Loading`, `/302`, `/table`, and `/tree/...` pages are not provided. Unknown routes use the framework default 404 response.
+- Visitor analytics, playback statistics, tracking beacons, and Umami integration are removed.
+- Pseudo-mount management remains available in `/admin`; only the standalone `/tree/...` player page was removed.
+- Font binaries and test media are not stored in this repository. Subtitle fonts are fetched remotely at runtime.
 
-<details>
-<summary>More languages</summary>
-
-[Português](README_pt.md) · [Español](README_es.md) · [Ελληνικά](README_el.md) · [Русский](README_ru.md) · [한국어](README_ko.md) · [हिन्दी](README_hi.md) · [Tiếng Việt](README_vi.md) · [Українська](README_uk.md) · [Bahasa Indonesia](README_id.md) · [Bahasa Melayu](README_ms.md) · [Italiano](README_it.md) · [Deutsch](README_de.md) · [Nederlands](README_nl.md) · [Svenska](README_sv.md) · [Dansk](README_da.md) · [Čeština](README_cs.md) · [Français](README_fr.md) · [Polski](README_pl.md) · [فارسی](README_fa.md) · [עברית](README_he.md) · [مصرى](README_arz.md) · [Magyar](README_hu.md) · [Suomi](README_fi.md) · [Norsk](README_no.md) · [اردو](README_ur.md) · [বাংলা](README_bn.md) · [தமிழ்](README_ta.md) · [Oʻzbekcha](README_uz.md) · [Кыргызча](README_ky.md) · [Монгол](README_mn.md) · [ไทย](README_th.md) · [Türkçe](README_tr.md) · [Қазақша](README_kk.md) · [العربية](README_ar.md) · [संस्कृतम्](README_sa.md) · [Ἑλληνικὴ ἀρχαία](README_grc.md) · [Ænglisc](README_ang.md) · [Norrœnt mál](README_non.md) · [Esperanto](README_eo.md) · [繁體中文](README_zh-TW.md) · [文言文](README_lzh.md)
-</details>
-
-[![license](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
-[![Astro](https://img.shields.io/badge/Astro-7-orange)](https://astro.build)
-[![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
-
-</div>
-
----
-
-## 📝 About
-
-Re Player is a **link-based media library**. An administrator mounts external videos, audio, and images under a virtual `/root` directory, and visitors browse the tree on the left while playing media in the browser player on the right. No storage provider is mounted directly. The project runs on **Astro + Cloudflare Workers**, with no dedicated server required.
-
-**Repository**: [github.com/lircia/RP-Re_Player](https://github.com/lircia/RP-Re_Player)
-
-> [!NOTE]
-> Re Player's original source code is licensed under **MIT**. Third-party components retain their own licenses and notices.
->
-> The project includes `movi-player` 0.4.1, which is distributed under the Apache License 2.0 together with its listed third-party components. See [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) and the included [movi-player license text](../THIRD-PARTY-NOTICES) for the applicable notices.
->
 ## 🚀 Quick Start
 
 ### Requirements
 
-- **Node.js ≥ 22** (required by Astro 7)
-- **npm** or **pnpm**
+- Node.js 24 LTS
+- npm
+- Cloudflare Workers and D1 for deployment; KV is optional
 
 ### Run Locally
 
-> [!NOTE]
-> Local running through `Local.cmd` in the main repository is incomplete and can only be accessed from the same computer. For access from other devices on your LAN, use this repository's `Local` branch, which is intended for LAN use.
+On Windows, double-click `Local.cmd`. It checks the required dependencies first and installs production dependencies only when something is missing. Copy `.env.example` to `.env`, adjust it as needed, then run:
 
 ```bash
-npm install
+npm ci --omit=dev --no-audit --no-fund
 npm run local
 ```
 
-By default the service listens at `http://127.0.0.1:12067` over HTTP. Override the port with `RP_HTTP_PORT` if needed. On Debian/Linux, Wrangler's interactive dev UI is disabled.
+The command builds the project and starts the local runner. For source checks or scripts such as `npm run dev` and `npm run cf:deploy`, install the development dependencies first:
 
-The default administrator password is `masteradmin`. Open `/admin` manually to sign in; set the environment variable `P` to change the password.
+```bash
+npm ci --include=dev --no-audit --no-fund
+npm run dev
+```
 
 ### Deploy to Cloudflare Workers
 
@@ -63,172 +43,127 @@ The default administrator password is `masteradmin`. Open `/admin` manually to s
 npm run cf:deploy
 ```
 
-No change to Cloudflare's build command is required.
+## ✨ Core Features
 
-## ✨ Features
+- **Multi-format playback**: video, audio, and images in one player.
+- **Link pseudo-mounts**: map external media URLs to fixed paths under `/root`.
+- **ASS subtitles**: rendered with JASSUB/libass, including embedded subtitle and Movi playback paths.
+- **Remote subtitle fonts**: race GitHub Raw, two mirrors, and the local font proxy, with Google Fonts as a fallback.
+- **LRC lyrics**: synchronized highlighting and scrolling, including bilingual tracks.
+- **45 UI languages**: country and browser detection with manual selection.
+- **Media proxies**: media, subtitles, covers, downloads, and HTTP Range requests.
+- **Local folder API**: directory browsing for the local runner.
+- **Admin console**: pseudo-mounts, themes, and runtime options.
+- **Remote API**: `/api/v1` pseudo-mount management.
 
-- **🎞️ Multi-format playback** — video, audio, and image in one player
-- **🗂️ Link pseudo-mounts** — mount any external media URL under the fixed `/root` path
-- **📝 ASS subtitles** — rendered in-browser with JASSUB/libass plus bundled SC/JP font fallbacks
-- **🎤 LRC lyrics** — real-time synced highlighting with optional bilingual tracks
-- **🌍 Language options** — 45 selectable languages, with browser and country detection where applicable and manual selection always available
-- **📊 Visitor analytics** — `/table` shows visit, directory, media, and play events
-- **🌗 Five themes** — Default, Retro, Azure, New Blue, Light Gray, switched from one admin button
-- **🔒 Password protected** — both `/admin` and `/table` require the administrator password
-- **💾 D1 persistence** — falls back to in-memory storage when D1 is unavailable
-- **📈 Umami analytics** — optional [Umami](https://umami.is) integration
-- **🔌 Remote API** — `/api/v1` mount management with API keys; see the API documentation
-
-## 🌐 Public Routes
+## 🌐 Routes
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Entry animation; mobile devices go to `/Local` |
-| `/Re` | Entry animation page (external intro media, then `/Loading`) |
-| `/Loading` | Choose language, then `Start` to enter the visitor page |
-| `/Local` | Regular visitor media library |
-| `/Local/Pash/...` | Regular pseudo-mount display URLs |
-| `/Tree/...` | Native player page for media mounted at `/root/tree` |
-| `/table` | Visitor analytics page (requires the admin password) |
-| `/admin` | Admin console (pseudo-mounts, themes, settings) |
-| `/302` | Redirect mount manager; available when `R302=1` |
-| `/api/v1` | Remote mount API; see [API_en.md](API_en.md) |
+| `/` | Redirects to `/Local` |
+| `/Local` | Visitor media library |
+| `/Local/Pash/...` | Pseudo-mount media paths |
+| `/admin` | Admin console; requires the administrator password |
+| `/api/v1` | Remote pseudo-mount API; see [API_en.md](API_en.md) |
+| Other unknown paths | Standard 404 response; no custom error page |
 
-`Tree` sits at the same level as `Local` but is not shown in the regular Local listing; register a folder as `/tree` in the admin console.
+`/404`, `/Re`, `/Loading`, `/302`, `/table`, and `/tree/...` are no longer page routes.
 
-## 🔌 API
+## 🎨 Themes
 
-`/api/v1` provides remote list, view, delete, and add operations for pseudo mounts. It is enabled by default and authenticated with the `API` key list. See [API_en.md](API_en.md) for endpoints, request fields, examples, and error codes.
+The visitor theme list is fixed to:
 
-## ☁️ Cloudflare D1
+- `default`
+- `light`
+- `dark`
 
-The project already has an active D1 binding in `wrangler.toml`. When deploying to another Cloudflare account, create a D1 database and replace `database_name` and `database_id`:
+Legacy or unknown theme values normalize to `default`.
 
-```toml
-[[d1_databases]]
-binding = "D1"
-database_name = "your-database-name"
-database_id = "your-cloudflare-d1-database-id"
+## 🔤 Subtitle Fonts
+
+Subtitle font binaries are not stored in `public/fonts` and are not packaged into the build. The player obtains them as follows:
+
+1. Load `public/subtitle-fonts.json` and map ASS font names to font paths.
+2. Race GitHub Raw, the `hello.rein.ccwu.cc` and `hello.reins.cyou` mirrors, and the same-origin `/api/public/font` proxy for each candidate; the first successful response wins.
+3. Fall back to Google Fonts CSS and font files when the GitHub manifest has no usable file.
+4. Enforce request timeouts, size limits, and URL allowlists.
+
+GitHub font root:
+
+```text
+https://raw.githubusercontent.com/lircia/RP-Re_Player/main/public/fonts/
 ```
 
-RP creates and upgrades the following tables automatically:
+Mirrors use `https://hello.rein.ccwu.cc/<GitHub Raw URL>` and
+`https://hello.reins.cyou/<GitHub Raw URL>`. If one mirror is unavailable, only that candidate is discarded.
+
+## 🔌 Media and API
+
+- `/api/v1` lists, views, adds, and deletes pseudo-mounts. Configure keys with the `API` environment variable. See [API_en.md](API_en.md).
+- Public proxy endpoints such as `/api/public/sub`, `/api/public/cover`, and `/api/public/download` continue to serve subtitles, covers, and media.
+- `/api/admin/local-folder` lets the local runner browse and mount local directories.
+
+## ☁️ Storage
+
+The D1 binding name must be `D1`. The core build creates:
 
 | Table | Purpose |
 | --- | --- |
-| `rp_pseudo_links` | Pseudo-mount information |
-| `rp_redirect_mounts` | Optional 302 redirect rules |
-| `rp_media_visitors` | Per-visitor media progress and completion stats |
-| `rp_visitor_events` | Visit, directory, media, and play events |
-| `rp_settings` | Persisted environment variables |
-| `rp_visitor_theme` | Public-page visitor theme |
+| `rp_pseudo_links` | Pseudo-mount configuration |
+| `rp_settings` | Persisted administrator-related settings |
+| `rp_visitor_theme` | Visitor theme |
 
-The D1 binding name must remain `D1`. Also configure a KV namespace binding named `KV` in the Cloudflare environment; do not commit an empty KV namespace ID to this repository.
+When `DB=kv` and a `KV` binding exists, pseudo-mounts and theme can use KV; otherwise they fall back to D1 or in-memory storage. Playback positions remain in browser cookies and are not written to D1.
 
 ## 🔧 Environment Variables
 
 | Variable | Purpose |
 | --- | --- |
-| `A` | External media URL shown before the visitor page |
-| `B` | Maximum display/playback time for `A` and `C`, in seconds; default `4.2`. Empty, zero, negative, or invalid values skip the entry animation |
-| `C` | Optional external audio URL played together with `A`; mutes the `A` video when set |
-| `N` | Visitor and admin brand text plus browser title; defaults to `Re-Player`. Visitor brand text stays rainbow-colored |
-| `PI` | Optional HTTP(S) favicon image URL; empty by default and falls back to `/site-icon.png` if it cannot load |
-| `VA` | Visitor top-left branding: `0` hides icon and text, `1` shows the icon, `1.5` shows the text, and `2` shows both; default `2`, invalid values use `2` |
+| `N` | Site name; default `Re-Player` |
+| `VA` | Top-bar brand visibility mode |
+| `PI` | Custom favicon URL |
 | `P` | Administrator password |
-| `V1` | Enables `/api/v1`: `true` (default), empty, or missing enables it; `false` disables it |
-| `API` | Comma-separated API keys, e.g. `aress,oprt`; empty or missing means no key is configured and API requests return `502` |
-| `R302` | Redirect mount feature and `/302` manager: `1` enables it; `0` or empty disables it (default `0`) |
-| `T` | Enables/disables the China cloud-provider redirect behavior; enabled unless set to `0`, `false`, `off`, `no`, or `disabled` |
-| `RP_HTTP_PORT` | Local HTTP listener port; defaults to `12067` |
-| `VP` | Visitor page background image: an HTTP(S) URL, or an absolute local file path with `Local.cmd` |
-| `AP` | Admin page background image: an HTTP(S) URL, or an absolute local file path with `Local.cmd` |
-| `VPS` | Visitor background image opacity in percent; default `100` |
-| `APS` | Admin background image opacity in percent; default `100` |
-| `WM` | Movi subtitle size multiplier; default `0.6` (accepted range `0.1`–`3`) |
-| `PBN` | Video control bar glass background opacity; default `0.12` (`0` transparent, `1` opaque) |
-| `DB` | Storage selection for pseudo-mounts and visitor theme: `d1` or `kv`; defaults to `d1` |
-| `D1` | Optional D1 binding; required for analytics and the D1 backup of KV data |
-| `KV` | Optional KV namespace binding; used for pseudo-mounts and visitor theme only when `DB=kv` and the binding exists |
-| `US` | Umami script URL |
-| `UI` | Umami website ID |
-| `UH` | Optional Umami host URL |
-| `UD` | Optional Umami domain list |
+| `T` | Enables or disables cloud-provider redirect handling |
+| `V1` | Enables `/api/v1` |
+| `API` | Comma-separated `/api/v1` keys |
+| `RP_HTTP_PORT` | Local HTTP port; default `12067` |
+| `VP` / `AP` | Visitor and admin background image URLs |
+| `VPS` / `APS` | Background opacity percentages; default `100` |
+| `WM` | Movi subtitle size multiplier; default `0.6` |
+| `PBN` | Video control-bar glass opacity; default `0.12` |
+| `DB` | Pseudo-mount and theme storage mode: `d1` or `kv` |
+| `D1` | D1 binding |
+| `KV` | Optional KV binding |
 
-When D1 is available, RP seeds `rp_settings` from non-empty `A`, `C`, `P`, `US`, `UI`, `UH`, and `UD` bindings when their `env:VARIABLE` keys are missing; stored values take priority on later deployments. `B`, `N`, `PI`, `T`, `RP_HTTP_PORT`, `WM`, `PBN`, `VP`, `AP`, `VPS`, and `APS` are read directly at runtime and are not persisted in D1. Background image opacity is applied only after the image loads; a failed image falls back to the page's solid background. Cloudflare deployments must use an HTTP(S) image URL. Absolute local paths are supported only by the incomplete `Local.cmd` runner, which reads variables from `.env` and serves configured files through a helper bound to `127.0.0.1`; on Windows, forward-slash paths such as `S:/Images/background.jpg` avoid escaping issues. `keep_vars = true` also prevents Wrangler from deleting variables configured in the Cloudflare dashboard.
-
-Pseudo-mount links and the visitor theme use KV only when `DB` is set to `kv` and the `KV` binding exists; otherwise they fall back to D1 when bound, or in-memory storage when neither binding is available. Playback progress, analytics, visitor events, settings, and migration state remain in D1 when it is bound. In KV mode, admin mount changes and theme switches are the only operations that write KV. D1 backups are read from KV after those changes and updated only when the stored content differs; normal reads never write KV or restore D1 data into KV. The `/setup` page shows a live clock, request IP, hostname, visitor theme, pseudo-mount storage, runtime status, and Cloudflare `colo` when available, without exposing credentials or binding IDs. The status displays `Unknow` in red when D1 is not bound.
-
-## 📖 Details
-
-### ASS Subtitles
-
-When adding a video, enter a public HTTP(S) URL to an `.ass` subtitle file. RP fetches the configured subtitle through its own public subtitle endpoint, avoiding ordinary browser CORS restrictions. The player requests small Noto Sans subsets for the characters used by each subtitle; bundled SC/JP fonts remain as a fallback when the font service is unavailable. Default-player ASS sizes are normalized to 62 for Chinese, 52 for Japanese, and 56 for English and other languages; English uses EB Garamond. Movi defaults to a `0.6` size multiplier and uses a slightly smaller Japanese base size of 48; its default subtitle color is white. The subtitle source must still be reachable from Cloudflare Workers.
-
-MKV files without an external subtitle use the first embedded ASS track by default. Enabling **H5 difficult playback** in the admin console switches only that video to [movi-player](https://github.com/MrUjjwalG/movi-player), which reads the Matroska tracks in the browser and provides a subtitle selector for all embedded tracks. Videos with the option disabled continue using the existing native HTML5/JASSUB path. External ASS subtitles in the Movi path are converted to browser-compatible WebVTT; full ASS styling remains available on the native path. Movi uses HTTP Range requests for progressive loading, so the media proxy preserves upstream `206 Partial Content` responses and disables caching for the media endpoint. See Cloudflare's [Range request behavior](https://developers.cloudflare.com/cache/reference/range-requests/) and [Workers Cache limitations](https://developers.cloudflare.com/workers/cache/limitations/): Workers Cache does not store a Worker response that is already `206`, so do not force this endpoint to return a synthetic `200`.
-
-Set `WM` to change the Movi subtitle size multiplier (default `0.6`, accepted range `0.1`–`3`). Set `PBN` to change the video control bar's glass background opacity (default `0.12`; `0` is transparent and `1` is opaque).
-
-### LRC Lyrics
-
-When adding audio, enter a public HTTP(S) `.lrc` URL for synchronized lyrics. Enable **Bilingual lyrics** to add a second-language file. RP proxies both files to avoid CORS restrictions, highlights and scrolls the current line in real time, and places detected Chinese lyrics above the foreign-language line. If language detection is inconclusive, the other-language file appears above the default file. A single LRC containing two lines at the same timestamp is adapted automatically.
-
-### Automatic Language
-
-RP selects a language from the visitor's country using the free `api.country.is` service; Cloudflare request country and the browser language are fallbacks. All 45 languages can be selected manually. Historical languages, Latin, and Literary Chinese (`lzh`) are excluded from automatic detection. Literary Chinese remains a separate language option and is not placed in a Chinese-specific group. The selected language is saved in local storage and the `rp_l` cookie. Per-media `rp_p_*` cookies store playback positions.
+Absolute local paths are unavailable on Cloudflare. Use HTTP(S) URLs or a same-origin path under `public`.
 
 ## 📁 Directory Structure
 
-```
-RP-Re_Player
-├── src/                        # Source code
-│   ├── layouts/                # Page layouts
-│   ├── lib/                    # Business logic (pseudo-mounts, subtitles, lyrics, themes…)
-│   ├── pages/                  # Route pages
-│   │   ├── 404.astro
-│   │   ├── Loading.astro
-│   │   ├── Re.astro
+```text
+RP-Local
+├── src/
+│   ├── components/
+│   ├── layouts/
+│   ├── lib/
+│   ├── pages/
+│   │   ├── Local/
+│   │   ├── api/
 │   │   ├── admin.astro
-│   │   ├── index.astro
-│   │   ├── setup.astro
-│   │   ├── table.astro
-│   │   ├── api/                # API endpoints
-│   │   │   ├── admin/          # Admin APIs
-│   │   │   └── public/         # Visitor/public APIs
-│   │   ├── Local/              # Visitor media library route
-│   │   └── tree/               # Native player route
-│   ├── styles/                 # Global and theme styles
-│   │   └── themes/             # Default and light-gray visitor themes
-│   └── types/                  # Type definitions
-├── public/                     # Static assets (fonts, icon, poster)
-├── scripts/                    # Build and local-run scripts
-├── third-party-licenses/       # Third-party license texts
-├── .env.example                # Example runtime variables
-├── .gitignore
-├── LICENSE                     # Main project license (MIT)
-├── Local.cmd                   # Local-only launcher
-├── THIRD-PARTY-NOTICES         # Third-party attribution and notices
-├── README.md                   # Latin documentation
-├── lang/README.en.md                # English documentation
-├── lang/README.zh.md                # Chinese documentation
-├── lang/README.ja.md                # Japanese documentation
-├── API.md                      # Latin API documentation
-├── lang/API_en.md                   # English API documentation
-├── lang/API_zh.md                   # Chinese API documentation
-├── lang/API_jp.md                   # Japanese API documentation
-├── lang/                       # README and API quick references in other languages
-├── astro.config.mjs            # Astro configuration
-├── wrangler.toml               # Cloudflare configuration
-└── package.json                # Project dependencies
+│   │   └── index.astro
+│   ├── styles/
+│   └── types/
+├── public/
+│   ├── poster.svg
+│   ├── site-icon.png
+│   └── subtitle-fonts.json
+├── scripts/
+├── .env.example
+├── Local.cmd
+├── astro.config.mjs
+├── wrangler.toml
+└── package.json
 ```
 
-## 🙏 Acknowledgements
+## 📄 License
 
-- [Astro](https://astro.build) — Web framework
-- [JASSUB](https://github.com/ThaUnknown/jassub) / [libass](https://github.com/libass/libass) — ASS subtitle rendering
-- [movi-player](https://github.com/MrUjjwalG/movi-player) — media player
-- [PlaysVideo](https://github.com/kzahel/playsvideo) — optional H5-difficult playback
-- [Umami](https://umami.is) — optional website analytics
-
-## ⚖️ License
-
-The original Re Player source code is licensed under the [MIT License](../LICENSE). Third-party dependencies retain their own licenses. `movi-player` 0.4.1 is licensed under Apache License 2.0 and `playsvideo` 0.4.7 under MIT. See [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) before redistributing a build.
+The original project uses the MIT License. Third-party dependencies retain their own licenses; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

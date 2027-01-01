@@ -228,7 +228,7 @@ backgroundServer.listen(12068, "0.0.0.0", () => {
 });
 
 const a = [
-  "wrangler", "dev",
+  "dev",
   "--config", "dist/server/wrangler.json",
   "--ip", ip,
   "--port", String(port),
@@ -247,10 +247,14 @@ for (const name of ["VP", "AP", "VPS", "APS"]) {
   const value = process.env[name];
   if (value && !fileConfiguredVariables.has(name)) a.push("--var", `${name}:${value}`);
 }
-const w = spawn(process.platform === "win32" ? "npx.cmd" : "npx", a, {
+const wranglerCli = path.join(projectRoot, "node_modules", "wrangler", "bin", "wrangler.js");
+if (!existsSync(wranglerCli)) {
+  console.error("Wrangler is not installed. Run Local.cmd again to install dependencies.");
+  process.exit(1);
+}
+const w = spawn(process.execPath, [wranglerCli, ...a], {
   cwd: projectRoot,
   env: process.env,
-  shell: process.platform === "win32",
   stdio: "inherit"
 });
 

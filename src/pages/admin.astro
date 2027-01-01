@@ -1,7 +1,6 @@
 ---
 import {
   ChevronDown,
-  ArrowLeftRight,
   File,
   FileImage,
   Film,
@@ -75,7 +74,6 @@ const siteName = env.N?.trim() || "Re-Player";
           </div>
           <div class="admin-topbar-actions">
             <button id="mobileAdminTreeToggle" class="icon-button mobile-admin-tree-toggle" type="button" aria-label="Open storage" aria-controls="adminSidebar" aria-expanded="false"><Folder size={18} /></button>
-            {env.R302?.trim() === "1" && <a class="icon-button" href="/302" title="302 redirects" data-i18n-title="redirectMounts" aria-label="302 redirects"><ArrowLeftRight size={18} /><span class="sr-only" data-i18n="redirectMounts">302 redirects</span></a>}
             <label class="admin-theme-toggle admin-theme-select" title="Visitor theme">
               <Palette size={16} aria-hidden="true" />
               <span class="sr-only" data-i18n="visitorTheme">Visitor theme</span>
@@ -262,7 +260,7 @@ const siteName = env.N?.trim() || "Re-Player";
         wrongPassword: "Incorrect password.", signingIn: "Signing in...", loadFailed: "Could not load pseudo mounts.",
         createFailed: "Could not create the pseudo mount.", created: "Pseudo mount created.", delete: "Delete",
         deleteConfirm: "Delete this pseudo mount?", deleteFailed: "Could not delete the pseudo mount.",
-        visitorTheme: "Visitor theme", themeChanged: "Visitor theme switched", themeFailed: "Could not switch visitor theme.", redirectMounts: "302 redirects"
+        visitorTheme: "Visitor theme", themeChanged: "Visitor theme switched", themeFailed: "Could not switch visitor theme."
       },
       zh: {
         language: "语言", console: "管理后台", signIn: "登录", signInCopy: "请输入管理员密码以继续。", password: "密码",
@@ -274,7 +272,7 @@ const siteName = env.N?.trim() || "Re-Player";
         cancel: "取消", create: "创建", empty: "暂无伪挂载", item: "项", items: "项",
         wrongPassword: "密码错误。", signingIn: "正在登录...", loadFailed: "无法读取伪挂载。",
         createFailed: "无法创建伪挂载。", created: "伪挂载已创建。", delete: "删除", deleteConfirm: "删除此伪挂载？",
-        deleteFailed: "无法删除此伪挂载。", visitorTheme: "访客主题", themeChanged: "访客主题已切换", themeFailed: "无法切换访客主题。", redirectMounts: "302 跳转"
+        deleteFailed: "无法删除此伪挂载。", visitorTheme: "访客主题", themeChanged: "访客主题已切换", themeFailed: "无法切换访客主题。"
       },
       ja: {
         language: "言語", console: "管理コンソール", signIn: "ログイン", signInCopy: "管理者パスワードを入力してください。",
@@ -288,7 +286,7 @@ const siteName = env.N?.trim() || "Re-Player";
         items: "件", wrongPassword: "パスワードが正しくありません。", signingIn: "ログイン中...",
         loadFailed: "疑似マウントを読み込めませんでした。", createFailed: "疑似マウントを作成できませんでした。",
         created: "疑似マウントを作成しました。", delete: "削除", deleteConfirm: "この疑似マウントを削除しますか？",
-        deleteFailed: "疑似マウントを削除できませんでした。", visitorTheme: "ビジターテーマ", themeChanged: "ビジターテーマを切り替えました", themeFailed: "ビジターテーマを切り替えられませんでした。", redirectMounts: "302 転送"
+        deleteFailed: "疑似マウントを削除できませんでした。", visitorTheme: "ビジターテーマ", themeChanged: "ビジターテーマを切り替えました", themeFailed: "ビジターテーマを切り替えられませんでした。"
       },
       lzh: {
         language: "語", console: "管理之府", signIn: "入", signInCopy: "請輸管理密語以續。",
@@ -302,22 +300,22 @@ const siteName = env.N?.trim() || "Re-Player";
         wrongPassword: "密語不合。", signingIn: "入中…", loadFailed: "假掛載入不成。",
         createFailed: "假掛未能添。", created: "假掛已添。", delete: "除",
         deleteConfirm: "除是假掛乎？", deleteFailed: "假掛未能除。",
-        visitorTheme: "訪客之式", themeChanged: "訪客之式已易", themeFailed: "訪客之式未能易", redirectMounts: "302 轉址"
+        visitorTheme: "訪客之式", themeChanged: "訪客之式已易", themeFailed: "訪客之式未能易"
       }
     } as const;
 
     type Lang = LanguageCode;
     type Item = { id: string; name: string; path: string; url: string; kind: "video" | "audio" | "image" | "file"; description?: string; poster?: string; sub?: string; embeddedMulti?: boolean; h5Player?: "playsvideo" | "movi" | "select"; lrc?: string; lrc2?: string };
-    type VisitorTheme = "default" | "ant" | "light" | "dark" | "irao" | "atoe";
+    type VisitorTheme = "default" | "light" | "dark";
     let lang: Lang = "en";
     let items: Item[] = [];
     let currentFolder = "/root";
     let visitorTheme: VisitorTheme = ((document.querySelector("#visitorThemeSelect") as unknown as HTMLSelectElement | null)?.value as VisitorTheme) || "default";
     const expandedFolders = new Set<string>(["/root"]);
     const themeNames: Partial<Record<Lang, Record<VisitorTheme, string>>> = {
-      en: { default: "Default (legacy)", ant: "Ant", light: "Light", dark: "Dark", irao: "Irao", atoe: "Atoe" },
-      zh: { default: "默认（旧版）", ant: "Ant", light: "浅色", dark: "深色", irao: "Irao", atoe: "Atoe" },
-      ja: { default: "デフォルト（旧）", ant: "Ant", light: "ライト", dark: "ダーク", irao: "Irao", atoe: "Atoe" }
+      en: { default: "Default", light: "Light", dark: "Dark" },
+      zh: { default: "默认", light: "浅色", dark: "深色" },
+      ja: { default: "デフォルト", light: "ライト", dark: "ダーク" }
     };
     const e: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
     const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (x) => e[x]);

@@ -5,27 +5,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/generate-font-manifest.mjs",
     "dev": "npm run cf:dev",
-    "preastro:dev": "node scripts/generate-font-manifest.mjs",
     "astro:dev": "astro dev --host 0.0.0.0",
     "build": "astro check && astro build",
+    "build:local": "astro build",
     "preview": "wrangler dev --config dist/server/wrangler.json --ip 127.0.0.1",
-    "local": "npm run build && node scripts/local.mjs 127.0.0.1",
+    "local": "npm run build:local && node scripts/local.mjs 127.0.0.1",
     "cf:dev": "npm run build && wrangler dev --config dist/server/wrangler.json --ip 127.0.0.1",
     "cf:deploy": "npm run build && wrangler deploy --config dist/server/wrangler.json"
   },
   "dependencies": {
-    "@astrojs/check": "0.9.12",
     "@astrojs/cloudflare": "14.4.6",
     "@lucide/astro": "^1.24.0",
     "astro": "7.4.8",
     "ebml": "^3.0.0",
     "jassub": "^2.5.7",
-    "mediabunny": "1.61.4",
     "movi-player": "0.4.1",
     "playsvideo": "0.4.7",
-    "typescript": "latest"
+    "wrangler": "4.159.0"
   },
   "overrides": {
     "playsvideo": {
@@ -33,8 +30,8 @@
     }
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
     "@cloudflare/workers-types": "latest",
-    "fontkitten": "1.0.3",
-    "wrangler": "4.159.0"
+    "typescript": "latest"
   }
 }

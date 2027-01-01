@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
 import "../styles/visitor-theme.css";
-import "../styles/atoe-theme.css";
 import "../styles/theme-control.css";
 import { getEnv } from "@lib/cloudflare";
 import { getVisitorTheme, isModernVisitorTheme, themeFavicon } from "@lib/theme";
@@ -31,10 +30,6 @@ const faviconUrl = (() => {
     return "";
   }
 })();
-const umamiSrc = env.US;
-const umamiWebsiteId = env.UI;
-const umamiHostUrl = env.UH;
-const umamiDomains = env.UD;
 const backgroundSource = pageBackground === "visitor" ? env.VP : pageBackground === "admin" ? env.AP : "";
 const configuredOpacity = pageBackground === "visitor" ? env.VPS : env.APS;
 const rawBackgroundOpacity = configuredOpacity?.trim() ? Number(configuredOpacity) : 100;
@@ -51,18 +46,6 @@ const backgroundOpacity = Number.isFinite(rawBackgroundOpacity) && rawBackground
     <meta name="description" content="Re Player link-based media library." />
     <link id="siteFavicon" rel="icon" type="image/png" href={faviconHref} />
     <title>{documentTitle}</title>
-    {
-      umamiSrc && umamiWebsiteId && (
-        <script
-          is:inline
-          defer
-          src={umamiSrc}
-          data-website-id={umamiWebsiteId}
-          data-host-url={umamiHostUrl || undefined}
-          data-domains={umamiDomains || undefined}
-        />
-      )
-    }
   </head>
   <body
     class={bodyClass}

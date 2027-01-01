@@ -2,9 +2,6 @@ import type { APIContext } from "astro";
 import { env as cloudflareEnv } from "cloudflare:workers";
 
 export interface AppEnv {
-  A?: string;
-  B?: string;
-  C?: string;
   N?: string;
   VA?: string;
   PI?: string;
@@ -19,19 +16,14 @@ export interface AppEnv {
   RP_LOCAL_REQUIRE_D1?: string;
   WM?: string;
   PBN?: string;
-  R302?: string;
   V1?: string;
   API?: string;
-  US?: string;
-  UI?: string;
-  UH?: string;
-  UD?: string;
   DB?: string;
   D1?: D1Database;
   KV?: KVNamespace;
 }
 
-const persistedKeys = ["A", "C", "P", "US", "UI", "UH", "UD"] as const;
+const persistedKeys = ["P"] as const;
 type PersistedKey = (typeof persistedKeys)[number];
 const settingsCache = new WeakMap<object, Partial<Record<PersistedKey, string>>>();
 

@@ -9,9 +9,3 @@
   color: transparent;
   -webkit-background-clip: text;
 }
-
-.media-app[data-theme="gray"] .app-topbar .app-brand strong {
-  border: 1px solid #ffffff;
-  border-radius: 4px;
-  padding: 3px 6px;
-}
