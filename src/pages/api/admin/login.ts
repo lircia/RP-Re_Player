@@ -16,7 +16,7 @@ export const POST: APIRoute = async (context) => {
     },
     {
       headers: {
-        "set-cookie": await adminCookie(env)
+        "set-cookie": await adminCookie(env, context.request)
       }
     }
   );

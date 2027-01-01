@@ -145,7 +145,7 @@ Nomen nexus D1 manere debet `D1`. Etiam in ambitu Cloudflare nexum spatii nominu
 | `VPS` | Opacitas imaginis fundi visitatoris in centesimis; praedefinitum `100` |
 | `APS` | Opacitas imaginis fundi administratoris in centesimis; praedefinitum `100` |
 | `WM` | Multiplicator magnitudinis subtitulorum Movi; praedefinitum `0.6` (intervallum acceptum `0.1`–`3`) |
-| `PBN` | Opacitas fundi vitrei regulae imperii vimei; praedefinitum `0.12` (`0` diaphana, `1` opaca) |
+| `PBN` | Opacitas fundi vitrei regulae imperii vimei; praedefinitum `0.06` (`0` diaphana, `1` opaca) |
 | `DB` | Electio reponendi pro pseudo-appositionibus et themate visitatorum: `d1` aut `kv`; praedefinitum `d1` |
 | `D1` | Nexus D1 optionalis; necessarius pro analytica et pro copia D1 datorum KV |
 | `KV` | Nexus spatii nominum KV optionalis; adhibetur pro pseudo-appositionibus et themate visitatorum solum cum `DB=kv` et nexus existat |
@@ -166,7 +166,7 @@ Cum vimeum addis, URL publicum HTTP(S) ad fasciculum subtitulorum `.ass` insere.
 
 Fasciculi MKV sine subtitulo externo prima vestigia ASS inclusa ex more utuntur. **Exsecutionem difficilem H5** in consola administratoris permittens solum illud vimeum ad [movi-player](https://github.com/MrUjjwalG/movi-player) commutat, quod vestigia Matroska in navigatro legit et selectorem subtitulorum pro omnibus vestigiis inclusis praebet. Vimea quibus haec optio prohibita est via nativa HTML5/JASSUB exsistente utuntur. Subtituli ASS externi in via Movi in WebVTT navigatro compatiblem convertuntur; plena formatio ASS in via nativa manet. Movi petitionibus HTTP Range pro oneratione progressiva utitur, ergo procurator instrumentorum responsa `206 Partial Content` superiora servat et condicionem pro puncto terminali instrumentorum prohibet. Vide [mores petitionum Range](https://developers.cloudflare.com/cache/reference/range-requests/) et [limites Workers Cache](https://developers.cloudflare.com/workers/cache/limitations/) Cloudflare: Workers Cache responsum Worker quod iam `206` est non servat, ergo noli hoc punctum terminale cogere ut `200` syntheticum reddat.
 
-`WM` pone ut multiplicatorem magnitudinis subtitulorum Movi mutes (praedefinitum `0.6`, intervallum acceptum `0.1`–`3`). `PBN` pone ut opacitatem fundi vitrei regulae imperii vimei mutes (praedefinitum `0.12`; `0` diaphana est et `1` opaca).
+`WM` pone ut multiplicatorem magnitudinis subtitulorum Movi mutes (praedefinitum `0.6`, intervallum acceptum `0.1`–`3`). `PBN` pone ut opacitatem fundi vitrei regulae imperii vimei mutes (praedefinitum `0.06`; `0` diaphana est et `1` opaca).
 
 ### Viae lusoriae directa
 

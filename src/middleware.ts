@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from "astro";
 import { getEnv } from "@lib/cloudflare";
+import { adminSessionPath, refreshAdminSession } from "@lib/admin";
 import { routeForChinaCloudIp } from "@lib/ip";
 import { isRedirectManagementPath, r302Mode } from "@lib/r302-control";
 import { r302MisconfiguredResponse, redirectDisabledResponse } from "@lib/r302-error";
@@ -29,5 +30,18 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   if (pathname === "/Tree" || pathname.startsWith("/Tree/")) {
     return context.rewrite(new URL(`/tree${pathname.slice("/Tree".length)}`, context.url));
   }
-  return next();
+  const response = await next();
+  if (adminSessionPath(pathname)) {
+    const refreshed = await refreshAdminSession(context.request, env);
+    if (refreshed.cookie) {
+      const headers = new Headers(response.headers);
+      headers.append("set-cookie", refreshed.cookie);
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers
+      });
+    }
+  }
+  return response;
 };

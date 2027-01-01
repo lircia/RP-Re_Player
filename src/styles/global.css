@@ -3371,14 +3371,40 @@ body:has(.login-screen)::before {
 }
 
 .media-app .video-controls {
-  --player-glass-opacity: 0.12;
-  border: 1px solid rgba(215, 234, 247, 0.96);
+  --player-glass-opacity: 0.06;
+  border: 1px solid #FFFAF0;
   border-radius: 8px;
   background: rgba(247, 251, 255, var(--player-glass-opacity));
   box-shadow: 0 8px 28px rgba(34, 72, 101, 0.1);
   color: #587890;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(3px);
   transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.media-app .video-control-row .media-step-controls {
+  gap: clamp(6px, 1vw, 10px);
+}
+
+.media-app #videoTime {
+  color: #F0FFF0;
+}
+
+.media-app #playToggle,
+.media-app #videoPrevious,
+.media-app #videoNext {
+  color: #F0FFFF;
+}
+
+.media-app #fullscreenToggle {
+  color: #F0F8FF;
+}
+
+.media-app #muteToggle {
+  color: #F5FFFA;
+}
+
+.media-app #videoSpeedToggle {
+  color: #CCFFFF;
 }
 
 .media-app .player-control {
@@ -3391,7 +3417,7 @@ body:has(.login-screen)::before {
 .media-app .player-control:hover:not(:disabled),
 .media-app .player-control:focus-visible:not(:disabled) {
   border-color: transparent;
-  background: #eef8ff;
+  background: rgba(35, 63, 80, 0.38);
   color: var(--accent-dark);
 }
 
