@@ -12,6 +12,8 @@ interface ImportMetaEnv {
   readonly P?: string;
   readonly T?: string;
   readonly R302?: string;
+  readonly V1?: string;
+  readonly API?: string;
   readonly US?: string;
   readonly UI?: string;
   readonly UH?: string;

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Dark theme orbit star">
+  <rect width="64" height="64" rx="14" fill="#111315"/>
+  <ellipse cx="32" cy="32" rx="25.5" ry="10.5" fill="none" stroke="#B9B4A9" stroke-width="3.4" transform="rotate(-27 32 32)"/>
+  <circle cx="52.4" cy="18.9" r="2.7" fill="#DAD5CB"/>
+  <path d="M32 7C33.8 22.2 41.8 30.2 57 32C41.8 33.8 33.8 41.8 32 57C30.2 41.8 22.2 33.8 7 32C22.2 30.2 30.2 22.2 32 7Z" fill="#F4F0E7" stroke="#111315" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>

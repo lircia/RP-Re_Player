@@ -1,0 +1,642 @@
+/* Shared modern theme layer. Atoe and the legacy default theme keep their old UI. */
+
+body.visitor-theme-ant {
+  color-scheme: light;
+  --rp-page: #f3efe9;
+  --rp-surface: #fffdf9;
+  --rp-surface-soft: #f8f4ee;
+  --rp-surface-hover: #eee7dd;
+  --rp-ink: #2f2a25;
+  --rp-muted: #746b61;
+  --rp-line: #e3dbcf;
+  --rp-line-strong: #cdc0af;
+  --rp-accent: #b96f52;
+  --rp-accent-dark: #8f4f38;
+  --rp-accent-soft: #f5e8e0;
+  --rp-accent-ink: #fffaf6;
+  --rp-folder: #b35b4b;
+  --rp-coral: #a8654d;
+  --rp-danger: #b34848;
+  --rp-player: #1b1917;
+  --rp-player-soft: #292521;
+  --rp-topbar: rgba(255, 253, 249, 0.94);
+  --rp-sidebar: rgba(248, 244, 238, 0.94);
+  --rp-brand: #5f5145;
+  --rp-shadow: 0 18px 48px rgba(70, 57, 43, 0.12);
+  --rp-topbar-shadow: 0 8px 26px rgba(70, 57, 43, 0.07);
+  --rp-stage-empty: #f5f1eb;
+  --rp-stage-border: #d7ccbd;
+  --rp-stage-shadow: 0 22px 56px rgba(70, 57, 43, 0.15);
+  --rp-focus: rgba(185, 111, 82, 0.26);
+  --rp-radius: 10px;
+  --rp-radius-sm: 7px;
+  --rp-empty-radius: 18px;
+  --rp-empty-surface: #fffdf9;
+  --rp-empty-line: #d9cdbf;
+  --rp-empty-play: #b96f52;
+  --rp-empty-orbit: #d9b9a5;
+}
+
+body.visitor-theme-light {
+  color-scheme: light;
+  --rp-page: #f2f8f8;
+  --rp-surface: #ffffff;
+  --rp-surface-soft: #f5fbfa;
+  --rp-surface-hover: #e8f3f2;
+  --rp-ink: #223635;
+  --rp-muted: #6b817f;
+  --rp-line: #dbe9e8;
+  --rp-line-strong: #bfd6d4;
+  --rp-accent: #5f9e97;
+  --rp-accent-dark: #3d7b74;
+  --rp-accent-soft: #e6f4f2;
+  --rp-accent-ink: #ffffff;
+  --rp-folder: #b65d5d;
+  --rp-coral: #ad6b5f;
+  --rp-danger: #b54646;
+  --rp-player: #0e1c1b;
+  --rp-player-soft: #172928;
+  --rp-topbar: rgba(255, 255, 255, 0.94);
+  --rp-sidebar: rgba(247, 252, 251, 0.94);
+  --rp-brand: #3f716c;
+  --rp-shadow: 0 18px 48px rgba(48, 86, 84, 0.1);
+  --rp-topbar-shadow: 0 8px 26px rgba(48, 86, 84, 0.06);
+  --rp-stage-empty: #eef7f6;
+  --rp-stage-border: #c8dddb;
+  --rp-stage-shadow: 0 22px 56px rgba(48, 86, 84, 0.14);
+  --rp-focus: rgba(95, 158, 151, 0.24);
+  --rp-radius: 12px;
+  --rp-radius-sm: 8px;
+  --rp-empty-radius: 14px;
+  --rp-empty-surface: #ffffff;
+  --rp-empty-line: #c9dedb;
+  --rp-empty-play: #5f9e97;
+  --rp-empty-orbit: #a9d3ce;
+}
+
+body.visitor-theme-dark {
+  color-scheme: dark;
+  --rp-page: #0f1011;
+  --rp-surface: #17191a;
+  --rp-surface-soft: #1c1f20;
+  --rp-surface-hover: #25292a;
+  --rp-ink: #ecefed;
+  --rp-muted: #a2aaa7;
+  --rp-line: #2c3131;
+  --rp-line-strong: #454b4b;
+  --rp-accent: #d2cec4;
+  --rp-accent-dark: #eeeae1;
+  --rp-accent-soft: #292b2a;
+  --rp-accent-ink: #151617;
+  --rp-folder: #cf9b93;
+  --rp-coral: #c19286;
+  --rp-danger: #e08585;
+  --rp-player: #080909;
+  --rp-player-soft: #121414;
+  --rp-topbar: rgba(23, 25, 26, 0.95);
+  --rp-sidebar: rgba(20, 22, 23, 0.95);
+  --rp-brand: #e3ded4;
+  --rp-shadow: 0 22px 58px rgba(0, 0, 0, 0.46);
+  --rp-topbar-shadow: 0 8px 26px rgba(0, 0, 0, 0.34);
+  --rp-stage-empty: #151717;
+  --rp-stage-border: #3a3f3f;
+  --rp-stage-shadow: 0 26px 70px rgba(0, 0, 0, 0.56);
+  --rp-focus: rgba(210, 206, 196, 0.2);
+  --rp-radius: 10px;
+  --rp-radius-sm: 7px;
+  --rp-empty-radius: 8px;
+  --rp-empty-surface: #181a1b;
+  --rp-empty-line: #434848;
+  --rp-empty-play: #d7d2c8;
+  --rp-empty-orbit: #626968;
+}
+
+body.visitor-theme-irao {
+  color-scheme: light;
+  --rp-page: #eef3fa;
+  --rp-surface: #ffffff;
+  --rp-surface-soft: #f4f8fd;
+  --rp-surface-hover: #e4ebf6;
+  --rp-ink: #24354b;
+  --rp-muted: #6e8097;
+  --rp-line: #d8e2ef;
+  --rp-line-strong: #bac9de;
+  --rp-accent: #7893be;
+  --rp-accent-dark: #506e9b;
+  --rp-accent-soft: #e6edf8;
+  --rp-accent-ink: #ffffff;
+  --rp-folder: #b05f6b;
+  --rp-coral: #aa6c62;
+  --rp-danger: #b84f5a;
+  --rp-player: #0d1522;
+  --rp-player-soft: #162233;
+  --rp-topbar: rgba(255, 255, 255, 0.94);
+  --rp-sidebar: rgba(246, 249, 253, 0.94);
+  --rp-brand: #4c678e;
+  --rp-shadow: 0 18px 48px rgba(52, 76, 112, 0.1);
+  --rp-topbar-shadow: 0 8px 26px rgba(52, 76, 112, 0.06);
+  --rp-stage-empty: #eaf1fa;
+  --rp-stage-border: #c3d1e3;
+  --rp-stage-shadow: 0 22px 56px rgba(52, 76, 112, 0.14);
+  --rp-focus: rgba(120, 147, 190, 0.24);
+  --rp-radius: 10px;
+  --rp-radius-sm: 7px;
+  --rp-empty-radius: 16px;
+  --rp-empty-surface: #ffffff;
+  --rp-empty-line: #c5d2e4;
+  --rp-empty-play: #7893be;
+  --rp-empty-orbit: #b3c4dc;
+}
+
+body.theme-modern {
+  background: var(--rp-page);
+  color: var(--rp-ink);
+}
+
+body.theme-modern .media-app,
+body.theme-modern .admin-app,
+body.theme-modern .login-screen,
+body.theme-modern #tablePage,
+body.theme-modern .loading-screen,
+body.theme-modern .error-page {
+  --page: var(--rp-page);
+  --surface: var(--rp-surface);
+  --surface-soft: var(--rp-surface-soft);
+  --surface-hover: var(--rp-surface-hover);
+  --ink: var(--rp-ink);
+  --text: var(--rp-ink);
+  --muted: var(--rp-muted);
+  --line: var(--rp-line);
+  --line-strong: var(--rp-line-strong);
+  --accent: var(--rp-accent);
+  --accent-dark: var(--rp-accent-dark);
+  --accent-soft: var(--rp-accent-soft);
+  --accent-ink: var(--rp-accent-ink);
+  --folder: var(--rp-folder);
+  --coral: var(--rp-coral);
+  --danger: var(--rp-danger);
+  --player: var(--rp-player);
+  --player-soft: var(--rp-player-soft);
+  --shadow: var(--rp-shadow);
+  --radius: var(--rp-radius);
+}
+
+body.theme-modern .media-app {
+  background: var(--rp-page);
+  color: var(--rp-ink);
+}
+
+body.theme-modern .app-topbar,
+body.theme-modern .admin-topbar {
+  border-color: var(--rp-line);
+  background: var(--rp-topbar);
+  box-shadow: var(--rp-topbar-shadow);
+}
+
+body.theme-modern .media-app .app-topbar .app-brand strong {
+  border: 0;
+  background: none;
+  color: var(--rp-brand);
+  -webkit-text-fill-color: currentColor;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+body.theme-modern .app-brand-mark {
+  border-color: var(--rp-line);
+  background: var(--rp-surface);
+  box-shadow: 0 6px 18px var(--rp-focus);
+}
+
+body.theme-modern .library-pane {
+  border-color: var(--rp-line);
+  background: var(--rp-surface);
+  box-shadow: 8px 0 30px color-mix(in srgb, var(--rp-ink) 5%, transparent);
+}
+
+body.theme-modern .library-heading {
+  border-color: var(--rp-line);
+  background: var(--rp-surface-soft);
+}
+
+body.theme-modern .section-kicker {
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern .library-search,
+body.theme-modern .search-box {
+  border-color: var(--rp-line);
+  border-radius: var(--rp-radius-sm);
+  background: var(--rp-surface-soft);
+}
+
+body.theme-modern .library-search:focus-within,
+body.theme-modern .search-box:focus-within {
+  border-color: var(--rp-accent);
+  background: var(--rp-surface);
+  box-shadow: 0 0 0 3px var(--rp-focus);
+}
+
+body.theme-modern .file-row {
+  border: 1px solid transparent;
+  border-radius: var(--rp-radius-sm);
+}
+
+body.theme-modern .file-row:hover {
+  border-color: var(--rp-line);
+  background: var(--rp-surface-hover);
+}
+
+body.theme-modern .file-row.is-active,
+body.theme-modern .library-pane .file-row.is-active.is-played {
+  border-color: color-mix(in srgb, var(--rp-accent) 56%, var(--rp-line));
+  background: var(--rp-accent-soft);
+  box-shadow: inset 3px 0 0 var(--rp-accent);
+}
+
+body.theme-modern .library-pane .file-row.is-played {
+  border-color: var(--rp-line);
+  background: color-mix(in srgb, var(--rp-surface-soft) 82%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rp-surface) 60%, transparent);
+  backdrop-filter: none;
+}
+
+body.theme-modern .library-pane .file-row.is-played:hover {
+  border-color: var(--rp-line-strong);
+  background: var(--rp-surface-hover);
+}
+
+body.theme-modern .file-icon {
+  border-radius: var(--rp-radius-sm);
+  background: var(--rp-accent-soft);
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern .file-icon-folder,
+body.theme-modern .file-icon-folder.file-icon {
+  background: color-mix(in srgb, var(--rp-folder) 12%, var(--rp-surface));
+  color: var(--rp-folder);
+}
+
+body.theme-modern .file-icon-audio,
+body.theme-modern .file-icon-audio.file-icon {
+  background: color-mix(in srgb, var(--rp-coral) 13%, var(--rp-surface));
+  color: var(--rp-coral);
+}
+
+body.theme-modern .file-icon-video,
+body.theme-modern .file-icon-video.file-icon {
+  background: var(--rp-accent-soft);
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern .player-pane {
+  background: var(--rp-page);
+}
+
+body.theme-modern .player-stage {
+  border-color: var(--rp-stage-border);
+  border-radius: var(--rp-radius);
+  background: var(--rp-player);
+  box-shadow: var(--rp-stage-shadow);
+}
+
+body.theme-modern .player-stage:has(.player-empty:not([hidden])),
+body.theme-modern .player-stage:has(.file-frame:not([hidden])) {
+  background: var(--rp-stage-empty);
+}
+
+body.theme-modern .now-playing {
+  border-color: var(--rp-line);
+  border-radius: var(--rp-radius-sm);
+  background: var(--rp-surface);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--rp-ink) 7%, transparent);
+}
+
+body.theme-modern .media-badge {
+  border-color: var(--rp-line-strong);
+  background: var(--rp-accent-soft);
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern .media-app .audio-frame,
+body.theme-modern .media-app .player-stage[data-mode="audio"] {
+  background: var(--rp-surface-soft);
+}
+
+body.theme-modern .media-app .audio-poster,
+body.theme-modern .media-app .audio-cover-shell {
+  border-radius: var(--rp-radius-sm);
+}
+
+body.theme-modern .media-app .file-frame {
+  border-color: var(--rp-line);
+  background: color-mix(in srgb, var(--rp-surface) 95%, transparent);
+  color: var(--rp-ink);
+}
+
+body.theme-modern .media-app .player-control,
+body.theme-modern .media-app .video-controls,
+body.theme-modern .media-app .audio-controls {
+  color: var(--rp-ink);
+}
+
+body.theme-modern .media-app .video-controls {
+  border-color: var(--rp-line-strong);
+  background: color-mix(in srgb, var(--rp-surface) 84%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--rp-ink) 18%, transparent);
+}
+
+body.theme-modern .media-app .player-status,
+body.theme-modern .media-app .player-stats,
+body.theme-modern .media-app .library-footer {
+  color: var(--rp-muted);
+}
+
+body.theme-modern .media-app .primary-button,
+body.theme-modern .media-app .secondary-button,
+body.theme-modern .media-app .command-button,
+body.theme-modern .media-app .danger-button,
+body.theme-modern .admin-app .primary-button,
+body.theme-modern .admin-app .secondary-button,
+body.theme-modern .admin-app .danger-button,
+body.theme-modern .login-screen .primary-button {
+  border-color: var(--rp-line-strong);
+  border-radius: var(--rp-radius-sm);
+  background: var(--rp-accent-soft);
+  color: var(--rp-accent-dark);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--rp-ink) 7%, transparent);
+}
+
+body.theme-modern .media-app .primary-button:hover,
+body.theme-modern .admin-app .primary-button:hover,
+body.theme-modern .admin-app .secondary-button:hover,
+body.theme-modern .login-screen .primary-button:hover {
+  border-color: var(--rp-accent);
+  background: color-mix(in srgb, var(--rp-accent-soft) 74%, var(--rp-accent));
+}
+
+body.theme-modern .media-app .danger-button,
+body.theme-modern .admin-app .danger-button {
+  border-color: color-mix(in srgb, var(--rp-danger) 26%, var(--rp-line));
+  background: color-mix(in srgb, var(--rp-danger) 8%, var(--rp-surface));
+  color: var(--rp-danger);
+}
+
+/* Admin surfaces follow the same theme tokens. */
+body.theme-modern .admin-app,
+body.theme-modern .login-screen {
+  background: var(--rp-page);
+  color: var(--rp-ink);
+}
+
+body.theme-modern:has(.admin-app),
+body.theme-modern:has(.login-screen) {
+  background: var(--rp-page);
+}
+
+body.theme-modern .admin-sidebar {
+  border-color: var(--rp-line);
+  background: var(--rp-sidebar);
+  color: var(--rp-ink);
+  box-shadow: 10px 0 30px color-mix(in srgb, var(--rp-ink) 5%, transparent);
+}
+
+body.theme-modern .admin-nav-label,
+body.theme-modern .admin-page-heading p,
+body.theme-modern .admin-app .url-cell {
+  color: var(--rp-muted);
+}
+
+body.theme-modern .admin-nav-item,
+body.theme-modern .admin-tree-item {
+  border-radius: var(--rp-radius-sm);
+  color: var(--rp-muted);
+}
+
+body.theme-modern .admin-nav-item:hover,
+body.theme-modern .admin-nav-item:focus-visible,
+body.theme-modern .admin-tree-item:hover,
+body.theme-modern .admin-tree-item:focus-visible {
+  border-color: var(--rp-line);
+  background: var(--rp-surface-hover);
+  color: var(--rp-ink);
+}
+
+body.theme-modern .admin-nav-item.is-active,
+body.theme-modern .admin-tree-item.is-active {
+  border-color: color-mix(in srgb, var(--rp-accent) 50%, var(--rp-line));
+  background: var(--rp-accent-soft);
+  box-shadow: inset 3px 0 0 var(--rp-accent);
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern .admin-app .table-surface,
+body.theme-modern .admin-app .form-dialog,
+body.theme-modern .login-screen .login-panel {
+  border-color: var(--rp-line);
+  border-radius: var(--rp-radius);
+  background: var(--rp-surface);
+  color: var(--rp-ink);
+  box-shadow: var(--rp-shadow);
+}
+
+body.theme-modern .admin-app .table-toolbar {
+  border-color: var(--rp-line);
+  background: var(--rp-surface-soft);
+}
+
+body.theme-modern .admin-app .table-toolbar strong,
+body.theme-modern .admin-app .dialog-heading h2,
+body.theme-modern .login-screen .login-panel h1,
+body.theme-modern .admin-page-heading h1 {
+  color: var(--rp-ink);
+}
+
+body.theme-modern .admin-app .mount-table th,
+body.theme-modern .admin-app .mount-table td {
+  border-color: var(--rp-line);
+}
+
+body.theme-modern .admin-app .mount-table th {
+  background: var(--rp-surface-soft);
+  color: var(--rp-muted);
+}
+
+body.theme-modern .admin-app .mount-table td {
+  color: var(--rp-ink);
+}
+
+body.theme-modern .admin-app .mount-table tbody tr:hover {
+  background: var(--rp-surface-hover);
+  box-shadow: inset 3px 0 0 var(--rp-accent);
+}
+
+body.theme-modern .admin-app .type-chip {
+  border-color: var(--rp-line-strong);
+  background: var(--rp-accent-soft);
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern .admin-app .icon-button,
+body.theme-modern .admin-app .admin-theme-toggle {
+  border-color: transparent;
+  border-radius: var(--rp-radius-sm);
+  color: var(--rp-muted);
+}
+
+body.theme-modern .admin-app .icon-button:hover:not(:disabled),
+body.theme-modern .admin-app .admin-theme-toggle:hover:not(:disabled),
+body.theme-modern .admin-app .admin-theme-toggle:focus-visible {
+  border-color: var(--rp-line);
+  background: var(--rp-surface-hover);
+  color: var(--rp-ink);
+}
+
+body.theme-modern .admin-theme-toggle {
+  border-left: 3px solid var(--rp-accent);
+  background: var(--rp-surface);
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern .admin-app .form-dialog input,
+body.theme-modern .admin-app .form-dialog textarea,
+body.theme-modern .admin-app .form-dialog select,
+body.theme-modern .login-screen .login-form input {
+  border-color: var(--rp-line-strong);
+  border-radius: var(--rp-radius-sm);
+  background: var(--rp-surface-soft);
+  color: var(--rp-ink);
+}
+
+body.theme-modern .admin-app .form-dialog input:focus,
+body.theme-modern .admin-app .form-dialog textarea:focus,
+body.theme-modern .admin-app .form-dialog select:focus,
+body.theme-modern .login-screen .login-form input:focus {
+  border-color: var(--rp-accent);
+  box-shadow: 0 0 0 3px var(--rp-focus);
+}
+
+body.theme-modern .login-screen,
+body.theme-modern .login-screen:not(.has-custom-background)::after {
+  background: var(--rp-page);
+}
+
+/* Visitor analytics follows the global theme instead of a local toggle. */
+body.theme-modern #tablePage {
+  --bg: var(--rp-page);
+  --surface: var(--rp-surface);
+  --line: var(--rp-line);
+  --line-soft: var(--rp-line);
+  --text: var(--rp-ink);
+  --muted: var(--rp-muted);
+  --accent: var(--rp-accent);
+  --accent-ink: var(--rp-accent-ink);
+  background: var(--rp-page);
+  color: var(--rp-ink);
+}
+
+body.theme-modern .table-login {
+  background: var(--rp-page);
+}
+
+body.theme-modern .login-card,
+body.theme-modern .summary-card,
+body.theme-modern .event-panel {
+  border-color: var(--rp-line);
+  background: var(--rp-surface);
+  color: var(--rp-ink);
+  box-shadow: var(--rp-shadow);
+}
+
+body.theme-modern #tablePage input {
+  border-color: var(--rp-line-strong);
+  background: var(--rp-surface-soft);
+  color: var(--rp-ink);
+}
+
+body.theme-modern #tablePage button,
+body.theme-modern #tablePage a {
+  border-color: var(--rp-line-strong);
+  background: var(--rp-accent-soft);
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern #tablePage button:hover,
+body.theme-modern #tablePage a:hover {
+  border-color: var(--rp-accent);
+  background: color-mix(in srgb, var(--rp-accent-soft) 72%, var(--rp-accent));
+}
+
+body.theme-modern #tablePage th,
+body.theme-modern #tablePage td {
+  border-color: var(--rp-line);
+}
+
+/* Loading and error screens also consume the active theme. */
+body.theme-modern .loading-screen {
+  --ink: var(--rp-ink);
+  --muted: var(--rp-muted);
+  --paper: var(--rp-surface);
+  --scene: var(--rp-surface-soft);
+  --accent: var(--rp-accent-dark);
+  color: var(--rp-ink);
+  background: var(--rp-surface);
+  box-shadow: none;
+}
+
+body.theme-modern .loading-screen[data-lang="en"],
+body.theme-modern .loading-screen[data-lang="ja"] {
+  --accent: var(--rp-accent-dark);
+}
+
+body.theme-modern .loading-scene {
+  background: var(--rp-surface-soft);
+}
+
+body.theme-modern .loading-scene::after {
+  background: var(--rp-line);
+}
+
+body.theme-modern .loading-brand-name span,
+body.theme-modern .loading-tool-label,
+body.theme-modern .loading-menu-item::after {
+  background: var(--rp-ink);
+}
+
+body.theme-modern .loading-language-popover {
+  border-left-color: var(--rp-accent);
+  background: color-mix(in srgb, var(--rp-surface) 96%, transparent);
+}
+
+body.theme-modern .error-page {
+  color: var(--rp-ink);
+  background: var(--rp-page);
+}
+
+body.theme-modern .error-code {
+  color: var(--rp-accent-dark);
+}
+
+body.theme-modern .error-path {
+  border-color: var(--rp-line-strong);
+  color: var(--rp-muted);
+  background: var(--rp-surface);
+}
+
+body.theme-modern .error-logo path:first-child {
+  fill: var(--rp-ink);
+}
+
+body.theme-modern .error-logo path:nth-child(2) {
+  fill: var(--rp-accent-soft);
+}
+
+body.theme-modern .error-logo path:nth-child(3) {
+  fill: var(--rp-accent);
+}
+
+body.theme-modern :is(button, a, input, select, textarea):focus-visible {
+  outline-color: var(--rp-focus);
+}
+

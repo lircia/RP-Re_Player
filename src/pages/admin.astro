@@ -19,29 +19,33 @@ import {
 import SiteShell from "../layouts/SiteShell.astro";
 import { getEnv } from "@lib/cloudflare";
 import { isAdmin } from "@lib/admin";
+import { getVisitorTheme, themeFavicon, visitorThemeLabels, visitorThemes } from "@lib/theme";
 
 const env = await getEnv(Astro);
 const loggedIn = await isAdmin(Astro.request, env);
+const visitorTheme = await getVisitorTheme(env);
+const themeIcon = themeFavicon(visitorTheme);
 const siteName = env.N?.trim() || "Re-Player";
 ---
 
 <SiteShell title="Admin" pageBackground="admin">
   {
     !loggedIn ? (
-      <main class="login-screen">
+      <main class="login-screen" data-theme={visitorTheme}>
         <label class="language-box login-language">
           <Languages size={18} aria-hidden="true" />
           <span class="sr-only" data-i18n="language">Language</span>
           <select class="language-select" aria-label="Language">
-            <option value="en">English</option>
-            <option value="zh">简体中文</option>
+            <option value="la">Latina</option>
             <option value="ja">日本語</option>
+            <option value="zh">简体中文</option>
+            <option value="en">English</option>
           </select>
         </label>
 
         <section class="login-panel">
           <div class="login-brand" aria-label={siteName}>
-            <span class="app-brand-mark">RP</span>
+            <img class="app-brand-mark" data-site-brand-icon src={themeIcon} alt="" aria-hidden="true" />
             <span>
               <strong>{siteName}</strong>
               <small data-i18n="console">Admin console</small>
@@ -60,10 +64,10 @@ const siteName = env.N?.trim() || "Re-Player";
         </section>
       </main>
     ) : (
-      <div class="admin-app">
+      <div class="admin-app" data-theme={visitorTheme}>
         <header class="admin-topbar">
           <div class="app-brand" aria-label={siteName}>
-            <span class="app-brand-mark">RP</span>
+            <img class="app-brand-mark" data-site-brand-icon src={themeIcon} alt="" aria-hidden="true" />
             <span>
               <strong>{siteName}</strong>
               <small data-i18n="console">Admin console</small>
@@ -72,17 +76,23 @@ const siteName = env.N?.trim() || "Re-Player";
           <div class="admin-topbar-actions">
             <button id="mobileAdminTreeToggle" class="icon-button mobile-admin-tree-toggle" type="button" aria-label="Open storage" aria-controls="adminSidebar" aria-expanded="false"><Folder size={18} /></button>
             {env.R302?.trim() === "1" && <a class="icon-button" href="/302" title="302 redirects" data-i18n-title="redirectMounts" aria-label="302 redirects"><ArrowLeftRight size={18} /><span class="sr-only" data-i18n="redirectMounts">302 redirects</span></a>}
-            <button id="visitorThemeBtn" class="admin-theme-toggle" type="button" title="Visitor theme">
+            <label class="admin-theme-toggle admin-theme-select" title="Visitor theme">
               <Palette size={16} aria-hidden="true" />
-              <span id="visitorThemeLabel">Visitor theme: Default</span>
-            </button>
+              <span class="sr-only" data-i18n="visitorTheme">Visitor theme</span>
+              <select id="visitorThemeSelect" aria-label="Visitor theme">
+                {visitorThemes.map((theme) => (
+                  <option value={theme} selected={theme === visitorTheme}>{visitorThemeLabels[theme]}</option>
+                ))}
+              </select>
+            </label>
             <label class="language-box">
               <Languages size={18} aria-hidden="true" />
               <span class="sr-only" data-i18n="language">Language</span>
               <select class="language-select" aria-label="Language">
-                <option value="en">English</option>
-                <option value="zh">简体中文</option>
+                <option value="la">Latina</option>
                 <option value="ja">日本語</option>
+                <option value="zh">简体中文</option>
+                <option value="en">English</option>
               </select>
             </label>
             <button id="logoutBtn" class="icon-button" type="button" title="Sign out" data-i18n-title="signOut">
@@ -158,11 +168,11 @@ const siteName = env.N?.trim() || "Re-Player";
                 <input name="folder" type="text" value="/" autocomplete="off" required />
               </label>
               <label class="field">
-                <span id="mountNameLabel" data-i18n="name">Name</span>
+                <span data-i18n="name">Name</span>
                 <input name="name" type="text" placeholder="movie.mp4" autocomplete="off" required />
               </label>
             </div>
-            <div id="typeRow" class="form-row">
+            <div class="form-row">
               <label class="field">
                 <span data-i18n="type">Type</span>
                 <select id="kindSelect" name="kind">
@@ -179,20 +189,8 @@ const siteName = env.N?.trim() || "Re-Player";
             </div>
             <label class="field">
               <span id="urlLabel" data-i18n="mediaUrl">Media URL</span>
-              <textarea name="url" required data-i18n-placeholder="mediaUrlHint" placeholder="https://example.com/video.mp4 or S:\Media\video.mp4"></textarea>
+              <textarea name="url" required placeholder="https://example.com/video.mp4"></textarea>
             </label>
-            <div class="h5-player-field">
-              <label class="h5-player-enable">
-                <input id="mountLocalFolder" type="checkbox" value="1" />
-                <span data-i18n="mountLocalFolder">Mount local folder</span>
-              </label>
-              <div id="localFolderOptions" class="h5-player-options" hidden>
-                <label>
-                  <input id="includeSubdirectories" type="checkbox" value="1" />
-                  <span data-i18n="includeSubdirectories">Include subdirectories</span>
-                </label>
-              </div>
-            </div>
             <label id="descriptionField" class="field" hidden>
               <span data-i18n="description">Description</span>
               <textarea name="description" class="large-textarea" data-i18n-placeholder="descriptionHint" placeholder="Markdown is supported. Use ##ffffff: for a line color."></textarea>
@@ -209,7 +207,6 @@ const siteName = env.N?.trim() || "Re-Player";
               <div class="h5-player-options">
                 <label><input name="h5Player" type="checkbox" value="playsvideo" /><span data-i18n="playsVideo">PlaysVideo</span></label>
                 <label><input name="h5Player" type="checkbox" value="movi" /><span data-i18n="moviPlayer">Movi Player</span></label>
-                <label><input name="h5Player" type="checkbox" value="vplayer" /><span data-i18n="vplayer">VPlayer</span></label>
                 <label><input name="h5Player" type="checkbox" value="select" /><span data-i18n="selfSelect">Self-select</span></label>
               </div>
             </div>
@@ -250,16 +247,17 @@ const siteName = env.N?.trim() || "Re-Player";
 
   <script>
     import { visitorUrl } from "@lib/visitor-route";
+    import { commonTranslation, isLanguageCode, languageOptionsHtml, type LanguageCode } from "@lib/locales";
 
     const c = {
       en: {
         language: "Language", console: "Admin console", signIn: "Sign in", signInCopy: "Enter the administrator password to continue.",
         password: "Password", signOut: "Sign out", storage: "Storage", rootDirectory: "Root directory", mediaFiles: "Media files", pseudoMounts: "Pseudo mounts",
         pageCopy: "Manage public media links, subtitles, and lyrics.", addFile: "Add file", refresh: "Refresh",
-        name: "Name", mountName: "Folder name", mountLocalFolder: "Mount local folder", includeSubdirectories: "Include subdirectories", folderCreated: "Imported {count} files.", path: "Path", type: "Type", subtitle: "Subtitles / Lyrics", source: "Source", actions: "Actions",
+        name: "Name", path: "Path", type: "Type", subtitle: "Subtitles / Lyrics", source: "Source", actions: "Actions",
         loading: "Loading...", addMount: "Add pseudo mount", close: "Close", folder: "Folder", video: "Video",
-        audio: "Audio", image: "Image", file: "File", posterUrl: "Poster URL", mediaUrl: "Media URL", mediaUrlHint: "HTTP(S) URL or an absolute local path such as S:\\Media\\video.mp4", url: "URL", assUrl: "ASS subtitle URL",
-        lrcUrl: "Lyrics URL", bilingual: "Bilingual lyrics", otherLrcUrl: "Other-language lyrics URL", embeddedMultiSubtitles: "H5 difficult playback", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", vplayer: "VPlayer", selfSelect: "Self-select", description: "Description", descriptionHint: "Markdown supported. Start a line with ##ffffff: or ##rgb(255,255,255): to set its color.",
+        audio: "Audio", image: "Image", file: "File", posterUrl: "Poster URL", mediaUrl: "Media URL", url: "URL", assUrl: "ASS subtitle URL",
+        lrcUrl: "Lyrics URL", bilingual: "Bilingual lyrics", otherLrcUrl: "Other-language lyrics URL", embeddedMultiSubtitles: "H5 difficult playback", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "Self-select", description: "Description", descriptionHint: "Markdown supported. Start a line with ##ffffff: or ##rgb(255,255,255): to set its color.",
         cancel: "Cancel", create: "Create", empty: "No pseudo mounts yet", item: "item", items: "items",
         wrongPassword: "Incorrect password.", signingIn: "Signing in...", loadFailed: "Could not load pseudo mounts.",
         createFailed: "Could not create the pseudo mount.", created: "Pseudo mount created.", delete: "Delete",
@@ -269,10 +267,10 @@ const siteName = env.N?.trim() || "Re-Player";
       zh: {
         language: "语言", console: "管理后台", signIn: "登录", signInCopy: "请输入管理员密码以继续。", password: "密码",
         signOut: "退出登录", storage: "存储", rootDirectory: "根目录", mediaFiles: "媒体文件", pseudoMounts: "伪挂载", pageCopy: "管理公开媒体链接、字幕及歌词。",
-        addFile: "添加文件", refresh: "刷新", name: "文件名", mountName: "挂载目录名", mountLocalFolder: "挂载本地文件夹", includeSubdirectories: "下级目录访问", folderCreated: "已导入 {count} 个文件。", path: "路径", type: "类型", subtitle: "字幕 / 歌词",
+        addFile: "添加文件", refresh: "刷新", name: "文件名", path: "路径", type: "类型", subtitle: "字幕 / 歌词",
         source: "源链接", actions: "操作", loading: "正在加载...", addMount: "添加伪挂载", close: "关闭",
-        folder: "目录", video: "视频", audio: "音频", image: "图片", file: "文件", posterUrl: "封面链接", mediaUrl: "媒体链接", mediaUrlHint: "HTTP(S) 链接或本机绝对路径，例如 S:\\Media\\video.mp4", url: "链接",
-        assUrl: "ASS 字幕链接", lrcUrl: "歌词链接", bilingual: "是否双语", otherLrcUrl: "另一语言歌词链接", embeddedMultiSubtitles: "H5 难以播放", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", vplayer: "VPlayer", selfSelect: "自择", description: "说明", descriptionHint: "支持 Markdown。行首使用 ##ffffff: 或 ##rgb(255,255,255): 设置该行文字颜色。",
+        folder: "目录", video: "视频", audio: "音频", image: "图片", file: "文件", posterUrl: "封面链接", mediaUrl: "媒体链接", url: "链接",
+        assUrl: "ASS 字幕链接", lrcUrl: "歌词链接", bilingual: "是否双语", otherLrcUrl: "另一语言歌词链接", embeddedMultiSubtitles: "H5 难以播放", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "自择", description: "说明", descriptionHint: "支持 Markdown。行首使用 ##ffffff: 或 ##rgb(255,255,255): 设置该行文字颜色。",
         cancel: "取消", create: "创建", empty: "暂无伪挂载", item: "项", items: "项",
         wrongPassword: "密码错误。", signingIn: "正在登录...", loadFailed: "无法读取伪挂载。",
         createFailed: "无法创建伪挂载。", created: "伪挂载已创建。", delete: "删除", deleteConfirm: "删除此伪挂载？",
@@ -282,45 +280,52 @@ const siteName = env.N?.trim() || "Re-Player";
         language: "言語", console: "管理コンソール", signIn: "ログイン", signInCopy: "管理者パスワードを入力してください。",
         password: "パスワード", signOut: "ログアウト", storage: "ストレージ", rootDirectory: "ルートディレクトリ", mediaFiles: "メディアファイル", pseudoMounts: "疑似マウント",
         pageCopy: "公開メディアリンク、字幕、歌詞を管理します。", addFile: "ファイルを追加", refresh: "更新",
-        name: "名前", mountName: "マウント先フォルダー名", mountLocalFolder: "ローカルフォルダーをマウント", includeSubdirectories: "下位フォルダーも含める", folderCreated: "{count} 個のファイルを登録しました。", path: "パス", type: "種類", subtitle: "字幕 / 歌詞", source: "元リンク", actions: "操作",
+        name: "名前", path: "パス", type: "種類", subtitle: "字幕 / 歌詞", source: "元リンク", actions: "操作",
         loading: "読み込み中...", addMount: "疑似マウントを追加", close: "閉じる", folder: "フォルダー",
-        video: "動画", audio: "音声", image: "画像", file: "ファイル", posterUrl: "ポスターURL", mediaUrl: "メディアURL", mediaUrlHint: "HTTP(S) URL または S:\\Media\\video.mp4 のようなローカル絶対パス", url: "リンク",
-        assUrl: "ASS字幕URL", lrcUrl: "歌詞URL", bilingual: "二言語歌詞", otherLrcUrl: "別言語の歌詞URL", embeddedMultiSubtitles: "H5 で再生困難", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", vplayer: "VPlayer", selfSelect: "プレーヤー選択", description: "説明", descriptionHint: "Markdown 対応。行頭に ##ffffff: または ##rgb(255,255,255): で色を指定します。",
+        video: "動画", audio: "音声", image: "画像", file: "ファイル", posterUrl: "ポスターURL", mediaUrl: "メディアURL", url: "リンク",
+        assUrl: "ASS字幕URL", lrcUrl: "歌詞URL", bilingual: "二言語歌詞", otherLrcUrl: "別言語の歌詞URL", embeddedMultiSubtitles: "H5 で再生困難", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "プレーヤー選択", description: "説明", descriptionHint: "Markdown 対応。行頭に ##ffffff: または ##rgb(255,255,255): で色を指定します。",
         cancel: "キャンセル", create: "作成", empty: "疑似マウントはありません", item: "件",
         items: "件", wrongPassword: "パスワードが正しくありません。", signingIn: "ログイン中...",
         loadFailed: "疑似マウントを読み込めませんでした。", createFailed: "疑似マウントを作成できませんでした。",
         created: "疑似マウントを作成しました。", delete: "削除", deleteConfirm: "この疑似マウントを削除しますか？",
         deleteFailed: "疑似マウントを削除できませんでした。", visitorTheme: "ビジターテーマ", themeChanged: "ビジターテーマを切り替えました", themeFailed: "ビジターテーマを切り替えられませんでした。", redirectMounts: "302 転送"
+      },
+      lzh: {
+        language: "語", console: "管理之府", signIn: "入", signInCopy: "請輸管理密語以續。",
+        password: "密語", signOut: "出", storage: "所藏", rootDirectory: "根目錄", mediaFiles: "媒檔", pseudoMounts: "假掛",
+        pageCopy: "治公示媒鏈、字幕及歌辭。", addFile: "添檔", refresh: "更之",
+        name: "名", path: "路", type: "類", subtitle: "字幕／歌詞", source: "源", actions: "事",
+        loading: "載入中…", addMount: "添假掛", close: "闔", folder: "目錄", video: "影像",
+        audio: "音聲", image: "圖", file: "文書", posterUrl: "封面之址", mediaUrl: "媒體之址", url: "網址", assUrl: "ASS 字幕之址",
+        lrcUrl: "歌詞之址", bilingual: "雙語歌詞", otherLrcUrl: "他語歌詞之址", embeddedMultiSubtitles: "H5 難播", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "自擇", description: "說明", descriptionHint: "可用 Markdown。行首置 ##ffffff: 或 ##rgb(255,255,255): 以定其色。",
+        cancel: "罷", create: "作", empty: "尚無假掛", item: "項", items: "項",
+        wrongPassword: "密語不合。", signingIn: "入中…", loadFailed: "假掛載入不成。",
+        createFailed: "假掛未能添。", created: "假掛已添。", delete: "除",
+        deleteConfirm: "除是假掛乎？", deleteFailed: "假掛未能除。",
+        visitorTheme: "訪客之式", themeChanged: "訪客之式已易", themeFailed: "訪客之式未能易", redirectMounts: "302 轉址"
       }
     } as const;
 
-    type Lang = keyof typeof c;
-    type Item = { id: string; name: string; path: string; url: string; kind: "video" | "audio" | "image" | "file"; description?: string; poster?: string; sub?: string; embeddedMulti?: boolean; h5Player?: "playsvideo" | "movi" | "vplayer" | "select"; lrc?: string; lrc2?: string };
-    type VisitorTheme = "default" | "gray";
+    type Lang = LanguageCode;
+    type Item = { id: string; name: string; path: string; url: string; kind: "video" | "audio" | "image" | "file"; description?: string; poster?: string; sub?: string; embeddedMulti?: boolean; h5Player?: "playsvideo" | "movi" | "select"; lrc?: string; lrc2?: string };
+    type VisitorTheme = "default" | "ant" | "light" | "dark" | "irao" | "atoe";
     let lang: Lang = "en";
     let items: Item[] = [];
     let currentFolder = "/root";
-    let visitorTheme: VisitorTheme = "default";
+    let visitorTheme: VisitorTheme = ((document.querySelector("#visitorThemeSelect") as unknown as HTMLSelectElement | null)?.value as VisitorTheme) || "default";
     const expandedFolders = new Set<string>(["/root"]);
-    const themeNames: Record<Lang, Record<VisitorTheme, string>> = {
-      en: { default: "Default", gray: "Light Gray" },
-      zh: { default: "默认", gray: "浅灰" },
-      ja: { default: "デフォルト", gray: "ライトグレー" }
+    const themeNames: Partial<Record<Lang, Record<VisitorTheme, string>>> = {
+      en: { default: "Default (legacy)", ant: "Ant", light: "Light", dark: "Dark", irao: "Irao", atoe: "Atoe" },
+      zh: { default: "默认（旧版）", ant: "Ant", light: "浅色", dark: "深色", irao: "Irao", atoe: "Atoe" },
+      ja: { default: "デフォルト（旧）", ant: "Ant", light: "ライト", dark: "ダーク", irao: "Irao", atoe: "Atoe" }
     };
     const e: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
     const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (x) => e[x]);
     const displayPath = (path: string) => path.replace(/^\/root(?=\/|$)/, "") || "/";
-    const displaySource = (source: string) => {
-      try {
-        const url = new URL(source);
-        if (url.protocol !== "file:") return source;
-        const decoded = decodeURIComponent(url.pathname);
-        return /^[a-z]:\//i.test(decoded.slice(1)) ? decoded.slice(1).replace(/\//g, "\\") : decoded;
-      } catch {
-        return source;
-      }
+    const t = (k: keyof (typeof c)["en"]) => {
+      const legacy = c as unknown as Partial<Record<Lang, Partial<(typeof c)["en"]>>>;
+      return legacy[lang]?.[k] || commonTranslation(lang, k) || c.en[k];
     };
-    const t = (k: keyof (typeof c)["en"]) => c[lang][k];
     const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/")) || "/root";
     const folderName = (path: string) => path.split("/").filter(Boolean).pop() || "root";
     const shortFolderName = (path: string) => {
@@ -338,35 +343,35 @@ const siteName = env.N?.trim() || "Re-Player";
     };
 
     function renderThemeControl() {
-      const button = document.querySelector<HTMLButtonElement>("#visitorThemeBtn");
-      const label = document.querySelector<HTMLElement>("#visitorThemeLabel");
-      if (!button || !label) return;
-      const value = `${t("visitorTheme")}: ${themeNames[lang][visitorTheme]}`;
-      label.textContent = value;
-      button.title = value;
+      const select = document.querySelector("#visitorThemeSelect") as unknown as HTMLSelectElement | null;
+      if (!select) return;
+      select.value = visitorTheme;
+      select.querySelectorAll("option").forEach((option) => {
+        const key = option.value as VisitorTheme;
+        const names = themeNames[lang];
+        if (names?.[key]) option.textContent = names[key];
+      });
+      const value = `${t("visitorTheme")}: ${(themeNames[lang] || themeNames.en)![visitorTheme]}`;
+      select.title = value;
+      select.setAttribute("aria-label", value);
     }
 
     function applyLanguage() {
-      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang === "ja" ? "ja" : "en";
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang === "zh-TW" ? "zh-TW" : lang;
+      document.documentElement.dir = ["ar", "arz", "fa", "he", "ur"].includes(lang) ? "rtl" : "ltr";
       document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
         const key = el.dataset.i18n as keyof (typeof c)["en"];
-        if (key && c[lang][key]) el.textContent = t(key);
+        if (key) el.textContent = t(key);
       });
       document.querySelectorAll<HTMLElement>("[data-i18n-title]").forEach((el) => {
         const key = el.dataset.i18nTitle as keyof (typeof c)["en"];
-        if (key && c[lang][key]) el.title = t(key);
+        if (key) el.title = t(key);
       });
       document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-i18n-placeholder]").forEach((el) => {
         const key = el.dataset.i18nPlaceholder as keyof (typeof c)["en"];
-        if (key && c[lang][key]) el.placeholder = t(key);
+        if (key) el.placeholder = t(key);
       });
       document.querySelectorAll(".language-select").forEach((el) => ((el as unknown as HTMLSelectElement).value = lang));
-      const mountAsFolder = document.querySelector<HTMLInputElement>("#mountLocalFolder")?.checked;
-      const mountNameLabel = document.querySelector<HTMLElement>("#mountNameLabel");
-      if (mountNameLabel) {
-        mountNameLabel.dataset.i18n = mountAsFolder ? "mountName" : "name";
-        mountNameLabel.textContent = t(mountAsFolder ? "mountName" : "name");
-      }
       renderTree();
       renderRows();
       renderThemeControl();
@@ -442,10 +447,8 @@ const siteName = env.N?.trim() || "Re-Player";
           <td><span class="table-file">${typeIcon(item.kind)}<span>${esc(item.name)}</span></span></td>
           <td><a class="url-cell path-cell" href="${esc(visitorUrl(item.path))}" title="${esc(displayPath(item.path))}" target="_blank" rel="noreferrer">${esc(displayPath(item.path))}</a></td>
           <td><span class="type-chip">${esc(t(item.kind))}</span></td>
-          <td>${item.kind === "file" ? '<span class="url-cell">-</span>' : item.kind === "video" ? `<span class="type-chip">${item.sub ? "ASS" : "-"}${item.embeddedMulti ? ` + ${item.h5Player === "playsvideo" ? "PlaysVideo" : item.h5Player === "vplayer" ? "VPlayer" : item.h5Player === "select" ? t("selfSelect") : "Movi"}` : ""}</span>` : item.lrc ? `<span class="type-chip">LRC${item.lrc2 ? " x2" : ""}</span>` : '<span class="url-cell">-</span>'}</td>
-          <td>${item.url.startsWith("file:")
-            ? `<span class="url-cell source-cell" title="${esc(displaySource(item.url))}">${esc(displaySource(item.url))}</span>`
-            : `<a class="url-cell source-cell" href="${esc(item.url)}" title="${esc(item.url)}" target="_blank" rel="noreferrer">${esc(item.url)}</a>`}</td>
+          <td>${item.kind === "file" ? '<span class="url-cell">-</span>' : item.kind === "video" ? `<span class="type-chip">${item.sub ? "ASS" : "-"}${item.embeddedMulti ? ` + ${item.h5Player === "playsvideo" ? "PlaysVideo" : item.h5Player === "select" ? t("selfSelect") : "Movi"}` : ""}</span>` : item.lrc ? `<span class="type-chip">LRC${item.lrc2 ? " x2" : ""}</span>` : '<span class="url-cell">-</span>'}</td>
+          <td><a class="url-cell source-cell" href="${esc(item.url)}" title="${esc(item.url)}" target="_blank" rel="noreferrer">${esc(item.url)}</a></td>
           <td><span class="row-actions"><button class="icon-button danger-button" type="button" data-delete="${esc(item.id)}" title="${esc(t("delete"))}">${trash}<span class="sr-only">${esc(t("delete"))}</span></button></span></td>
         </tr>
       `).join("");
@@ -466,24 +469,28 @@ const siteName = env.N?.trim() || "Re-Player";
 
     document.querySelectorAll(".language-select").forEach((element) => {
       const select = element as unknown as HTMLSelectElement;
+      select.innerHTML = languageOptionsHtml();
       select.addEventListener("change", () => {
-        lang = select.value as Lang;
+        if (!isLanguageCode(select.value)) return;
+        lang = select.value;
         localStorage.setItem("rp_l", lang);
+        document.cookie = `rp_l=${encodeURIComponent(lang)}; Path=/; Max-Age=31536000; SameSite=Lax`;
         applyLanguage();
       });
     });
 
-    const saved = localStorage.getItem("rp_l");
-    if (saved === "en" || saved === "zh" || saved === "ja") lang = saved;
+    const saved = localStorage.getItem("rp_l") || document.cookie.split("; ").find((part) => part.startsWith("rp_l="))?.slice(5) || "";
+    if (isLanguageCode(saved)) lang = saved;
     applyLanguage();
 
     async function detectLanguage() {
       try {
         const response = await fetch("/api/public/geo");
         const data = (await response.json()) as { ok?: boolean; lang?: Lang };
-        if (!data.ok || (data.lang !== "en" && data.lang !== "zh" && data.lang !== "ja")) return;
+        const detected = data.lang;
+        if (!data.ok || !detected || !isLanguageCode(detected)) return;
         if (localStorage.getItem("rp_l")) return;
-        lang = data.lang;
+        lang = detected;
         applyLanguage();
       } catch {
         // English remains the default when location detection is unavailable.
@@ -538,27 +545,16 @@ const siteName = env.N?.trim() || "Re-Player";
     const bilingual = document.querySelector<HTMLInputElement>("#bilingualToggle");
     const lrc2Field = document.querySelector<HTMLElement>("#lrc2Field");
     const folderInput = form?.querySelector<HTMLInputElement>('[name="folder"]');
-    const mountLocalFolder = document.querySelector<HTMLInputElement>("#mountLocalFolder");
-    const localFolderOptions = document.querySelector<HTMLElement>("#localFolderOptions");
-    const typeRow = document.querySelector<HTMLElement>("#typeRow");
-    const mountNameLabel = document.querySelector<HTMLElement>("#mountNameLabel");
     const toggleFields = () => {
       if (!kind || !urlLabel || !posterField || !subField || !embeddedMultiField || !embeddedMulti || !lrcFields || !descriptionField || !bilingual || !lrc2Field) return;
-      const folderMount = Boolean(mountLocalFolder?.checked);
       const file = kind.value === "file";
-      if (typeRow) typeRow.hidden = folderMount;
-      if (mountNameLabel) {
-        mountNameLabel.dataset.i18n = folderMount ? "mountName" : "name";
-        mountNameLabel.textContent = t(folderMount ? "mountName" : "name");
-      }
-      if (localFolderOptions) localFolderOptions.hidden = !folderMount;
       urlLabel.dataset.i18n = file ? "url" : "mediaUrl";
       urlLabel.textContent = file ? t("url") : t("mediaUrl");
-      posterField.hidden = folderMount || file;
-      subField.hidden = folderMount || kind.value !== "video";
-      embeddedMultiField.hidden = folderMount || kind.value !== "video";
-      lrcFields.hidden = folderMount || kind.value !== "audio";
-      descriptionField.hidden = folderMount || !file;
+      posterField.hidden = file;
+      subField.hidden = kind.value !== "video";
+      embeddedMultiField.hidden = kind.value !== "video";
+      lrcFields.hidden = kind.value !== "audio";
+      descriptionField.hidden = !file;
       if (file) posterField.querySelector<HTMLInputElement>("input")!.value = "";
       if (kind.value !== "video") subField.querySelector<HTMLInputElement>("input")!.value = "";
       if (kind.value !== "video") {
@@ -607,7 +603,6 @@ const siteName = env.N?.trim() || "Re-Player";
     });
     document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => dialog?.close()));
     kind?.addEventListener("change", toggleFields);
-    mountLocalFolder?.addEventListener("change", toggleFields);
     bilingual?.addEventListener("change", toggleFields);
     embeddedMulti?.addEventListener("change", () => syncH5PlayerChoices(embeddedMulti));
     h5PlayerChoices.forEach((choice) => choice.addEventListener("change", () => syncH5PlayerChoices(choice)));
@@ -617,13 +612,11 @@ const siteName = env.N?.trim() || "Re-Player";
       event.preventDefault();
       const status = document.querySelector<HTMLElement>("#formStatus");
       set(status, t("loading"));
-      const folderMount = Boolean(mountLocalFolder?.checked);
-      const response = await fetch(folderMount ? "/api/admin/local-folder" : "/api/admin/links", {
+      const response = await fetch("/api/admin/links", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...Object.fromEntries(new FormData(form).entries()),
-          recursive: Boolean(document.querySelector<HTMLInputElement>("#includeSubdirectories")?.checked),
           embeddedMulti: Boolean(embeddedMulti?.checked),
           h5Player: h5PlayerChoices.find((choice) => choice.checked)?.value || ""
         })
@@ -633,7 +626,7 @@ const siteName = env.N?.trim() || "Re-Player";
       form.reset();
       if (folderInput) folderInput.value = displayPath(currentFolder);
       toggleFields();
-      set(status, folderMount ? t("folderCreated").replace("{count}", String(data.count || 0)) : t("created"), "ok");
+      set(status, t("created"), "ok");
       await loadLinks();
       setTimeout(() => dialog?.close(), 350);
     });
@@ -652,7 +645,7 @@ const siteName = env.N?.trim() || "Re-Player";
     });
 
     document.querySelector("#refreshLinks")?.addEventListener("click", () => loadLinks().catch((error) => set(document.querySelector("#adminStatus") as HTMLElement | null, error.message, "error")));
-    const themeButton = document.querySelector<HTMLButtonElement>("#visitorThemeBtn");
+    const themeSelect = document.querySelector("#visitorThemeSelect") as unknown as HTMLSelectElement | null;
     async function readThemeResponse(response: Response) {
       const text = await response.text();
       let data: { ok?: boolean; theme?: VisitorTheme; error?: string; details?: unknown } = {};
@@ -671,27 +664,33 @@ const siteName = env.N?.trim() || "Re-Player";
       return { theme };
     }
     async function loadVisitorTheme() {
-      if (!themeButton) return;
+      if (!themeSelect) return;
       const response = await fetch("/api/admin/theme");
       if (response.status === 401) return location.reload();
       const data = await readThemeResponse(response);
       visitorTheme = data.theme;
       renderThemeControl();
     }
-    themeButton?.addEventListener("click", async () => {
+    themeSelect?.addEventListener("change", async () => {
       const status = document.querySelector<HTMLElement>("#adminStatus");
-      themeButton.disabled = true;
+      const nextTheme = themeSelect.value as VisitorTheme;
+      themeSelect.disabled = true;
       try {
-        const response = await fetch("/api/admin/theme", { method: "POST" });
+        const response = await fetch("/api/admin/theme", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ theme: nextTheme })
+        });
         if (response.status === 401) return location.reload();
         const data = await readThemeResponse(response);
         visitorTheme = data.theme;
         renderThemeControl();
-        set(status, `${t("themeChanged")}: ${themeNames[lang][visitorTheme]}`, "ok");
+        set(status, `${t("themeChanged")}: ${(themeNames[lang] || themeNames.en)![visitorTheme]}`, "ok");
+        location.reload();
       } catch (error) {
         set(status, error instanceof Error ? error.message : t("themeFailed"), "error");
       } finally {
-        themeButton.disabled = false;
+        themeSelect.disabled = false;
       }
     });
     document.querySelector("#logoutBtn")?.addEventListener("click", async () => {

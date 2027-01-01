@@ -1,0 +1,114 @@
+---
+import { Image as ImageIcon, Music2, Play } from "@lucide/astro";
+
+type PlayerVariant = "legacy" | "default" | "atoe" | "ant" | "light" | "dark" | "irao";
+
+interface Props {
+  variant?: PlayerVariant;
+}
+
+const { variant = "ant" } = Astro.props;
+---
+
+{
+  variant === "legacy" || variant === "default" || variant === "atoe" ? (
+    <div id="emptyPlayer" class="player-empty">
+      <span class="player-empty-mark"><Play size={34} fill="currentColor" /></span>
+      <strong data-i18n="nothingPlaying">Nothing playing</strong>
+    </div>
+  ) : variant === "ant" ? (
+    <div id="emptyPlayer" class="player-empty player-empty-ant">
+      <div class="empty-ant-stack" aria-hidden="true">
+        <span class="empty-ant-sheet empty-ant-sheet-a"></span>
+        <span class="empty-ant-sheet empty-ant-sheet-b"></span>
+        <div class="empty-ant-card">
+          <span class="empty-ant-head"><span>RE / PLAYER</span><span>LIB 01 · REEL 01</span></span>
+          <span class="empty-ant-screen">
+            <span class="empty-ant-frame empty-ant-frame-a"></span>
+            <span class="empty-ant-frame empty-ant-frame-b"></span>
+            <span class="empty-ant-play"><Play size={28} fill="currentColor" /></span>
+            <span class="empty-ant-caption">STANDBY</span>
+            <span class="empty-ant-progress"><i></i></span>
+          </span>
+          <span class="empty-ant-perfs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="empty-ant-foot"><span>VIDEO</span><span>AUDIO</span><span>IMAGE</span></span>
+        </div>
+      </div>
+      <div class="empty-ant-copy">
+        <span class="empty-player-kicker" data-i18n="emptyStageKicker">Media ready</span>
+        <strong data-i18n="nothingPlaying">Nothing playing</strong>
+        <p data-i18n="emptyStageCopy">Choose a file from the library to begin.</p>
+        <span class="empty-player-hint" data-i18n="emptyStageHint">Video · Audio · Images · Files</span>
+      </div>
+    </div>
+  ) : variant === "light" ? (
+    <div id="emptyPlayer" class="player-empty player-empty-light">
+      <span class="empty-light-meta" aria-hidden="true"><span>LIBRARY</span><span>STANDBY</span><span>01 / 04</span></span>
+      <div class="empty-light-sheet" aria-hidden="true">
+        <span class="empty-light-card empty-light-card-audio">
+          <span class="empty-light-card-head"><span>01</span><span>AUDIO</span></span>
+          <span class="empty-light-glyph"><Music2 size={18} /></span>
+        </span>
+        <span class="empty-light-card empty-light-card-main">
+          <span class="empty-light-card-head"><span>02</span><span>VIDEO</span></span>
+          <span class="empty-light-card-screen"><Play size={24} fill="currentColor" /></span>
+        </span>
+        <span class="empty-light-card empty-light-card-image">
+          <span class="empty-light-card-head"><span>03</span><span>IMAGE</span></span>
+          <span class="empty-light-glyph"><ImageIcon size={18} /></span>
+        </span>
+      </div>
+      <div class="empty-light-copy">
+        <span class="empty-player-kicker" data-i18n="emptyStageKicker">Media ready</span>
+        <strong data-i18n="nothingPlaying">Nothing playing</strong>
+        <p data-i18n="emptyStageCopy">Choose a file from the library to begin.</p>
+        <span class="empty-player-hint" data-i18n="emptyStageHint">Video · Audio · Images · Files</span>
+      </div>
+      <span class="empty-light-foot" aria-hidden="true">SELECT A MEDIA FILE</span>
+    </div>
+  ) : variant === "dark" ? (
+    <div id="emptyPlayer" class="player-empty player-empty-dark">
+      <div class="empty-dark-screen" aria-hidden="true">
+        <span class="empty-dark-code empty-dark-code-a">RE / INPUT 01</span>
+        <span class="empty-dark-code empty-dark-code-b">16:9 · 24 FPS</span>
+        <span class="empty-dark-signal">NO SIGNAL</span>
+        <span class="empty-dark-play"><Play size={26} fill="currentColor" /></span>
+        <span class="empty-dark-time">00:00:00</span>
+        <span class="empty-dark-track"><i></i></span>
+      </div>
+      <div class="empty-dark-copy">
+        <span class="empty-player-kicker" data-i18n="emptyStageKicker">Media ready</span>
+        <div class="empty-dark-heading">
+          <strong data-i18n="nothingPlaying">Nothing playing</strong>
+          <span class="empty-dark-index" aria-hidden="true">00</span>
+        </div>
+        <p data-i18n="emptyStageCopy">Choose a file from the library to begin.</p>
+        <span class="empty-player-hint" data-i18n="emptyStageHint">Video · Audio · Images · Files</span>
+      </div>
+    </div>
+  ) : (
+    <div id="emptyPlayer" class="player-empty player-empty-irao">
+      <div class="empty-irao-copy">
+        <span class="empty-player-kicker" data-i18n="emptyStageKicker">Media ready</span>
+        <strong data-i18n="nothingPlaying">Nothing playing</strong>
+        <p data-i18n="emptyStageCopy">Choose a file from the library to begin.</p>
+        <span class="empty-player-hint" data-i18n="emptyStageHint">Video · Audio · Images · Files</span>
+      </div>
+      <div class="empty-irao-field" aria-hidden="true">
+        <svg class="empty-irao-route" viewBox="0 0 400 400" focusable="false">
+          <path d="M37 247C82 348 292 359 363 218" />
+          <path d="M67 124C150 27 315 61 352 172" />
+        </svg>
+        <span class="empty-irao-ring empty-irao-ring-outer"></span>
+        <span class="empty-irao-ring empty-irao-ring-middle"></span>
+        <span class="empty-irao-ring empty-irao-ring-inner"></span>
+        <span class="empty-irao-node empty-irao-node-a"></span>
+        <span class="empty-irao-node empty-irao-node-b"></span>
+        <span class="empty-irao-node empty-irao-node-c"></span>
+        <span class="empty-irao-play"><Play size={28} fill="currentColor" /></span>
+        <span class="empty-irao-tag empty-irao-tag-a">01 / LIBRARY</span>
+        <span class="empty-irao-tag empty-irao-tag-b">STANDBY</span>
+      </div>
+    </div>
+  )
+}
