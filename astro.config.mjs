@@ -3,8 +3,7 @@ import cloudflare from "@astrojs/cloudflare";
 
 const pageAssetNames = new Map([
   ["index.astro_astro_type_script_index_0_lang", "visitor-page"],
-  ["admin.astro_astro_type_script_index_0_lang", "admin-page"],
-  ["Loading.astro_astro_type_script_index_0_lang", "loading-page"]
+  ["admin.astro_astro_type_script_index_0_lang", "admin-page"]
 ]);
 
 export default defineConfig({

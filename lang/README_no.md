@@ -22,7 +22,8 @@ Den lokale tjenesten lytter som standard på `http://127.0.0.1:12067`; endre por
 - Spill av video, lyd og bilder; opprett virtuelle mounts under `/root`.
 - ASS-undertekster med JASSUB/libass og synkroniserte LRC-sangtekster.
 - 45 språk å velge mellom, fem temaer og besøksanalyse.
-- `/Loading` velger språk; `/Local` er mediebiblioteket; `/Local/Pash/...` viser mount-adresser.
+- `/` er hovedspilleren; `/<mappe>/...` åpner de tilhørende mediene eller mappene direkte.
+- Sangtekster støtter fem LRC-spor: hovedtekst, oversettelse, romanisering og to andre språk. Filmontering støttes ikke lenger.
 - `/Tree/...` spiller innhold fra `/root/tree`; `/admin` styrer mounts og innstillinger.
 - `/table` viser besøksaktivitet og krever administratorpassord.
 - `/302` er tilgjengelig med `R302=1`; `/api/v1` administrerer mounts eksternt.
@@ -39,7 +40,7 @@ API-et er aktivert som standard; `V1=false` deaktiverer det. `API` tar kommasepa
 
 ## Teksting og språk
 
-ASS kan angis med en offentlig HTTP(S)-adresse. MKV bruker som standard det første innebygde ASS-sporet; **H5 difficult playback** bruker Movi for videoen og lar deg velge innebygde spor. Lyd støtter synkroniserte LRC-filer; **Bilingual lyrics** legger til en fil på et annet språk. Serveren videresender forespørsler for å omgå vanlige CORS-begrensninger i nettleseren. Land og nettleserspråk kan velge språk; historiske språk og `lzh` velges manuelt.
+ASS kan angis med en offentlig HTTP(S)-adresse. MKV bruker som standard det første innebygde ASS-sporet; **H5 difficult playback** bruker Movi for videoen og lar deg velge innebygde spor. Lyd støtter synkroniserte LRC-filer; **Multilingual lyrics** gir fem LRC-URL-er: hovedtekst, oversettelse, romanisering og to ekstra språk. Serveren videresender forespørsler for å omgå vanlige CORS-begrensninger i nettleseren. Land og nettleserspråk kan velge språk; historiske språk og `lzh` velges manuelt.
 
 ## Struktur og lisens
 

@@ -22,7 +22,8 @@ Yerel hizmet varsayılan olarak `http://127.0.0.1:12067` adresinde dinler; bağl
 - Video, ses ve görsel oynatma; `/root` altında sanal mount'lar.
 - JASSUB/libass ile ASS altyazıları ve eşzamanlı LRC şarkı sözleri.
 - Seçilebilir 45 dil, beş tema ve ziyaretçi analitiği.
-- `/Loading` dil seçer; `/Local` medya kitaplığıdır; `/Local/Pash/...` mount adreslerini gösterir.
+- `/` ana oynatıcıdır; `/<klasör>/...` ilgili medyayı veya klasörü doğrudan açar.
+- Şarkı sözleri beş LRC izini destekler: ana metin, çeviri, romanizasyon ve iki ek dil. Dosya bağlama artık desteklenmiyor.
 - `/Tree/...`, `/root/tree` içeriğini oynatır; `/admin` mount ve ayarları yönetir.
 - `/table` ziyaretçi etkinliğini gösterir ve yönetici parolası ister.
 - `R302=1` iken `/302` kullanılabilir; `/api/v1` uzaktan mount yönetimi sağlar.
@@ -41,7 +42,7 @@ API varsayılan olarak açıktır; `V1=false` kapatır. `API` değişkeni `aress
 
 ## Altyazılar ve dil
 
-ASS için herkese açık bir HTTP(S) adresi verin. MKV varsayılan olarak ilk gömülü ASS izini kullanır; **H5 difficult playback** o videoyu Movi'ye geçirir ve gömülü izlerin seçilmesini sağlar. Ses, eşzamanlı LRC dosyalarını destekler; **Bilingual lyrics** ikinci dilde bir dosya ekler. Sunucu, yaygın tarayıcı CORS kısıtlamalarını aşmak için altyazı ve şarkı sözü isteklerini iletir. Ülke veya tarayıcı dili seçimi yapılabilir; tarihî diller ve `lzh` elle seçilmelidir.
+ASS için herkese açık bir HTTP(S) adresi verin. MKV varsayılan olarak ilk gömülü ASS izini kullanır; **H5 difficult playback** o videoyu Movi'ye geçirir ve gömülü izlerin seçilmesini sağlar. Ses, eşzamanlı LRC dosyalarını destekler; **Multilingual lyrics** beş LRC URL alanı sunar: ana metin, çeviri, romanizasyon ve iki ek dil. Sunucu, yaygın tarayıcı CORS kısıtlamalarını aşmak için altyazı ve şarkı sözü isteklerini iletir. Ülke veya tarayıcı dili seçimi yapılabilir; tarihî diller ve `lzh` elle seçilmelidir.
 
 ## Yapı ve lisans
 

@@ -13,9 +13,15 @@ export interface LyricWord {
 export interface LyricCue {
   at: number;
   top: string;
+  romanization?: string;
   bottom?: string;
+  other1?: string;
+  other2?: string;
   words?: LyricWord[];
+  romanizationWords?: LyricWord[];
   bottomWords?: LyricWord[];
+  other1Words?: LyricWord[];
+  other2Words?: LyricWord[];
 }
 
 const stamp = /\[(\d{1,3}):([0-5]?\d)(?:[.:](\d{1,3}))?\]/g;
@@ -98,14 +104,6 @@ export function parseLrc(source: string): LrcLine[] {
     .filter((line, index, lines) => !index || line.at !== lines[index - 1].at || line.text !== lines[index - 1].text);
 }
 
-function chineseScore(lines: LrcLine[]) {
-  const text = lines.map((line) => line.text).join("");
-  const hanCount = text.match(han)?.length || 0;
-  const kanaCount = text.match(kana)?.length || 0;
-  if (!hanCount) return 0;
-  return hanCount / Math.max(1, hanCount + kanaCount * 4);
-}
-
 function groupSingle(lines: LrcLine[]): LyricCue[] {
   const groups = new Map<number, LrcLine[]>();
   for (const line of lines) {
@@ -125,52 +123,75 @@ function groupSingle(lines: LrcLine[]): LyricCue[] {
   });
 }
 
-function combine(top: LrcLine[], bottom: LrcLine[]): LyricCue[] {
-  type IndexedCue = LyricCue & { _index: number };
+type TrackName = "romanization" | "bottom" | "other1" | "other2";
+type TrackWordName = "romanizationWords" | "bottomWords" | "other1Words" | "other2Words";
+
+function mergeTrack(cues: LyricCue[], lines: LrcLine[], field: TrackName, wordField: TrackWordName) {
+  if (!lines.length) return;
+  if (!cues.length) {
+    lines.forEach((line) => cues.push({ at: line.at, top: "", [field]: line.text, [wordField]: line.words } as LyricCue));
+    return;
+  }
+
   const used = new Set<number>();
-  const cues: IndexedCue[] = top.map((line, index) => {
+  for (const cue of cues) {
     let nearest = -1;
     let distance = 1.25;
-    for (let candidate = 0; candidate < bottom.length; candidate += 1) {
+    for (let candidate = 0; candidate < lines.length; candidate += 1) {
       if (used.has(candidate)) continue;
-      const current = Math.abs(bottom[candidate].at - line.at);
+      const current = Math.abs(lines[candidate].at - cue.at);
       if (current < distance) {
         nearest = candidate;
         distance = current;
       }
-      if (bottom[candidate].at > line.at + distance) break;
+      if (lines[candidate].at > cue.at + distance) break;
     }
-    if (nearest >= 0) used.add(nearest);
-    return {
-      at: line.at,
-      top: line.text,
-      words: line.words,
-      bottom: nearest >= 0 ? bottom[nearest].text : undefined,
-      bottomWords: nearest >= 0 ? bottom[nearest].words : undefined,
-      _index: index
-    };
-  });
-
-  for (let index = 0; index < bottom.length; index += 1) {
-    if (!used.has(index)) cues.push({ at: bottom[index].at, top: "", bottom: bottom[index].text, bottomWords: bottom[index].words, _index: index });
+    if (nearest < 0) continue;
+    used.add(nearest);
+    (cue as unknown as Record<string, unknown>)[field] = lines[nearest].text;
+    (cue as unknown as Record<string, unknown>)[wordField] = lines[nearest].words;
   }
 
-  return cues
-    .sort((a, b) => a.at - b.at || a._index - b._index)
-    .map(({ _index, ...cue }) => cue);
+  for (let index = 0; index < lines.length; index += 1) {
+    if (used.has(index)) continue;
+    const line = lines[index];
+    let cue = cues.find((entry) => Math.abs(entry.at - line.at) < 0.001);
+    if (!cue) {
+      cue = { at: line.at, top: "" };
+      cues.push(cue);
+    }
+    (cue as unknown as Record<string, unknown>)[field] = line.text;
+    (cue as unknown as Record<string, unknown>)[wordField] = line.words;
+  }
 }
 
-export function buildLyrics(primarySource: string, otherSource?: string): LyricCue[] {
+export function buildLyrics(
+  primarySource: string,
+  translationSource?: string,
+  romanizationSource?: string,
+  other1Source?: string,
+  other2Source?: string
+): LyricCue[] {
   const primary = parseLrc(primarySource);
-  const other = otherSource ? parseLrc(otherSource) : [];
-  if (!other.length) return groupSingle(primary);
-  if (!primary.length) return groupSingle(other);
+  const configured = [
+    { source: translationSource || "", field: "bottom" as const, wordField: "bottomWords" as const },
+    { source: romanizationSource || "", field: "romanization" as const, wordField: "romanizationWords" as const },
+    { source: other1Source || "", field: "other1" as const, wordField: "other1Words" as const },
+    { source: other2Source || "", field: "other2" as const, wordField: "other2Words" as const }
+  ].map((track) => ({ ...track, lines: parseLrc(track.source) })).filter((track) => track.lines.length);
+  if (!configured.length) return groupSingle(primary);
+  if (!primary.length) {
+    const fallback = configured.shift()!;
+    const cues: LyricCue[] = fallback.lines.map((line) => ({
+      at: line.at,
+      top: line.text,
+      words: line.words
+    }));
+    configured.forEach((track) => mergeTrack(cues, track.lines, track.field, track.wordField));
+    return cues.sort((a, b) => a.at - b.at);
+  }
 
-  const primaryChinese = chineseScore(primary);
-  const otherChinese = chineseScore(other);
-  if (primaryChinese > otherChinese + 0.15) return combine(primary, other);
-  if (otherChinese > primaryChinese + 0.15) return combine(other, primary);
-
-  // When language detection is inconclusive, other-language lyrics go above the default track.
-  return combine(other, primary);
+  const cues = primary.map((line) => ({ at: line.at, top: line.text, words: line.words }));
+  configured.forEach((track) => mergeTrack(cues, track.lines, track.field, track.wordField));
+  return cues.sort((a, b) => a.at - b.at);
 }

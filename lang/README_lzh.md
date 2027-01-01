@@ -22,7 +22,8 @@ npm run local
 - 影片、聲音、圖像皆可播；外鏈可虛繫於 `/root`。
 - ASS 字幕由 JASSUB/libass 顯之；LRC 歌詞隨時而行。
 - 可擇之語有四十五，介面之式有五；又有訪客之行跡可察。
-- `/Loading` 擇語，`/Local` 入媒庫，`/Local/Pash/...` 示掛載之址。
+- `/` 為主播器；`/<目錄>/...` 可直啟對應媒體或目錄。
+- 歌設 LRC 五路：主歌、翻譯、羅馬、又一、又二；文書掛載已罷。
 - `/Tree/...` 播 `/root/tree` 中之物；`/admin` 治掛載與諸設定。
 - `/table` 示訪客之行，須管理密語方入。
 - 設 `R302=1` 則 `/302` 可用；`/api/v1` 可遠治掛載。
@@ -39,7 +40,7 @@ API 初設為開。`V1=false` 則閉之。`API` 以逗點分列諸密鑰，如 `
 
 ## 字幕、歌辭與語
 
-ASS 可用公開 HTTP(S) 之址。MKV 初取其內第一 ASS 軌；啟 **H5 difficult playback**，則此片改由 Movi 播，且可擇內嵌諸軌。聲音可配 LRC；啟 **Bilingual lyrics**，則添第二語之辭。字幕與歌辭之請由服務轉送，以避瀏覽器常見之 CORS 所限。國別或瀏覽器語可代擇；古語與 `lzh` 不自動分派，須由人手擇之。所擇之語存於本地與 `rp_l` cookie；各媒進度存於 `rp_p_*` cookies。
+ASS 可用公開 HTTP(S) 之址。MKV 初取其內第一 ASS 軌；啟 **H5 difficult playback**，則此片改由 Movi 播，且可擇內嵌諸軌。聲音可配 LRC；啟 **Multilingual lyrics**，則備五 LRC 路：主辭、譯辭、羅馬辭及他語二路。字幕與歌辭之請由服務轉送，以避瀏覽器常見之 CORS 所限。國別或瀏覽器語可代擇；古語與 `lzh` 不自動分派，須由人手擇之。所擇之語存於本地與 `rp_l` cookie；各媒進度存於 `rp_p_*` cookies。
 
 ## 目錄、授權與參閱
 

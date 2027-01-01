@@ -22,7 +22,8 @@ Perkhidmatan tempatan mendengar pada `http://127.0.0.1:12067` secara lalai; ubah
 - Mainkan video, audio dan imej; cipta mount maya di bawah `/root`.
 - Sari kata ASS melalui JASSUB/libass dan lirik LRC yang disegerakkan.
 - 45 bahasa pilihan, lima tema dan analitik pelawat.
-- `/Loading` memilih bahasa; `/Local` ialah pustaka media; `/Local/Pash/...` menunjukkan laluan mount.
+- `/` ialah pemain utama; `/<folder>/...` membuka media atau folder berkaitan terus.
+- Lirik menyokong lima trek LRC: utama, terjemahan, perumian dan dua bahasa lain. Pemasangan fail tidak lagi disokong.
 - `/Tree/...` memainkan kandungan `/root/tree`; `/admin` mengurus mount dan tetapan.
 - `/table` memaparkan aktiviti pelawat dan memerlukan kata laluan pentadbir.
 - `/302` tersedia apabila `R302=1`; `/api/v1` mengurus mount dari jauh.
@@ -41,7 +42,7 @@ API diaktifkan secara lalai; `V1=false` mematikannya. `API` menerima kunci yang 
 
 ## Sari kata dan bahasa
 
-Berikan URL HTTP(S) awam untuk fail ASS. MKV menggunakan trek ASS terbenam pertama secara lalai; **H5 difficult playback** menukar video itu kepada Movi dan membolehkan pemilihan trek terbenam. Audio menerima LRC terselaras; **Bilingual lyrics** menambah fail bahasa kedua. Pelayan menjadi proksi bagi permintaan sari kata dan lirik untuk mengelakkan sekatan CORS biasa. Negara atau bahasa pelayar boleh memilih bahasa; bahasa sejarah dan `lzh` perlu dipilih secara manual.
+Berikan URL HTTP(S) awam untuk fail ASS. MKV menggunakan trek ASS terbenam pertama secara lalai; **H5 difficult playback** menukar video itu kepada Movi dan membolehkan pemilihan trek terbenam. Audio menerima LRC terselaras; **Multilingual lyrics** menyediakan lima URL LRC: lirik utama, terjemahan, perumian dan dua bahasa tambahan. Pelayan menjadi proksi bagi permintaan sari kata dan lirik untuk mengelakkan sekatan CORS biasa. Negara atau bahasa pelayar boleh memilih bahasa; bahasa sejarah dan `lzh` perlu dipilih secara manual.
 
 ## Struktur dan lesen
 

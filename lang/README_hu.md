@@ -22,7 +22,8 @@ A helyi szolgáltatás alapértelmezett címe `http://127.0.0.1:12067`; a port a
 - Videó, hang és kép lejátszása; virtuális csatolások a `/root` alatt.
 - ASS-felirat JASSUB/libass segítségével, valamint szinkronizált LRC dalszöveg.
 - 45 választható nyelv, öt téma és látogatói statisztika.
-- `/Loading`: nyelvválasztás; `/Local`: médiatár; `/Local/Pash/...`: csatolási megjelenítési útvonalak.
+- A `/` a főlejátszó; a `/<mappa>/...` közvetlenül nyitja a megfelelő médiát vagy mappát.
+- A dalszövegek öt LRC-sávot támogatnak: főszöveg, fordítás, átírás és két további nyelv. A fájlcsatolás már nem támogatott.
 - `/Tree/...` a `/root/tree` tartalmát játssza le; `/admin` kezeli a csatolásokat és beállításokat.
 - `/table` látogatói aktivitást mutat, adminjelszót kér.
 - `/302` a `R302=1` beállítással érhető el; `/api/v1` távoli csatoláskezelést ad.
@@ -39,7 +40,7 @@ Az `A`/`B`/`C` a bevezető médiát és időtartamát állítja. Az `N`/`PI`/`VA
 
 ## Feliratok és nyelvek
 
-ASS-felirathoz nyilvános HTTP(S)-URL adható meg. Az MKV alapértelmezésben az első beágyazott ASS-sávot használja; a **H5 difficult playback** az adott videót Movira váltja, és lehetővé teszi a sáv kiválasztását. A hang szinkronizált LRC-t fogad; a **Bilingual lyrics** második nyelvű fájlt ad hozzá. A szerver közvetíti ezeket a kéréseket a szokásos böngészős CORS-korlátozások elkerüléséhez. Az ország vagy a böngésző nyelve automatikusan választhat; a történeti nyelveket és az `lzh` nyelvet kézzel kell beállítani.
+ASS-felirathoz nyilvános HTTP(S)-URL adható meg. Az MKV alapértelmezésben az első beágyazott ASS-sávot használja; a **H5 difficult playback** az adott videót Movira váltja, és lehetővé teszi a sáv kiválasztását. A hang szinkronizált LRC-t fogad; a **Multilingual lyrics** öt LRC URL-címet kínál: főszöveg, fordítás, átírás és két további nyelv. A szerver közvetíti ezeket a kéréseket a szokásos böngészős CORS-korlátozások elkerüléséhez. Az ország vagy a böngésző nyelve automatikusan választhat; a történeti nyelveket és az `lzh` nyelvet kézzel kell beállítani.
 
 ## Szerkezet és licenc
 

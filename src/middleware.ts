@@ -5,24 +5,27 @@ import { routeForChinaCloudIp } from "@lib/ip";
 import { isRedirectManagementPath, r302Mode } from "@lib/r302-control";
 import { r302MisconfiguredResponse, redirectDisabledResponse } from "@lib/r302-error";
 import { redirectTargetForPublicPath } from "@lib/redirect-mounts";
+import { isRetiredVisitorPath, isVisitorPublicPath } from "@lib/visitor-route";
 
 export const onRequest: MiddlewareHandler = async (context, next) => {
   const pathname = context.url.pathname;
-  const lowerPath = pathname.toLocaleLowerCase();
+  if (isRetiredVisitorPath(pathname)) {
+    return new Response("Not Found", {
+      status: 404,
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+    });
+  }
   const env = await getEnv(context);
   const mode = r302Mode(env);
   if (mode === "invalid") return r302MisconfiguredResponse(context.request, env);
   if (isRedirectManagementPath(pathname) && mode !== "enabled") return redirectDisabledResponse();
 
-  if (
-    mode === "enabled" &&
-    (lowerPath.startsWith("/local/pash/") || lowerPath.startsWith("/loacl/pash/") || lowerPath === "/tree" || lowerPath.startsWith("/tree/"))
-  ) {
+  if (mode === "enabled" && isVisitorPublicPath(pathname)) {
     const target = await redirectTargetForPublicPath(env, pathname);
     if (target && target !== pathname) return Response.redirect(new URL(target, context.url), 302);
   }
 
-  const publicEntry = pathname === "/" || pathname === "/Re" || pathname === "/Local" || pathname.startsWith("/Local/") || pathname === "/Loading" || pathname === "/Tree" || pathname.startsWith("/Tree/") || pathname === "/tree" || pathname.startsWith("/tree/");
+  const publicEntry = isVisitorPublicPath(pathname);
   if (publicEntry && (context.request.method === "GET" || context.request.method === "HEAD")) {
     const redirect = await routeForChinaCloudIp(context.request, env);
     if (redirect) return Response.redirect(redirect, 302);

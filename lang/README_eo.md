@@ -22,7 +22,8 @@ La loka servo aŭskultas defaŭlte ĉe `http://127.0.0.1:12067`; ŝanĝu la pord
 - Ludu filmetojn, sonojn kaj bildojn; kreu virtualajn muntopunktojn sub `/root`.
 - ASS-subtekstoj per JASSUB/libass kaj sinkronigitaj LRC-kantotekstoj.
 - 45 elekteblaj lingvoj, kvin etosoj kaj vizitanta analitiko.
-- `/Loading` elektas lingvon; `/Local` estas la biblioteko; `/Local/Pash/...` montras muntajn adresojn.
+- `/` estas la ĉefa ludilo; `/<dosierujo>/...` malfermas la respondajn aŭdvidaĵojn aŭ dosierujojn rekte.
+- Kantotekstoj subtenas kvin LRC-spurojn: ĉefan, tradukon, romanigon kaj du pliajn lingvojn. Dosiera aliĝo ne plu estas subtenata.
 - `/Tree/...` ludas la enhavon de `/root/tree`; `/admin` administras muntadojn kaj agordojn.
 - `/table` montras vizitantan agadon kaj postulas administran pasvorton.
 - `/302` disponeblas kiam `R302=1`; `/api/v1` administras muntadojn distance.
@@ -39,7 +40,7 @@ La API estas ŝaltita defaŭlte; `V1=false` malŝaltas ĝin. `API` enhavas ŝlos
 
 ## Subtekstoj kaj lingvo
 
-Por ASS donu publikan HTTP(S)-URL-on. MKV defaŭlte uzas la unuan enkonstruitan ASS-trakon; **H5 difficult playback** uzas Movi por tiu filmeto kaj ebligas elekti enkonstruitajn trakojn. Sonaj dosieroj subtenas sinkronigitajn LRC-tekstojn; **Bilingual lyrics** aldonas duan lingvan dosieron. La servilo prokurilas petojn por eviti kutimajn retumilajn CORS-limigojn. Lando kaj retumila lingvo povas elekti lingvon; historiaj lingvoj kaj `lzh` postulas manan elekton.
+Por ASS donu publikan HTTP(S)-URL-on. MKV defaŭlte uzas la unuan enkonstruitan ASS-trakon; **H5 difficult playback** uzas Movi por tiu filmeto kaj ebligas elekti enkonstruitajn trakojn. Sonaj dosieroj subtenas sinkronigitajn LRC-tekstojn; **Multilingual lyrics** havas kvin LRC-adresojn: ĉefan tekston, tradukon, latinigon kaj du pliajn lingvojn. La servilo prokurilas petojn por eviti kutimajn retumilajn CORS-limigojn. Lando kaj retumila lingvo povas elekti lingvon; historiaj lingvoj kaj `lzh` postulas manan elekton.
 
 ## Dosieroj kaj permesilo
 

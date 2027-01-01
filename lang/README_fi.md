@@ -22,7 +22,8 @@ Paikallinen palvelu kuuntelee oletusarvoisesti osoitteessa `http://127.0.0.1:120
 - Videoiden, äänen ja kuvien toisto sekä virtuaaliset liitokset `/root`-polun alla.
 - ASS-tekstitykset JASSUB/libassilla ja ajastetut LRC-sanoitukset.
 - 45 valittavaa kieltä, viisi teemaa ja kävijätilastot.
-- `/Loading` valitsee kielen; `/Local` on mediakirjasto; `/Local/Pash/...` näyttää liitososoitteet.
+- `/` on pääsoitin; `/<kansio>/...` avaa vastaavat mediat tai kansiot suoraan.
+- Sanoitukset tukevat viittä LRC-raitaa: pääteksti, käännös, romanisaatio ja kaksi muuta kieltä. Tiedostojen liittäminen on poistettu käytöstä.
 - `/Tree/...` toistaa `/root/tree`-sisältöä; `/admin` hallitsee liitoksia ja asetuksia.
 - `/table` näyttää kävijätoiminnan ja vaatii ylläpitäjän salasanan.
 - `/302` toimii, kun `R302=1`; `/api/v1` hallitsee liitoksia etänä.
@@ -39,7 +40,7 @@ API on oletusarvoisesti käytössä; `V1=false` poistaa sen käytöstä. `API` s
 
 ## Media ja kielet
 
-ASS-tekstitykselle voi antaa julkisen HTTP(S)-osoitteen. MKV käyttää oletuksena ensimmäistä sisäistä ASS-raitaa; **H5 difficult playback** vaihtaa kyseisen videon Moviin ja sallii sisäisten raitojen valinnan. Ääni tukee synkronoituja LRC-tiedostoja; **Bilingual lyrics** lisää toisen kielitiedoston. Palvelin välittää tekstitys- ja sanoituspyynnöt tavallisten selaimen CORS-rajoitusten kiertämiseksi. Maa tai selaimen kieli voi valita kielen; historialliset kielet ja `lzh` valitaan käsin.
+ASS-tekstitykselle voi antaa julkisen HTTP(S)-osoitteen. MKV käyttää oletuksena ensimmäistä sisäistä ASS-raitaa; **H5 difficult playback** vaihtaa kyseisen videon Moviin ja sallii sisäisten raitojen valinnan. Ääni tukee synkronoituja LRC-tiedostoja; **Multilingual lyrics** tarjoaa viisi LRC-URL-osoitetta: pääteksti, käännös, romanisointi ja kaksi muuta kieltä. Palvelin välittää tekstitys- ja sanoituspyynnöt tavallisten selaimen CORS-rajoitusten kiertämiseksi. Maa tai selaimen kieli voi valita kielen; historialliset kielet ja `lzh` valitaan käsin.
 
 ## Rakenne ja lisenssi
 

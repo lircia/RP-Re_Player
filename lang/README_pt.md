@@ -22,7 +22,8 @@ O serviço local escuta por predefinição em `http://127.0.0.1:12067`; altere a
 - Reprodução de vídeo, áudio e imagens; mounts virtuais sob `/root`.
 - Legendas ASS com JASSUB/libass e letras LRC sincronizadas.
 - 45 idiomas selecionáveis, cinco temas e análise de visitas.
-- `/Loading` permite escolher o idioma; `/Local` é a biblioteca; `/Local/Pash/...` mostra os endereços dos mounts.
+- `/` é o leitor principal; `/<pasta>/...` abre diretamente a mídia ou pasta correspondente.
+- As letras suportam cinco faixas LRC: principal, tradução, romanização e dois idiomas adicionais. A montagem de ficheiros já não é suportada.
 - `/Tree/...` reproduz conteúdo de `/root/tree`; `/admin` gere mounts e definições.
 - `/table` mostra atividade dos visitantes e exige a palavra-passe de administrador.
 - `/302` fica disponível com `R302=1`; `/api/v1` gere mounts remotamente.
@@ -41,7 +42,7 @@ A API fica ativa por predefinição; `V1=false` desativa-a. `API` contém chaves
 
 ## Legendas e idiomas
 
-Indique um URL HTTP(S) público para uma legenda ASS. Os MKV usam por predefinição a primeira faixa ASS incorporada; **H5 difficult playback** muda esse vídeo para Movi e permite escolher faixas incorporadas. O áudio aceita ficheiros LRC sincronizados; **Bilingual lyrics** acrescenta um ficheiro noutro idioma. O servidor encaminha pedidos de legendas e letras para evitar as restrições CORS comuns dos navegadores. O país ou o idioma do navegador podem escolher o idioma; línguas históricas e `lzh` requerem seleção manual.
+Indique um URL HTTP(S) público para uma legenda ASS. Os MKV usam por predefinição a primeira faixa ASS incorporada; **H5 difficult playback** muda esse vídeo para Movi e permite escolher faixas incorporadas. O áudio aceita ficheiros LRC sincronizados; **Multilingual lyrics** oferece cinco URL LRC: letra principal, tradução, romanização e dois idiomas adicionais. O servidor encaminha pedidos de legendas e letras para evitar as restrições CORS comuns dos navegadores. O país ou o idioma do navegador podem escolher o idioma; línguas históricas e `lzh` requerem seleção manual.
 
 ## Estrutura e licença
 

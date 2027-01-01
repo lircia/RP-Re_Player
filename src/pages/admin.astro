@@ -179,7 +179,6 @@ const siteName = env.N?.trim() || "Re-Player";
                   <option value="video" data-i18n="video">Video</option>
                   <option value="audio" data-i18n="audio">Audio</option>
                   <option value="image" data-i18n="image">Image</option>
-                  <option value="file" data-i18n="file">File</option>
                 </select>
               </label>
               <label id="posterField" class="field">
@@ -212,17 +211,36 @@ const siteName = env.N?.trim() || "Re-Player";
             </div>
             <div id="lrcFields" class="lyrics-fields" hidden>
               <label class="field">
-                <span data-i18n="lrcUrl">Lyrics URL</span>
-                <input name="lrc" type="url" placeholder="https://example.com/lyrics.lrc" autocomplete="off" />
+                <span data-i18n="lrcUrl">Primary lyrics URL (priority 1)</span>
+                <input name="lrc" type="url" placeholder="https://example.com/primary.lrc" autocomplete="off" />
               </label>
-              <label class="toggle-field">
-                <input id="bilingualToggle" name="bi" type="checkbox" value="1" />
-                <span class="toggle-track" aria-hidden="true"><span></span></span>
-                <span data-i18n="bilingual">Bilingual lyrics</span>
+              <div class="lyrics-toggle-row">
+                <label class="toggle-field">
+                  <input id="bilingualToggle" name="bi" type="checkbox" value="1" />
+                  <span class="toggle-track" aria-hidden="true"><span></span></span>
+                  <span data-i18n="bilingual">Bilingual lyrics</span>
+                </label>
+                <label class="toggle-field">
+                  <input id="multilingualToggle" name="multi" type="checkbox" value="1" />
+                  <span class="toggle-track" aria-hidden="true"><span></span></span>
+                  <span data-i18n="multilingual">Multilingual lyrics</span>
+                </label>
+              </div>
+              <label id="romanLrcField" class="field" hidden>
+                <span data-i18n="romanLrcUrl">Built-in romanization URL (priority 2)</span>
+                <input name="lrcRoman" type="url" placeholder="https://example.com/romanization.lrc" autocomplete="off" />
               </label>
               <label id="lrc2Field" class="field" hidden>
-                <span data-i18n="otherLrcUrl">Other-language lyrics URL</span>
-                <input name="lrc2" type="url" placeholder="https://example.com/other-language.lrc" autocomplete="off" />
+                <span data-i18n="translationLrcUrl">Built-in translation URL (priority 3)</span>
+                <input name="lrc2" type="url" placeholder="https://example.com/translation.lrc" autocomplete="off" />
+              </label>
+              <label id="lrc3Field" class="field" hidden>
+                <span data-i18n="other1LrcUrl">Additional language URL 1 (priority 4)</span>
+                <input name="lrc3" type="url" placeholder="https://example.com/language-1.lrc" autocomplete="off" />
+              </label>
+              <label id="lrc4Field" class="field" hidden>
+                <span data-i18n="other2LrcUrl">Additional language URL 2 (priority 5)</span>
+                <input name="lrc4" type="url" placeholder="https://example.com/language-2.lrc" autocomplete="off" />
               </label>
             </div>
             <div id="formStatus" class="form-status" role="status"></div>
@@ -257,7 +275,7 @@ const siteName = env.N?.trim() || "Re-Player";
         name: "Name", path: "Path", type: "Type", subtitle: "Subtitles / Lyrics", source: "Source", actions: "Actions",
         loading: "Loading...", addMount: "Add pseudo mount", close: "Close", folder: "Folder", video: "Video",
         audio: "Audio", image: "Image", file: "File", posterUrl: "Poster URL", mediaUrl: "Media URL", url: "URL", assUrl: "ASS subtitle URL",
-        lrcUrl: "Lyrics URL", bilingual: "Bilingual lyrics", otherLrcUrl: "Other-language lyrics URL", embeddedMultiSubtitles: "H5 difficult playback", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "Self-select", description: "Description", descriptionHint: "Markdown supported. Start a line with ##ffffff: or ##rgb(255,255,255): to set its color.",
+        lrcUrl: "Primary lyrics URL (priority 1)", bilingual: "Bilingual lyrics", multilingual: "Multilingual lyrics", romanLrcUrl: "Built-in romanization URL (priority 2)", translationLrcUrl: "Built-in translation URL (priority 3)", other1LrcUrl: "Additional language URL 1 (priority 4)", other2LrcUrl: "Additional language URL 2 (priority 5)", embeddedMultiSubtitles: "H5 difficult playback", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "Self-select", description: "Description", descriptionHint: "Markdown supported. Start a line with ##ffffff: or ##rgb(255,255,255): to set its color.",
         cancel: "Cancel", create: "Create", empty: "No pseudo mounts yet", item: "item", items: "items",
         wrongPassword: "Incorrect password.", signingIn: "Signing in...", loadFailed: "Could not load pseudo mounts.",
         createFailed: "Could not create the pseudo mount.", created: "Pseudo mount created.", delete: "Delete",
@@ -270,7 +288,7 @@ const siteName = env.N?.trim() || "Re-Player";
         addFile: "添加文件", refresh: "刷新", name: "文件名", path: "路径", type: "类型", subtitle: "字幕 / 歌词",
         source: "源链接", actions: "操作", loading: "正在加载...", addMount: "添加伪挂载", close: "关闭",
         folder: "目录", video: "视频", audio: "音频", image: "图片", file: "文件", posterUrl: "封面链接", mediaUrl: "媒体链接", url: "链接",
-        assUrl: "ASS 字幕链接", lrcUrl: "歌词链接", bilingual: "是否双语", otherLrcUrl: "另一语言歌词链接", embeddedMultiSubtitles: "H5 难以播放", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "自择", description: "说明", descriptionHint: "支持 Markdown。行首使用 ##ffffff: 或 ##rgb(255,255,255): 设置该行文字颜色。",
+        assUrl: "ASS 字幕链接", lrcUrl: "主歌词链接（优先 1）", bilingual: "是否双语", multilingual: "是否多语", romanLrcUrl: "内置罗马歌词链接（优先 2）", translationLrcUrl: "内置翻译歌词链接（优先 3）", other1LrcUrl: "其他语言歌词链接 1（优先 4）", other2LrcUrl: "其他语言歌词链接 2（优先 5）", embeddedMultiSubtitles: "H5 难以播放", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "自择", description: "说明", descriptionHint: "支持 Markdown。行首使用 ##ffffff: 或 ##rgb(255,255,255): 设置该行文字颜色。",
         cancel: "取消", create: "创建", empty: "暂无伪挂载", item: "项", items: "项",
         wrongPassword: "密码错误。", signingIn: "正在登录...", loadFailed: "无法读取伪挂载。",
         createFailed: "无法创建伪挂载。", created: "伪挂载已创建。", delete: "删除", deleteConfirm: "删除此伪挂载？",
@@ -283,7 +301,7 @@ const siteName = env.N?.trim() || "Re-Player";
         name: "名前", path: "パス", type: "種類", subtitle: "字幕 / 歌詞", source: "元リンク", actions: "操作",
         loading: "読み込み中...", addMount: "疑似マウントを追加", close: "閉じる", folder: "フォルダー",
         video: "動画", audio: "音声", image: "画像", file: "ファイル", posterUrl: "ポスターURL", mediaUrl: "メディアURL", url: "リンク",
-        assUrl: "ASS字幕URL", lrcUrl: "歌詞URL", bilingual: "二言語歌詞", otherLrcUrl: "別言語の歌詞URL", embeddedMultiSubtitles: "H5 で再生困難", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "プレーヤー選択", description: "説明", descriptionHint: "Markdown 対応。行頭に ##ffffff: または ##rgb(255,255,255): で色を指定します。",
+        assUrl: "ASS字幕URL", lrcUrl: "メイン歌詞URL（優先1）", bilingual: "二言語歌詞", multilingual: "多言語歌詞", romanLrcUrl: "内蔵ローマ字歌詞URL（優先2）", translationLrcUrl: "内蔵翻訳歌詞URL（優先3）", other1LrcUrl: "追加言語歌詞URL 1（優先4）", other2LrcUrl: "追加言語歌詞URL 2（優先5）", embeddedMultiSubtitles: "H5 で再生困難", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "プレーヤー選択", description: "説明", descriptionHint: "Markdown 対応。行頭に ##ffffff: または ##rgb(255,255,255): で色を指定します。",
         cancel: "キャンセル", create: "作成", empty: "疑似マウントはありません", item: "件",
         items: "件", wrongPassword: "パスワードが正しくありません。", signingIn: "ログイン中...",
         loadFailed: "疑似マウントを読み込めませんでした。", createFailed: "疑似マウントを作成できませんでした。",
@@ -297,7 +315,7 @@ const siteName = env.N?.trim() || "Re-Player";
         name: "名", path: "路", type: "類", subtitle: "字幕／歌詞", source: "源", actions: "事",
         loading: "載入中…", addMount: "添假掛", close: "闔", folder: "目錄", video: "影像",
         audio: "音聲", image: "圖", file: "文書", posterUrl: "封面之址", mediaUrl: "媒體之址", url: "網址", assUrl: "ASS 字幕之址",
-        lrcUrl: "歌詞之址", bilingual: "雙語歌詞", otherLrcUrl: "他語歌詞之址", embeddedMultiSubtitles: "H5 難播", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "自擇", description: "說明", descriptionHint: "可用 Markdown。行首置 ##ffffff: 或 ##rgb(255,255,255): 以定其色。",
+        lrcUrl: "主歌詞之址（先一）", bilingual: "雙語歌詞", multilingual: "多語歌詞", romanLrcUrl: "內羅馬歌詞之址（先二）", translationLrcUrl: "內譯文歌詞之址（先三）", other1LrcUrl: "他語歌詞一（先四）", other2LrcUrl: "他語歌詞二（先五）", embeddedMultiSubtitles: "H5 難播", playsVideo: "PlaysVideo", moviPlayer: "Movi Player", selfSelect: "自擇", description: "說明", descriptionHint: "可用 Markdown。行首置 ##ffffff: 或 ##rgb(255,255,255): 以定其色。",
         cancel: "罷", create: "作", empty: "尚無假掛", item: "項", items: "項",
         wrongPassword: "密語不合。", signingIn: "入中…", loadFailed: "假掛載入不成。",
         createFailed: "假掛未能添。", created: "假掛已添。", delete: "除",
@@ -307,7 +325,7 @@ const siteName = env.N?.trim() || "Re-Player";
     } as const;
 
     type Lang = LanguageCode;
-    type Item = { id: string; name: string; path: string; url: string; kind: "video" | "audio" | "image" | "file"; description?: string; poster?: string; sub?: string; embeddedMulti?: boolean; h5Player?: "playsvideo" | "movi" | "select"; lrc?: string; lrc2?: string };
+    type Item = { id: string; name: string; path: string; url: string; kind: "video" | "audio" | "image" | "file"; description?: string; poster?: string; sub?: string; embeddedMulti?: boolean; h5Player?: "playsvideo" | "movi" | "select"; lrc?: string; lrc2?: string; lrcRoman?: string; lrc3?: string; lrc4?: string };
     type VisitorTheme = "default" | "ant" | "light" | "dark" | "irao" | "atoe";
     let lang: Lang = "en";
     let items: Item[] = [];
@@ -447,7 +465,7 @@ const siteName = env.N?.trim() || "Re-Player";
           <td><span class="table-file">${typeIcon(item.kind)}<span>${esc(item.name)}</span></span></td>
           <td><a class="url-cell path-cell" href="${esc(visitorUrl(item.path))}" title="${esc(displayPath(item.path))}" target="_blank" rel="noreferrer">${esc(displayPath(item.path))}</a></td>
           <td><span class="type-chip">${esc(t(item.kind))}</span></td>
-          <td>${item.kind === "file" ? '<span class="url-cell">-</span>' : item.kind === "video" ? `<span class="type-chip">${item.sub ? "ASS" : "-"}${item.embeddedMulti ? ` + ${item.h5Player === "playsvideo" ? "PlaysVideo" : item.h5Player === "select" ? t("selfSelect") : "Movi"}` : ""}</span>` : item.lrc ? `<span class="type-chip">LRC${item.lrc2 ? " x2" : ""}</span>` : '<span class="url-cell">-</span>'}</td>
+          <td>${item.kind === "file" ? '<span class="url-cell">-</span>' : item.kind === "video" ? `<span class="type-chip">${item.sub ? "ASS" : "-"}${item.embeddedMulti ? ` + ${item.h5Player === "playsvideo" ? "PlaysVideo" : item.h5Player === "select" ? t("selfSelect") : "Movi"}` : ""}</span>` : (() => { const count = [item.lrc, item.lrc2, item.lrcRoman, item.lrc3, item.lrc4].filter(Boolean).length; return count ? `<span class="type-chip">LRC${count > 1 ? ` x${count}` : ""}</span>` : '<span class="url-cell">-</span>'; })()}</td>
           <td><a class="url-cell source-cell" href="${esc(item.url)}" title="${esc(item.url)}" target="_blank" rel="noreferrer">${esc(item.url)}</a></td>
           <td><span class="row-actions"><button class="icon-button danger-button" type="button" data-delete="${esc(item.id)}" title="${esc(t("delete"))}">${trash}<span class="sr-only">${esc(t("delete"))}</span></button></span></td>
         </tr>
@@ -543,10 +561,14 @@ const siteName = env.N?.trim() || "Re-Player";
     const lrcFields = document.querySelector<HTMLElement>("#lrcFields");
     const descriptionField = document.querySelector<HTMLElement>("#descriptionField");
     const bilingual = document.querySelector<HTMLInputElement>("#bilingualToggle");
+    const multilingual = document.querySelector<HTMLInputElement>("#multilingualToggle");
+    const romanLrcField = document.querySelector<HTMLElement>("#romanLrcField");
     const lrc2Field = document.querySelector<HTMLElement>("#lrc2Field");
+    const lrc3Field = document.querySelector<HTMLElement>("#lrc3Field");
+    const lrc4Field = document.querySelector<HTMLElement>("#lrc4Field");
     const folderInput = form?.querySelector<HTMLInputElement>('[name="folder"]');
     const toggleFields = () => {
-      if (!kind || !urlLabel || !posterField || !subField || !embeddedMultiField || !embeddedMulti || !lrcFields || !descriptionField || !bilingual || !lrc2Field) return;
+      if (!kind || !urlLabel || !posterField || !subField || !embeddedMultiField || !embeddedMulti || !lrcFields || !descriptionField || !bilingual || !multilingual || !romanLrcField || !lrc2Field || !lrc3Field || !lrc4Field) return;
       const file = kind.value === "file";
       urlLabel.dataset.i18n = file ? "url" : "mediaUrl";
       urlLabel.textContent = file ? t("url") : t("mediaUrl");
@@ -564,10 +586,19 @@ const siteName = env.N?.trim() || "Re-Player";
       if (kind.value !== "audio") {
         lrcFields.querySelectorAll<HTMLInputElement>('input[type="url"]').forEach((input) => (input.value = ""));
         bilingual.checked = false;
+        multilingual.checked = false;
       }
       if (!file) descriptionField.querySelector<HTMLTextAreaElement>("textarea")!.value = "";
+      romanLrcField.hidden = kind.value !== "audio" || !multilingual.checked;
       lrc2Field.hidden = kind.value !== "audio" || !bilingual.checked;
+      lrc3Field.hidden = kind.value !== "audio" || !multilingual.checked;
+      lrc4Field.hidden = kind.value !== "audio" || !multilingual.checked;
       if (!bilingual.checked) lrc2Field.querySelector<HTMLInputElement>("input")!.value = "";
+      if (!multilingual.checked) {
+        romanLrcField.querySelector<HTMLInputElement>("input")!.value = "";
+        lrc3Field.querySelector<HTMLInputElement>("input")!.value = "";
+        lrc4Field.querySelector<HTMLInputElement>("input")!.value = "";
+      }
     };
 
     document.querySelector("#adminTree")?.addEventListener("click", (event) => {
@@ -604,6 +635,7 @@ const siteName = env.N?.trim() || "Re-Player";
     document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => dialog?.close()));
     kind?.addEventListener("change", toggleFields);
     bilingual?.addEventListener("change", toggleFields);
+    multilingual?.addEventListener("change", toggleFields);
     embeddedMulti?.addEventListener("change", () => syncH5PlayerChoices(embeddedMulti));
     h5PlayerChoices.forEach((choice) => choice.addEventListener("change", () => syncH5PlayerChoices(choice)));
     toggleFields();

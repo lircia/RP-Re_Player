@@ -22,7 +22,8 @@ Mahalliy xizmat odatda `http://127.0.0.1:12067` manzilida tinglaydi; portni `RP_
 - Video, audio va rasmlarni ijro etish; `/root` ostida virtual mountlar.
 - JASSUB/libass orqali ASS subtitrlari va sinxron LRC qo‘shiqlari.
 - Tanlash uchun 45 til, besh mavzu va tashrifchilar tahlili.
-- `/Loading` til tanlaydi; `/Local` media kutubxonasi; `/Local/Pash/...` mount manzillarini ko‘rsatadi.
+- `/` asosiy pleyer; `/<jild>/...` tegishli media yoki jildni bevosita ochadi.
+- Qo‘shiq matni besh LRC trekini qo‘llaydi: asosiy, tarjima, romanizatsiya va yana ikki til. Fayl ulash endi qo‘llanmaydi.
 - `/Tree/...` `/root/tree` tarkibini ijro etadi; `/admin` mount va sozlamalarni boshqaradi.
 - `/table` tashrifchi faolligini ko‘rsatadi va administrator parolini talab qiladi.
 - `R302=1` bo‘lsa `/302` mavjud; `/api/v1` mountlarni masofadan boshqaradi.
@@ -41,7 +42,7 @@ API sukut bo‘yicha yoqilgan; `V1=false` uni o‘chiradi. `API` vergul bilan aj
 
 ## Subtitr va til
 
-ASS uchun ommaviy HTTP(S) URL kiriting. MKV odatda birinchi ichki ASS trekni ishlatadi; **H5 difficult playback** shu videoni Movi’da ijro etib, ichki trekni tanlashga imkon beradi. Audio sinxron LRC fayllarini qabul qiladi; **Bilingual lyrics** ikkinchi til faylini qo‘shadi. Server so‘rovlarni proksi qilib, brauzerdagi odatiy CORS cheklovlarini chetlab o‘tadi. Mamlakat yoki brauzer tili tilni tanlashi mumkin; tarixiy tillar va `lzh` qo‘lda tanlanadi.
+ASS uchun ommaviy HTTP(S) URL kiriting. MKV odatda birinchi ichki ASS trekni ishlatadi; **H5 difficult playback** shu videoni Movi’da ijro etib, ichki trekni tanlashga imkon beradi. Audio sinxron LRC fayllarini qabul qiladi; **Multilingual lyrics** beshta LRC URL manzilini taqdim etadi: asosiy matn, tarjima, romanizatsiya va yana ikki til. Server so‘rovlarni proksi qilib, brauzerdagi odatiy CORS cheklovlarini chetlab o‘tadi. Mamlakat yoki brauzer tili tilni tanlashi mumkin; tarixiy tillar va `lzh` qo‘lda tanlanadi.
 
 ## Tuzilma va litsenziya
 

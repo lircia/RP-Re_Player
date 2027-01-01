@@ -1,6 +1,6 @@
 import type { AppEnv } from "./cloudflare";
 import { normalizeRootPath } from "./pseudo";
-import { visitorUrl } from "./visitor-route";
+import { pseudoPathFromVisitorUrl, visitorUrl } from "./visitor-route";
 
 export interface RedirectMount {
   id: string;
@@ -124,34 +124,6 @@ export function publicTargetUrl(path: string) {
   return visitorUrl(normalizeRootPath(path));
 }
 
-function decodeParts(relative: string) {
-  const pieces = relative.replace(/^\/+|\/+$/g, "").split("/");
-  if (!pieces.length || pieces.some((piece) => !piece)) return null;
-  try {
-    const decoded = pieces.map((piece) => decodeURIComponent(piece));
-    if (decoded.some((part) => !part || part === "." || part === ".." || /[\\/\u0000-\u001f\u007f]/.test(part))) return null;
-    return decoded;
-  } catch {
-    return null;
-  }
-}
-
 export function pseudoPathFromPublicUrl(pathname: string) {
-  const value = String(pathname || "/").replace(/\/$/, "") || "/";
-  const lower = value.toLocaleLowerCase();
-  const mountPrefix = lower.startsWith("/local/pash/")
-    ? "/local/pash/"
-    : lower.startsWith("/loacl/pash/")
-      ? "/loacl/pash/"
-      : null;
-  if (mountPrefix) {
-    const parts = decodeParts(value.slice(mountPrefix.length));
-    return parts ? `/root/${parts.join("/")}` : null;
-  }
-  if (lower === "/tree") return "/root/tree";
-  if (lower.startsWith("/tree/")) {
-    const parts = decodeParts(value.slice("/tree/".length));
-    return parts ? `/root/tree/${parts.join("/")}` : null;
-  }
-  return null;
+  return pseudoPathFromVisitorUrl(pathname);
 }

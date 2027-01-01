@@ -19,6 +19,9 @@ export interface PseudoItem {
   h5Player?: H5Player;
   lrc?: string;
   lrc2?: string;
+  lrcRoman?: string;
+  lrc3?: string;
+  lrc4?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -175,6 +178,9 @@ async function ensureDb(env: AppEnv) {
         embedded_player TEXT,
         lrc TEXT,
         lrc2 TEXT,
+        lrc_roman TEXT,
+        lrc_other1 TEXT,
+        lrc_other2 TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       )
@@ -196,6 +202,15 @@ async function ensureDb(env: AppEnv) {
   }
   if (!(info.results ?? []).some((column) => column.name === "lrc2")) {
     await env.D1.prepare("ALTER TABLE rp_pseudo_links ADD COLUMN lrc2 TEXT").run();
+  }
+  if (!(info.results ?? []).some((column) => column.name === "lrc_roman")) {
+    await env.D1.prepare("ALTER TABLE rp_pseudo_links ADD COLUMN lrc_roman TEXT").run();
+  }
+  if (!(info.results ?? []).some((column) => column.name === "lrc_other1")) {
+    await env.D1.prepare("ALTER TABLE rp_pseudo_links ADD COLUMN lrc_other1 TEXT").run();
+  }
+  if (!(info.results ?? []).some((column) => column.name === "lrc_other2")) {
+    await env.D1.prepare("ALTER TABLE rp_pseudo_links ADD COLUMN lrc_other2 TEXT").run();
   }
   if (!(info.results ?? []).some((column) => column.name === "description")) {
     await env.D1.prepare("ALTER TABLE rp_pseudo_links ADD COLUMN description TEXT").run();
@@ -221,6 +236,9 @@ function mapRow(row: any): PseudoItem {
         : undefined,
     lrc: row.lrc || undefined,
     lrc2: row.lrc2 || undefined,
+    lrcRoman: row.lrc_roman || undefined,
+    lrc3: row.lrc_other1 || undefined,
+    lrc4: row.lrc_other2 || undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
@@ -229,7 +247,7 @@ function mapRow(row: any): PseudoItem {
 async function allItemsFromD1(env: AppEnv): Promise<PseudoItem[]> {
   if (await ensureDb(env)) {
     const result = await env.D1!.prepare(
-      "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, created_at, updated_at FROM rp_pseudo_links ORDER BY path ASC"
+      "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, lrc_roman, lrc_other1, lrc_other2, created_at, updated_at FROM rp_pseudo_links ORDER BY path ASC"
     ).all<any>();
     return (result.results ?? []).map(mapRow);
   }
@@ -240,7 +258,7 @@ async function allItemsFromD1Backup(env: AppEnv): Promise<PseudoItem[]> {
   if (!env.D1) return [];
   try {
     const result = await env.D1.prepare(
-      "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, created_at, updated_at FROM rp_pseudo_links ORDER BY path ASC"
+      "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, lrc_roman, lrc_other1, lrc_other2, created_at, updated_at FROM rp_pseudo_links ORDER BY path ASC"
     ).all<any>();
     return (result.results ?? []).map(mapRow);
   } catch {
@@ -251,7 +269,7 @@ async function allItemsFromD1Backup(env: AppEnv): Promise<PseudoItem[]> {
 function sameItem(left: PseudoItem, right: PseudoItem) {
   const fields: Array<keyof PseudoItem> = [
     "id", "name", "path", "url", "kind", "description", "poster", "sub",
-    "embeddedMulti", "h5Player", "lrc", "lrc2", "createdAt", "updatedAt"
+    "embeddedMulti", "h5Player", "lrc", "lrc2", "lrcRoman", "lrc3", "lrc4", "createdAt", "updatedAt"
   ];
   return fields.every((field) => (left[field] ?? "") === (right[field] ?? ""));
 }
@@ -259,13 +277,13 @@ function sameItem(left: PseudoItem, right: PseudoItem) {
 async function backupItemToD1(env: AppEnv, item: PseudoItem) {
   if (!(await ensureDb(env))) return;
   const existing = await env.D1!.prepare(
-    "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, created_at, updated_at FROM rp_pseudo_links WHERE path = ? LIMIT 1"
+    "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, lrc_roman, lrc_other1, lrc_other2, created_at, updated_at FROM rp_pseudo_links WHERE path = ? LIMIT 1"
   ).bind(item.path).first<any>();
   if (existing && sameItem(mapRow(existing), item)) return;
 
   await env.D1!.prepare(`
-    INSERT INTO rp_pseudo_links (id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO rp_pseudo_links (id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, lrc_roman, lrc_other1, lrc_other2, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(path) DO UPDATE SET
       id = excluded.id,
       name = excluded.name,
@@ -278,6 +296,9 @@ async function backupItemToD1(env: AppEnv, item: PseudoItem) {
       embedded_player = excluded.embedded_player,
       lrc = excluded.lrc,
       lrc2 = excluded.lrc2,
+      lrc_roman = excluded.lrc_roman,
+      lrc_other1 = excluded.lrc_other1,
+      lrc_other2 = excluded.lrc_other2,
       created_at = excluded.created_at,
       updated_at = excluded.updated_at
   `).bind(
@@ -293,6 +314,9 @@ async function backupItemToD1(env: AppEnv, item: PseudoItem) {
     item.h5Player ?? null,
     item.lrc ?? null,
     item.lrc2 ?? null,
+    item.lrcRoman ?? null,
+    item.lrc3 ?? null,
+    item.lrc4 ?? null,
     item.createdAt,
     item.updatedAt
   ).run();
@@ -350,7 +374,7 @@ export async function listPublic(env: AppEnv, path = "/root", query = "") {
   // The Tree mount is a separate native-player entry and is intentionally hidden from Local.
   const visibleItems = items.filter((item) => {
     const path = item.path.toLocaleLowerCase();
-    return !(path === "/root/tree" || path.startsWith("/root/tree/"));
+    return item.kind !== "file" && !(path === "/root/tree" || path.startsWith("/root/tree/"));
   });
   const children = new Map<string, PublicNode>();
   const search = String(query || "").trim().slice(0, 100).toLocaleLowerCase();
@@ -453,7 +477,7 @@ async function getItemFromD1Backup(env: AppEnv, normalized: string) {
   if (!env.D1) return null;
   try {
     const row = await env.D1.prepare(
-      "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, created_at, updated_at FROM rp_pseudo_links WHERE path = ? LIMIT 1"
+      "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, lrc_roman, lrc_other1, lrc_other2, created_at, updated_at FROM rp_pseudo_links WHERE path = ? LIMIT 1"
     ).bind(normalized).first<any>();
     return row ? mapRow(row) : null;
   } catch {
@@ -464,7 +488,7 @@ async function getItemFromD1Backup(env: AppEnv, normalized: string) {
 async function getItemFromD1(env: AppEnv, normalized: string) {
   if (await ensureDb(env)) {
     const row = await env.D1!.prepare(
-      "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, created_at, updated_at FROM rp_pseudo_links WHERE path = ? LIMIT 1"
+      "SELECT id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, lrc_roman, lrc_other1, lrc_other2, created_at, updated_at FROM rp_pseudo_links WHERE path = ? LIMIT 1"
     )
       .bind(normalized)
       .first<any>();
@@ -487,8 +511,12 @@ export async function createItem(
     h5Player?: H5Player;
     lrc?: string;
     lrc2?: string;
+    lrcRoman?: string;
+    lrc3?: string;
+    lrc4?: string;
   }
 ) {
+  if (input.kind === "file") throw new Error("File mounts are no longer supported.");
   const folder = normalizeRootPath(input.folder || "/root");
   assertRoutableFolder(folder);
   const name = safeFileName(input.name);
@@ -505,14 +533,17 @@ export async function createItem(
     name,
     path,
     url: webUrl(input.url, "Media URL") || "",
-    kind: input.kind === "file" || input.kind === "image" || input.kind === "audio" ? input.kind : "video",
-    description: input.kind === "file" ? String(input.description || "").trim() : undefined,
-    poster: input.kind === "file" ? undefined : webUrl(input.poster || "", "Poster URL"),
+    kind: input.kind === "image" || input.kind === "audio" ? input.kind : "video",
+    description: undefined,
+    poster: webUrl(input.poster || "", "Poster URL"),
     sub: input.kind === "video" ? webUrl(input.sub || "", "Subtitle URL") : undefined,
     embeddedMulti,
     h5Player: embeddedMulti ? selectedH5Player ?? "movi" : undefined,
     lrc: input.kind === "audio" ? webUrl(input.lrc || "", "Lyrics URL") : undefined,
-    lrc2: input.kind === "audio" ? webUrl(input.lrc2 || "", "Other lyrics URL") : undefined,
+    lrc2: input.kind === "audio" ? webUrl(input.lrc2 || "", "Translation lyrics URL") : undefined,
+    lrcRoman: input.kind === "audio" ? webUrl(input.lrcRoman || "", "Romanization lyrics URL") : undefined,
+    lrc3: input.kind === "audio" ? webUrl(input.lrc3 || "", "Other lyrics URL 1") : undefined,
+    lrc4: input.kind === "audio" ? webUrl(input.lrc4 || "", "Other lyrics URL 2") : undefined,
     createdAt: now,
     updatedAt: now
   };
@@ -541,8 +572,8 @@ export async function createItem(
   if (dbReady) {
     const result = await env.D1!.prepare(
       `
-        INSERT INTO rp_pseudo_links (id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, created_at, updated_at)
-        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        INSERT INTO rp_pseudo_links (id, name, path, url, kind, description, poster, sub, embedded_multi, embedded_player, lrc, lrc2, lrc_roman, lrc_other1, lrc_other2, created_at, updated_at)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
         WHERE NOT EXISTS (
           SELECT 1
           FROM rp_pseudo_links
@@ -563,6 +594,9 @@ export async function createItem(
           embedded_player = excluded.embedded_player,
           lrc = excluded.lrc,
           lrc2 = excluded.lrc2,
+          lrc_roman = excluded.lrc_roman,
+          lrc_other1 = excluded.lrc_other1,
+          lrc_other2 = excluded.lrc_other2,
           updated_at = excluded.updated_at
       `
     )
@@ -579,6 +613,9 @@ export async function createItem(
         item.h5Player ?? null,
         item.lrc ?? null,
         item.lrc2 ?? null,
+        item.lrcRoman ?? null,
+        item.lrc3 ?? null,
+        item.lrc4 ?? null,
         now,
         now,
         path,

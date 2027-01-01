@@ -22,7 +22,8 @@ Der lokale Dienst ist standardmäßig unter `http://127.0.0.1:12067` erreichbar;
 - Video, Audio und Bilder in einem Player; virtuelle Mounts unter `/root`.
 - ASS-Untertitel mit JASSUB/libass und synchronisierte LRC-Texte.
 - 45 auswählbare Sprachen, fünf Designs und Besucherstatistiken.
-- `/Loading` zur Sprachauswahl, `/Local` für die Medienbibliothek, `/Local/Pash/...` für Mount-Anzeigenamen.
+- `/` ist der Hauptplayer; `/<Ordner>/...` öffnet die zugehörigen Medien oder Ordner direkt.
+- Liedtexte unterstützen fünf LRC-Spuren: Haupttext, Übersetzung, Romanisierung und zwei weitere Sprachen. Datei-Mounts werden nicht mehr unterstützt.
 - `/Tree/...` spielt Medien aus `/root/tree`; `/admin` verwaltet Mounts und Einstellungen.
 - `/table` zeigt Besucheraktivität und erfordert das Adminpasswort.
 - `/302` ist mit `R302=1` verfügbar; `/api/v1` verwaltet Mounts remote.
@@ -39,7 +40,7 @@ Die API ist standardmäßig aktiv; `V1=false` schaltet sie ab. `API` enthält du
 
 ## Medien und Sprache
 
-Für ASS-Untertitel kann eine öffentliche HTTP(S)-URL angegeben werden. MKV verwendet standardmäßig die erste eingebettete ASS-Spur. **H5 difficult playback** aktiviert Movi für dieses Video und ermöglicht die Auswahl eingebetteter Spuren. Audiodateien können synchronisierte LRC-Texte laden; **Bilingual lyrics** ergänzt eine zweite Sprachdatei. Der Server leitet Untertitel- und Liedtextanfragen weiter, um übliche CORS-Beschränkungen zu umgehen. Land und Browsersprache können die Sprache wählen; historische Sprachen und `lzh` müssen manuell gewählt werden.
+Für ASS-Untertitel kann eine öffentliche HTTP(S)-URL angegeben werden. MKV verwendet standardmäßig die erste eingebettete ASS-Spur. **H5 difficult playback** aktiviert Movi für dieses Video und ermöglicht die Auswahl eingebetteter Spuren. Audiodateien können synchronisierte LRC-Texte laden; **Multilingual lyrics** bietet fünf LRC-URL-Felder: Haupttext, Übersetzung, Romanisierung und zwei weitere Sprachen. Der Server leitet Untertitel- und Liedtextanfragen weiter, um übliche CORS-Beschränkungen zu umgehen. Land und Browsersprache können die Sprache wählen; historische Sprachen und `lzh` müssen manuell gewählt werden.
 
 ## Aufbau und Lizenz
 

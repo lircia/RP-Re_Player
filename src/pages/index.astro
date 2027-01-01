@@ -29,9 +29,6 @@ import NothingPlaying from "../components/shared/NothingPlaying.astro";
 import { getEnv } from "@lib/cloudflare";
 import { getVisitorTheme, themeFavicon } from "@lib/theme";
 
-const isEntry = Astro.url.pathname === "/Re";
-if (Astro.url.pathname === "/") return Astro.redirect("/Re", 302);
-
 const env = await getEnv(Astro);
 const visitorTheme = await getVisitorTheme(env);
 const themeIcon = themeFavicon(visitorTheme);
@@ -68,7 +65,7 @@ const introMaxSeconds = (() => {
   const value = Number(raw);
   return Number.isFinite(value) && value > 0 ? Math.min(value, 86400) : 0;
 })();
-const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
+const showIntro = Astro.url.pathname === "/" && Boolean(introSource) && introMaxSeconds > 0;
 ---
 
 <SiteShell title={siteName} pageBackground="visitor">
@@ -89,10 +86,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       const intro = document.querySelector("#externalIntro");
       const visual = intro?.querySelector(".external-intro-media");
       const music = intro?.querySelector(".external-intro-audio");
-      if (!intro || !visual) {
-        if (location.pathname === "/Re") location.replace(/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "/Local" : "/Loading");
-        return;
-      }
+      if (!intro || !visual) return;
       const maxSeconds = Number(intro.dataset.maxSeconds) || 0;
       const playable = [visual instanceof HTMLVideoElement ? visual : null, music instanceof HTMLAudioElement ? music : null].filter(Boolean);
       let closed = false;
@@ -113,7 +107,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         window.setTimeout(() => {
           stopPlayback();
           intro.remove();
-          location.replace(/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "/Local" : "/Loading");
         }, 260);
       };
       const schedule = (seconds) => {
@@ -171,8 +164,6 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       }
     })();
   </script>
-  {!isEntry && (
-    <>
   <div class="media-app" data-theme={visitorTheme}>
     <header class="app-topbar">
       {(showVisitorBrandIcon || showVisitorBrandName) && (
@@ -681,6 +672,9 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       h5Player?: "playsvideo" | "movi" | "select";
       lrc?: string;
       lrc2?: string;
+      lrcRoman?: string;
+      lrc3?: string;
+      lrc4?: string;
       isDir?: boolean;
     };
     type ItemPayload = { item: MediaItem; stat?: MediaStat };
@@ -1949,12 +1943,17 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
       d.lyricsPanel.hidden = false;
       d.lyricsList.classList.add("is-intro");
       d.lyricsList.innerHTML = cues.map((cue, index) => {
-        const top = cue.top || cue.bottom || "";
-        const bottom = cue.top ? cue.bottom : undefined;
+        const rows = [
+          { className: "lyric-romanization", text: cue.romanization, words: cue.romanizationWords },
+          { className: "lyric-top", text: cue.top, words: cue.words },
+          { className: "lyric-bottom", text: cue.bottom, words: cue.bottomWords },
+          { className: "lyric-other is-first", text: cue.other1, words: cue.other1Words },
+          { className: "lyric-other is-last", text: cue.other2, words: cue.other2Words }
+        ].filter((row) => row.text);
+        if (!rows.length) return "";
         return `
           <button class="lyric-line" type="button" data-lyric="${index}" data-at="${cue.at}">
-            <span class="lyric-top">${renderLyricText(top, cue.top ? cue.words : cue.bottomWords)}</span>
-            ${bottom ? `<span class="lyric-bottom">${renderLyricText(bottom, cue.top ? cue.bottomWords : undefined)}</span>` : ""}
+            ${rows.map((row) => `<span class="${row.className}">${renderLyricText(row.text || "", row.words)}</span>`).join("")}
           </button>
         `;
       }).join("");
@@ -1965,18 +1964,27 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     async function loadLyrics(item: MediaItem) {
       const token = ++s.lyricToken;
       setLyricsState("lyricsLoading");
-      const fetchTrack = async (slot: 1 | 2) => {
+      const fetchTrack = async (slot: 1 | 2 | 3 | 4 | 5) => {
         const response = await fetch(`/api/public/lyric?path=${encodeURIComponent(item.path)}&n=${slot}`);
         if (!response.ok) throw new Error("Lyrics request failed.");
         return response.text();
       };
-      const [primary, other] = await Promise.all([
+      const [primary, translation, romanization, other1, other2] = await Promise.all([
         item.lrc ? fetchTrack(1).catch(() => null) : Promise.resolve(null),
-        item.lrc2 ? fetchTrack(2).catch(() => null) : Promise.resolve(null)
+        item.lrc2 ? fetchTrack(2).catch(() => null) : Promise.resolve(null),
+        item.lrcRoman ? fetchTrack(3).catch(() => null) : Promise.resolve(null),
+        item.lrc3 ? fetchTrack(4).catch(() => null) : Promise.resolve(null),
+        item.lrc4 ? fetchTrack(5).catch(() => null) : Promise.resolve(null)
       ]);
       if (token !== s.lyricToken) return;
-      if (primary === null && other === null) return setLyricsState("lyricsFailed");
-      renderLyrics(primary && other ? buildLyrics(primary, other) : buildLyrics(primary || other || ""));
+      if ([primary, translation, romanization, other1, other2].every((track) => track === null)) return setLyricsState("lyricsFailed");
+      renderLyrics(buildLyrics(
+        primary || "",
+        translation || undefined,
+        romanization || undefined,
+        other1 || undefined,
+        other2 || undefined
+      ));
     }
 
     type WebkitVideo = HTMLVideoElement & {
@@ -2286,7 +2294,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.subtitle.hidden = s.current.kind !== "video" || !s.current.sub;
         d.subtitleText.textContent = s.current.sub ? "ASS" : "";
       }
-      d.lyricsBadge.hidden = !s.current.lrc && !s.current.lrc2;
+      d.lyricsBadge.hidden = !s.current.lrc && !s.current.lrc2 && !s.current.lrcRoman && !s.current.lrc3 && !s.current.lrc4;
       d.nowPlaying.hidden = s.current.kind === "file";
       d.fileDownload.textContent = t("download");
     }
@@ -3632,7 +3640,7 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
         d.audio.src = item.url || "";
         d.audio.load();
         updateAudioControls();
-        if (item.lrc || item.lrc2) loadLyrics(item).catch(() => setLyricsState("lyricsFailed"));
+        if (item.lrc || item.lrc2 || item.lrcRoman || item.lrc3 || item.lrc4) loadLyrics(item).catch(() => setLyricsState("lyricsFailed"));
         d.audio.play().catch(() => undefined);
       } else {
         d.stage.dataset.mode = "video";
@@ -4223,6 +4231,4 @@ const showIntro = isEntry && Boolean(introSource) && introMaxSeconds > 0;
     trackVisitor("visit", pseudoPathFromVisitorUrl(location.pathname) || "/root");
     restoreVisitorRoute(true).catch((error) => setStatus(d.libraryStatus, error.message, "error"));
   </script>
-    </>
-  )}
 </SiteShell>

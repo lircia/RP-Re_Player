@@ -22,7 +22,8 @@ Den lokala tjänsten lyssnar som standard på `http://127.0.0.1:12067`; ändra p
 - Spela upp video, ljud och bilder; skapa virtuella mounts under `/root`.
 - ASS-undertexter med JASSUB/libass och synkroniserade LRC-låttexter.
 - 45 valbara språk, fem teman och besöksanalys.
-- `/Loading` väljer språk; `/Local` är mediebiblioteket; `/Local/Pash/...` visar mount-adresser.
+- `/` är huvudspelaren; `/<mapp>/...` öppnar motsvarande media eller mappar direkt.
+- Låttexter stöder fem LRC-spår: huvudtext, översättning, romanisering och två ytterligare språk. Filmontering stöds inte längre.
 - `/Tree/...` spelar upp innehåll från `/root/tree`; `/admin` hanterar mounts och inställningar.
 - `/table` visar besöksaktivitet och kräver administratörslösenord.
 - `/302` är tillgänglig med `R302=1`; `/api/v1` hanterar mounts på distans.
@@ -39,7 +40,7 @@ API:t är aktiverat som standard; `V1=false` inaktiverar det. `API` innehåller 
 
 ## Undertexter och språk
 
-Ange en offentlig HTTP(S)-adress till en ASS-fil. MKV använder som standard det första inbäddade ASS-spåret; **H5 difficult playback** växlar den videon till Movi och låter dig välja inbäddade spår. Ljud stöder synkroniserade LRC-filer; **Bilingual lyrics** lägger till en fil på ett andra språk. Servern vidarebefordrar förfrågningar för att undvika vanliga CORS-begränsningar i webbläsaren. Land eller webbläsarspråk kan välja språk; historiska språk och `lzh` väljs manuellt.
+Ange en offentlig HTTP(S)-adress till en ASS-fil. MKV använder som standard det första inbäddade ASS-spåret; **H5 difficult playback** växlar den videon till Movi och låter dig välja inbäddade spår. Ljud stöder synkroniserade LRC-filer; **Multilingual lyrics** erbjuder fem LRC-webbadresser: huvudtext, översättning, romanisering och två extra språk. Servern vidarebefordrar förfrågningar för att undvika vanliga CORS-begränsningar i webbläsaren. Land eller webbläsarspråk kan välja språk; historiska språk och `lzh` väljs manuellt.
 
 ## Struktur och licens
 

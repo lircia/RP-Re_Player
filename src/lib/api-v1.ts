@@ -13,7 +13,7 @@ import {
 } from "./pseudo";
 
 const H5_PLAYERS: readonly H5Player[] = ["playsvideo", "movi", "select"];
-const PSEUDO_KINDS: readonly PseudoKind[] = ["video", "audio", "image", "file"];
+const PSEUDO_KINDS: readonly Exclude<PseudoKind, "file">[] = ["video", "audio", "image"];
 
 function corsHeaders(headers = new Headers()) {
   headers.set("access-control-allow-origin", "*");
@@ -179,8 +179,8 @@ export async function apiV1Add(env: AppEnv, body: Record<string, unknown>) {
   if (!url) return apiError("url is required.", 400);
 
   const kindValue = textValue(body.kind).trim().toLocaleLowerCase();
-  if (kindValue && !PSEUDO_KINDS.includes(kindValue as PseudoKind)) {
-    return apiError("kind must be one of video, audio, image, file.", 400);
+  if (kindValue && !PSEUDO_KINDS.includes(kindValue as Exclude<PseudoKind, "file">)) {
+    return apiError("kind must be one of video, audio, image.", 400);
   }
 
   const h5PlayerValue = textValue(body.h5Player).trim();
@@ -205,7 +205,10 @@ export async function apiV1Add(env: AppEnv, body: Record<string, unknown>) {
       embeddedMulti,
       h5Player: h5PlayerValue ? h5PlayerValue as H5Player : undefined,
       lrc: textValue(body.lrc),
-      lrc2: textValue(body.lrc2)
+      lrc2: textValue(body.lrc2),
+      lrcRoman: textValue(body.lrcRoman),
+      lrc3: textValue(body.lrc3),
+      lrc4: textValue(body.lrc4)
     });
     return apiJson({ ok: true, item: apiItem(item) }, { status: 201 });
   } catch (error) {

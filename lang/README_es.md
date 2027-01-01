@@ -22,7 +22,8 @@ El servicio local escucha en `http://127.0.0.1:12067`; cambia el puerto con `RP_
 - Reproduce vídeo, audio e imágenes; crea montajes virtuales bajo `/root`.
 - Subtítulos ASS con JASSUB/libass y letras LRC sincronizadas.
 - 45 idiomas seleccionables, cinco temas y analítica de visitas.
-- `/Loading` permite elegir idioma; `/Local` es la biblioteca; `/Local/Pash/...` muestra las rutas de montaje.
+- `/` es el reproductor principal; `/<carpeta>/...` abre directamente los medios o carpetas correspondientes.
+- Las letras admiten cinco pistas LRC: principal, traducción, romanización y dos idiomas adicionales. Los montajes de archivos ya no están disponibles.
 - `/Tree/...` reproduce contenido de `/root/tree`; `/admin` gestiona montajes y ajustes.
 - `/table` muestra actividad de visitantes y requiere la contraseña administrativa.
 - `/302` está disponible con `R302=1`; `/api/v1` permite gestionar montajes remotamente.
@@ -39,7 +40,7 @@ La API está activada de forma predeterminada; `V1=false` la desactiva. `API` co
 
 ## Subtítulos, letras e idioma
 
-Puedes indicar una URL HTTP(S) pública para un subtítulo ASS. MKV usa de forma predeterminada su primera pista ASS integrada; **H5 difficult playback** cambia ese vídeo a Movi y permite elegir las pistas integradas. El audio admite letras LRC sincronizadas; **Bilingual lyrics** añade un segundo archivo en otro idioma. El servidor retransmite las solicitudes de subtítulos y letras para evitar las restricciones CORS habituales del navegador. El país o el idioma del navegador pueden seleccionar el idioma; los idiomas históricos y `lzh` requieren selección manual.
+Puedes indicar una URL HTTP(S) pública para un subtítulo ASS. MKV usa de forma predeterminada su primera pista ASS integrada; **H5 difficult playback** cambia ese vídeo a Movi y permite elegir las pistas integradas. El audio admite letras LRC sincronizadas; **Multilingual lyrics** ofrece cinco URL de LRC: letra principal, traducción, romanización y dos idiomas adicionales. El servidor retransmite las solicitudes de subtítulos y letras para evitar las restricciones CORS habituales del navegador. El país o el idioma del navegador pueden seleccionar el idioma; los idiomas históricos y `lzh` requieren selección manual.
 
 ## Estructura y licencia
 

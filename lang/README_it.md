@@ -22,7 +22,8 @@ Il servizio locale è disponibile per impostazione predefinita su `http://127.0.
 - Riproduzione di video, audio e immagini; mount virtuali sotto `/root`.
 - Sottotitoli ASS con JASSUB/libass e testi LRC sincronizzati.
 - 45 lingue selezionabili, cinque temi e statistiche dei visitatori.
-- `/Loading` consente di scegliere la lingua; `/Local` è la raccolta; `/Local/Pash/...` mostra i percorsi dei mount.
+- `/` è il lettore principale; `/<cartella>/...` apre direttamente i contenuti o le cartelle corrispondenti.
+- I testi supportano cinque tracce LRC: principale, traduzione, romanizzazione e due lingue aggiuntive. Il montaggio dei file non è più supportato.
 - `/Tree/...` riproduce contenuti di `/root/tree`; `/admin` gestisce mount e impostazioni.
 - `/table` mostra l’attività e richiede la password amministratore.
 - `/302` è disponibile con `R302=1`; `/api/v1` gestisce i mount da remoto.
@@ -41,7 +42,7 @@ L’API è attiva per impostazione predefinita; `V1=false` la disabilita. `API` 
 
 ## Sottotitoli e lingue
 
-Per un sottotitolo ASS inserisci un URL HTTP(S) pubblico. MKV usa per impostazione predefinita la prima traccia ASS incorporata; **H5 difficult playback** passa quel video a Movi e consente di scegliere le tracce incorporate. L’audio supporta LRC sincronizzati; **Bilingual lyrics** aggiunge un secondo file in un’altra lingua. Il server inoltra le richieste di sottotitoli e testi per evitare le normali limitazioni CORS del browser. Il paese o la lingua del browser possono scegliere la lingua; quelle storiche e `lzh` vanno selezionate manualmente.
+Per un sottotitolo ASS inserisci un URL HTTP(S) pubblico. MKV usa per impostazione predefinita la prima traccia ASS incorporata; **H5 difficult playback** passa quel video a Movi e consente di scegliere le tracce incorporate. L’audio supporta LRC sincronizzati; **Multilingual lyrics** offre cinque URL LRC: testo principale, traduzione, romanizzazione e due lingue aggiuntive. Il server inoltra le richieste di sottotitoli e testi per evitare le normali limitazioni CORS del browser. Il paese o la lingua del browser possono scegliere la lingua; quelle storiche e `lzh` vanno selezionate manualmente.
 
 ## Struttura e licenza
 

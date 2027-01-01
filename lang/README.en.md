@@ -70,7 +70,7 @@ No change to Cloudflare's build command is required.
 - **🎞️ Multi-format playback** — video, audio, and image in one player
 - **🗂️ Link pseudo-mounts** — mount any external media URL under the fixed `/root` path
 - **📝 ASS subtitles** — rendered in-browser with JASSUB/libass plus bundled SC/JP font fallbacks
-- **🎤 LRC lyrics** — real-time synced highlighting with optional bilingual tracks
+- **🎤 LRC lyrics** — real-time synced highlighting with up to five tracks: primary, romanization, translation, and two extra languages
 - **🌍 Language options** — 45 selectable languages, with browser and country detection where applicable and manual selection always available
 - **📊 Visitor analytics** — `/table` shows visit, directory, media, and play events
 - **🌗 Five themes** — Default, Retro, Azure, New Blue, Light Gray, switched from one admin button
@@ -83,18 +83,15 @@ No change to Cloudflare's build command is required.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Entry animation; mobile devices go to `/Local` |
-| `/Re` | Entry animation page (external intro media, then `/Loading`) |
-| `/Loading` | Choose language, then `Start` to enter the visitor page |
-| `/Local` | Regular visitor media library |
-| `/Local/Pash/...` | Regular pseudo-mount display URLs |
+| `/` | Main visitor player and media page under `/root` |
+| `/<folder>/...` | Open the corresponding media or folder directly |
 | `/Tree/...` | Native player page for media mounted at `/root/tree` |
 | `/table` | Visitor analytics page (requires the admin password) |
 | `/admin` | Admin console (pseudo-mounts, themes, settings) |
 | `/302` | Redirect mount manager; available when `R302=1` |
 | `/api/v1` | Remote mount API; see [API_en.md](API_en.md) |
 
-`Tree` sits at the same level as `Local` but is not shown in the regular Local listing; register a folder as `/tree` in the admin console.
+Pseudo-mounts support video, audio, and images. Adding a direct file mount is no longer supported. `Tree` is a special directory under `/root/tree` and is omitted from the main directory listing.
 
 ## 🔌 API
 
@@ -170,7 +167,7 @@ Set `WM` to change the Movi subtitle size multiplier (default `0.6`, accepted ra
 
 ### LRC Lyrics
 
-When adding audio, enter a public HTTP(S) `.lrc` URL for synchronized lyrics. Enable **Bilingual lyrics** to add a second-language file. RP proxies both files to avoid CORS restrictions, highlights and scrolls the current line in real time, and places detected Chinese lyrics above the foreign-language line. If language detection is inconclusive, the other-language file appears above the default file. A single LRC containing two lines at the same timestamp is adapted automatically.
+Audio mounts provide five LRC URL slots in priority order: primary lyrics (1), built-in romanization (2), built-in translation (3), and two additional languages (4 and 5). Enable **Bilingual lyrics** for the translation slot and **Multilingual lyrics**, shown to its right, for romanization and the two additional slots. RP fetches every configured URL through its lyric endpoint to avoid CORS restrictions. Romanization is shown above the primary lyric, translation below it, and the two additional tracks below the translation with smaller text. Missing tracks and timestamps without a match are omitted; one LRC containing two lines at the same timestamp is still adapted automatically.
 
 ### Automatic Language
 
@@ -185,8 +182,7 @@ RP-Re_Player
 │   ├── lib/                    # Business logic (pseudo-mounts, subtitles, lyrics, themes…)
 │   ├── pages/                  # Route pages
 │   │   ├── 404.astro
-│   │   ├── Loading.astro
-│   │   ├── Re.astro
+│   │   ├── [...path].astro      # Public direct directory route
 │   │   ├── admin.astro
 │   │   ├── index.astro
 │   │   ├── setup.astro
@@ -194,7 +190,6 @@ RP-Re_Player
 │   │   ├── api/                # API endpoints
 │   │   │   ├── admin/          # Admin APIs
 │   │   │   └── public/         # Visitor/public APIs
-│   │   ├── Local/              # Visitor media library route
 │   │   └── tree/               # Native player route
 │   ├── styles/                 # Global and theme styles
 │   │   └── themes/             # Default and light-gray visitor themes

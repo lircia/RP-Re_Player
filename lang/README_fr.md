@@ -22,7 +22,8 @@ Le service local écoute par défaut sur `http://127.0.0.1:12067` ; modifiez le 
 - Lecture de vidéos, sons et images ; montages virtuels sous `/root`.
 - Sous-titres ASS avec JASSUB/libass et paroles LRC synchronisées.
 - 45 langues disponibles, cinq thèmes et statistiques des visiteurs.
-- `/Loading` choisit la langue ; `/Local` est la bibliothèque ; `/Local/Pash/...` affiche les chemins des montages.
+- `/` est le lecteur principal ; `/<dossier>/...` ouvre directement les médias ou dossiers correspondants.
+- Les paroles prennent en charge cinq pistes LRC : principale, traduction, romanisation et deux autres langues. Le montage de fichiers n’est plus disponible.
 - `/Tree/...` lit les médias de `/root/tree` ; `/admin` gère les montages et paramètres.
 - `/table` affiche l’activité et exige le mot de passe administrateur.
 - `/302` est disponible avec `R302=1` ; `/api/v1` gère les montages à distance.
@@ -39,7 +40,7 @@ L’API est activée par défaut ; `V1=false` la désactive. `API` contient des 
 
 ## Médias et langues
 
-Une URL HTTP(S) publique peut fournir un fichier ASS. Les MKV utilisent par défaut leur première piste ASS intégrée ; **H5 difficult playback** active Movi pour cette vidéo et permet de choisir les pistes intégrées. L’audio accepte les fichiers LRC synchronisés ; **Bilingual lyrics** ajoute un fichier dans une seconde langue. Le serveur relaie ces requêtes pour éviter les restrictions CORS habituelles du navigateur. Le pays ou la langue du navigateur peuvent choisir la langue ; les langues historiques et `lzh` nécessitent un choix manuel.
+Une URL HTTP(S) publique peut fournir un fichier ASS. Les MKV utilisent par défaut leur première piste ASS intégrée ; **H5 difficult playback** active Movi pour cette vidéo et permet de choisir les pistes intégrées. L’audio accepte les fichiers LRC synchronisés ; **Multilingual lyrics** propose cinq URL LRC : paroles principales, traduction, romanisation et deux langues supplémentaires. Le serveur relaie ces requêtes pour éviter les restrictions CORS habituelles du navigateur. Le pays ou la langue du navigateur peuvent choisir la langue ; les langues historiques et `lzh` nécessitent un choix manuel.
 
 ## Structure et licence
 

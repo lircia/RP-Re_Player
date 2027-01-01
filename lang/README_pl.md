@@ -22,7 +22,8 @@ Usługa lokalna domyślnie nasłuchuje pod `http://127.0.0.1:12067`; port zmieni
 - Odtwarzanie wideo, audio i obrazów; wirtualne mounty pod `/root`.
 - Napisy ASS renderowane przez JASSUB/libass oraz zsynchronizowane teksty LRC.
 - 45 języków do wyboru, pięć motywów i analityka odwiedzin.
-- `/Loading` służy do wyboru języka; `/Local` to biblioteka; `/Local/Pash/...` pokazuje ścieżki mountów.
+- `/` jest głównym odtwarzaczem; `/<folder>/...` otwiera bezpośrednio odpowiednie multimedia lub foldery.
+- Teksty obsługują pięć ścieżek LRC: główną, tłumaczenie, romanizację i dwa dodatkowe języki. Montowanie plików nie jest już obsługiwane.
 - `/Tree/...` odtwarza zawartość `/root/tree`; `/admin` zarządza mountami i ustawieniami.
 - `/table` pokazuje aktywność odwiedzających i wymaga hasła administratora.
 - `/302` działa po ustawieniu `R302=1`; `/api/v1` zdalnie zarządza mountami.
@@ -41,7 +42,7 @@ API jest domyślnie włączone; `V1=false` je wyłącza. `API` przyjmuje klucze 
 
 ## Napisy i języki
 
-Dla napisów ASS podaj publiczny adres HTTP(S). MKV domyślnie używa pierwszej osadzonej ścieżki ASS; **H5 difficult playback** przełącza ten film na Movi i pozwala wybrać ścieżkę. Audio obsługuje zsynchronizowane pliki LRC; **Bilingual lyrics** dodaje plik w drugim języku. Serwer pośredniczy w żądaniach napisów i tekstów, aby ominąć typowe ograniczenia CORS przeglądarki. Język może zostać dobrany według kraju lub przeglądarki; języki historyczne i `lzh` wybiera się ręcznie.
+Dla napisów ASS podaj publiczny adres HTTP(S). MKV domyślnie używa pierwszej osadzonej ścieżki ASS; **H5 difficult playback** przełącza ten film na Movi i pozwala wybrać ścieżkę. Audio obsługuje zsynchronizowane pliki LRC; **Multilingual lyrics** oferuje pięć adresów URL LRC: tekst główny, tłumaczenie, romanizację i dwa dodatkowe języki. Serwer pośredniczy w żądaniach napisów i tekstów, aby ominąć typowe ograniczenia CORS przeglądarki. Język może zostać dobrany według kraju lub przeglądarki; języki historyczne i `lzh` wybiera się ręcznie.
 
 ## Struktura i licencja
 

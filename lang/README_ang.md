@@ -30,9 +30,8 @@ Se local līċer hȳrþ on `http://127.0.0.1:12067`; `RP_HTTP_PORT` mæg þone p
 
 | Stīg | Āndett |
 | --- | --- |
-| `/Loading` | Sprǣċ āceos, þonne gā tō cēapere |
-| `/Local` | Cēapere media-bōc |
-| `/Local/Pash/...` | Mount display stīgas |
+| `/` | Hēafod-plegere |
+| `/<folder>/...` | Gelīcu fīl and spearc |
 | `/Tree/...` | Native player for mount `/root/tree` |
 | `/admin` | Tīdere panel |
 | `/table` | Gēst-anlōca; tīdere-word is nēodþearf |
@@ -49,7 +48,7 @@ Cloudflare needs D1 binding `D1` and KV namespace `KV`; `DB=d1` is default, `DB=
 
 ## Ondersprǣċ, sang and sprǣċ
 
-ASS may be set as a public HTTP(S) subtitle URL. MKV uses its first embedded ASS track; **H5 difficult playback** selects Movi for that video and exposes embedded tracks. LRC URLs provide synced lyrics; **Bilingual lyrics** adds a second file. Subtitle and lyric requests are proxied to avoid normal browser CORS limits. Country and browser settings may choose the language; historical languages and Literary Chinese (`lzh`) need manual selection. Preferences use local storage and cookie `rp_l`; playback positions use `rp_p_*` cookies.
+ASS may be set as a public HTTP(S) subtitle URL. MKV uses its first embedded ASS track; **H5 difficult playback** selects Movi for that video and exposes embedded tracks. LRC URLs provide synced lyrics; **Multilingual lyrics** has five LRC URL fields: primary lyrics, translation, romanization, and two additional languages. Subtitle and lyric requests are proxied to avoid normal browser CORS limits. Country and browser settings may choose the language; historical languages and Literary Chinese (`lzh`) need manual selection. Preferences use local storage and cookie `rp_l`; playback positions use `rp_p_*` cookies.
 
 ## Directory and license
 

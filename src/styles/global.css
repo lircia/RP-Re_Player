@@ -1,3 +1,35 @@
+@font-face {
+  font-family: "Noto Serif";
+  src: url("/fonts/ttf/NotoSerif-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/fonts/ttf/NotoSerifSC-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif JP";
+  src: url("/fonts/ttf/NotoSerifJP-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif TC";
+  src: url("/fonts/ttf/NotoSerifTC-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --page: #fbfdff;
@@ -18,7 +50,7 @@
   --player-soft: #102131;
   --shadow: 0 12px 34px rgba(83, 128, 160, 0.09);
   --radius: 8px;
-  font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: "Noto Serif", "Noto Serif SC", "Noto Serif JP", "Noto Serif TC", serif;
 }
 
 * {
@@ -848,19 +880,42 @@ textarea:focus-visible {
 }
 
 .lyric-top,
-.lyric-bottom {
+.lyric-bottom,
+.lyric-romanization,
+.lyric-other {
   display: block;
   overflow-wrap: anywhere;
   color: inherit;
-  font-size: 16px;
   font-weight: 650;
-  line-height: 1.4;
+  line-height: 1.38;
   letter-spacing: 0;
   white-space: normal;
 }
 
+.lyric-top {
+  font-size: clamp(15px, 1.35vw, 19px);
+}
+
 .lyric-bottom {
+  font-size: clamp(14px, 1.2vw, 17px);
   opacity: 0.82;
+}
+
+.lyric-romanization {
+  font-size: clamp(12px, 1vw, 15px);
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+.lyric-other {
+  font-size: clamp(10px, 0.82vw, 13px);
+  font-weight: 450;
+  line-height: 1.3;
+  opacity: 0.68;
+}
+
+.lyric-other.is-first {
+  margin-top: 2px;
 }
 
 .lyric-word {
@@ -1355,6 +1410,13 @@ textarea:focus-visible {
   gap: 13px;
 }
 
+.lyrics-toggle-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+
 .h5-player-field {
   display: flex;
   align-items: center;
@@ -1740,9 +1802,20 @@ textarea:focus-visible {
     display: none;
   }
 
-  .lyric-top,
-  .lyric-bottom {
+  .lyric-top {
     font-size: 14px;
+  }
+
+  .lyric-bottom {
+    font-size: 13px;
+  }
+
+  .lyric-romanization {
+    font-size: 11px;
+  }
+
+  .lyric-other {
+    font-size: 10px;
   }
 
   .now-playing {
@@ -2946,7 +3019,7 @@ textarea:focus-visible {
   --player-soft: #102131;
   --shadow: 0 12px 34px rgba(83, 128, 160, 0.09);
   --radius: 8px;
-  font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: "Noto Serif", "Noto Serif SC", "Noto Serif JP", "Noto Serif TC", serif;
 }
 
 body {
@@ -2983,7 +3056,7 @@ body:has(.login-screen)::before {
 .media-app {
   background: transparent;
   color: var(--ink);
-  font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: "Noto Serif", "Noto Serif SC", "Noto Serif JP", "Noto Serif TC", serif;
   animation: none;
 }
 
@@ -3377,7 +3450,7 @@ body:has(.login-screen)::before {
   background: rgba(247, 251, 255, var(--player-glass-opacity));
   box-shadow: 0 8px 28px rgba(34, 72, 101, 0.1);
   color: #587890;
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(1px);
   transition: opacity 180ms ease, transform 180ms ease;
 }
 

@@ -28,7 +28,10 @@ export const POST: APIRoute = async (context) => {
       embeddedMulti: body.embeddedMulti === true || body.embeddedMulti === "1" || body.embeddedMulti === "on",
       h5Player: ["playsvideo", "movi", "select"].includes(body.h5Player) ? body.h5Player : undefined,
       lrc: body.lrc,
-      lrc2: body.lrc2
+      lrc2: body.lrc2,
+      lrcRoman: body.lrcRoman,
+      lrc3: body.lrc3,
+      lrc4: body.lrc4
     });
     return json({ ok: true, item });
   } catch (error) {

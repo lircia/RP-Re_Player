@@ -22,7 +22,8 @@ Dịch vụ cục bộ mặc định lắng nghe tại `http://127.0.0.1:12067`;
 - Phát video, âm thanh, hình ảnh; tạo mount ảo dưới `/root`.
 - Phụ đề ASS qua JASSUB/libass và lời bài hát LRC đồng bộ.
 - 45 ngôn ngữ để chọn, năm giao diện và thống kê khách truy cập.
-- `/Loading` chọn ngôn ngữ; `/Local` là thư viện; `/Local/Pash/...` hiển thị đường dẫn mount.
+- `/` là trình phát chính; `/<thư-mục>/...` mở trực tiếp nội dung hoặc thư mục tương ứng.
+- Lời bài hát hỗ trợ năm rãnh LRC: chính, bản dịch, phiên âm La Mã và hai ngôn ngữ khác. Tính năng gắn tệp không còn được hỗ trợ.
 - `/Tree/...` phát nội dung `/root/tree`; `/admin` quản lý mount và cài đặt.
 - `/table` hiển thị hoạt động khách truy cập và yêu cầu mật khẩu quản trị.
 - `/302` khả dụng khi đặt `R302=1`; `/api/v1` quản lý mount từ xa.
@@ -41,7 +42,7 @@ API được bật mặc định; `V1=false` sẽ tắt. `API` chứa các khóa
 
 ## Phụ đề và ngôn ngữ
 
-Có thể cung cấp URL HTTP(S) công khai cho tệp ASS. MKV mặc định dùng rãnh ASS nhúng đầu tiên; **H5 difficult playback** chuyển video đó sang Movi và cho phép chọn rãnh nhúng. Âm thanh hỗ trợ LRC đồng bộ; **Bilingual lyrics** thêm tệp ngôn ngữ thứ hai. Máy chủ chuyển tiếp yêu cầu phụ đề và lời bài hát để tránh giới hạn CORS thông thường của trình duyệt. Quốc gia hoặc ngôn ngữ trình duyệt có thể chọn ngôn ngữ; ngôn ngữ cổ và `lzh` cần chọn thủ công.
+Có thể cung cấp URL HTTP(S) công khai cho tệp ASS. MKV mặc định dùng rãnh ASS nhúng đầu tiên; **H5 difficult playback** chuyển video đó sang Movi và cho phép chọn rãnh nhúng. Âm thanh hỗ trợ LRC đồng bộ; **Multilingual lyrics** cung cấp năm URL LRC: lời chính, bản dịch, phiên âm Latinh và hai ngôn ngữ bổ sung. Máy chủ chuyển tiếp yêu cầu phụ đề và lời bài hát để tránh giới hạn CORS thông thường của trình duyệt. Quốc gia hoặc ngôn ngữ trình duyệt có thể chọn ngôn ngữ; ngôn ngữ cổ và `lzh` cần chọn thủ công.
 
 ## Cấu trúc và giấy phép
 

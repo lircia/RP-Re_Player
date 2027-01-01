@@ -22,7 +22,8 @@ Layanan lokal mendengarkan di `http://127.0.0.1:12067`; ubah port dengan `RP_HTT
 - Putar video, audio, dan gambar; buat mount virtual di bawah `/root`.
 - Takarir ASS dengan JASSUB/libass dan lirik LRC tersinkron.
 - 45 bahasa pilihan, lima tema, dan analitik pengunjung.
-- `/Loading` memilih bahasa; `/Local` adalah pustaka media; `/Local/Pash/...` menampilkan alamat mount.
+- `/` adalah pemutar utama; `/<folder>/...` langsung membuka media atau folder terkait.
+- Lirik mendukung lima trek LRC: utama, terjemahan, romanisasi, dan dua bahasa lain. Pemasangan file tidak lagi didukung.
 - `/Tree/...` memutar konten `/root/tree`; `/admin` mengelola mount dan pengaturan.
 - `/table` menampilkan aktivitas pengunjung dan memerlukan kata sandi administrator.
 - `/302` tersedia dengan `R302=1`; `/api/v1` mengelola mount dari jarak jauh.
@@ -41,7 +42,7 @@ API aktif secara bawaan; `V1=false` menonaktifkannya. `API` berisi kunci yang di
 
 ## Takarir, lirik, dan bahasa
 
-Masukkan URL HTTP(S) publik untuk berkas ASS. MKV menggunakan trek ASS tertanam pertama secara bawaan; **H5 difficult playback** mengalihkan video itu ke Movi dan memungkinkan pemilihan trek tertanam. Audio menerima LRC tersinkron; **Bilingual lyrics** menambahkan berkas bahasa kedua. Server mem-proxy permintaan takarir dan lirik untuk menghindari batasan CORS browser yang umum. Negara atau bahasa browser dapat memilih bahasa; bahasa historis dan `lzh` harus dipilih secara manual.
+Masukkan URL HTTP(S) publik untuk berkas ASS. MKV menggunakan trek ASS tertanam pertama secara bawaan; **H5 difficult playback** mengalihkan video itu ke Movi dan memungkinkan pemilihan trek tertanam. Audio menerima LRC tersinkron; **Multilingual lyrics** menyediakan lima URL LRC: lirik utama, terjemahan, romanisasi, dan dua bahasa tambahan. Server mem-proxy permintaan takarir dan lirik untuk menghindari batasan CORS browser yang umum. Negara atau bahasa browser dapat memilih bahasa; bahasa historis dan `lzh` harus dipilih secara manual.
 
 ## Struktur dan lisensi
 

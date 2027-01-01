@@ -30,9 +30,8 @@ Místní server standardně naslouchá na `http://127.0.0.1:12067`; port změní
 
 | Cesta | Účel |
 | --- | --- |
-| `/Loading` | Výběr jazyka a vstup do knihovny |
-| `/Local` | Knihovna médií pro návštěvníky |
-| `/Local/Pash/...` | Zobrazované adresy mountů |
+| `/` | Hlavní přehrávač |
+| `/<složka>/...` | Odpovídající média a složky |
 | `/Tree/...` | Nativní přehrávač pro `/root/tree` |
 | `/admin` | Správa mountů a nastavení |
 | `/table` | Analytika návštěv; vyžaduje heslo správce |
@@ -51,7 +50,7 @@ Konfigurace `wrangler.toml` obsahuje binding D1 `D1`. Pro jiný účet vytvořte
 
 ## Titulky, texty písní a jazyk
 
-K videu lze zadat veřejnou HTTP(S) adresu souboru ASS. MKV standardně použije první vloženou stopu ASS; volba **H5 difficult playback** přepne dané video na Movi a zpřístupní výběr vložených stop. Audio může používat synchronizované LRC; **Bilingual lyrics** přidá druhý jazyk. Server požadavky na titulky a texty zprostředkovává kvůli běžným omezením CORS. Jazyk se může zvolit podle země nebo prohlížeče; historické jazyky a `lzh` vybírejte ručně.
+K videu lze zadat veřejnou HTTP(S) adresu souboru ASS. MKV standardně použije první vloženou stopu ASS; volba **H5 difficult playback** přepne dané video na Movi a zpřístupní výběr vložených stop. Audio může používat synchronizované LRC; **Multilingual lyrics** nabízí pět adres URL pro LRC: hlavní text, překlad, romanizaci a dva další jazyky. Server požadavky na titulky a texty zprostředkovává kvůli běžným omezením CORS. Jazyk se může zvolit podle země nebo prohlížeče; historické jazyky a `lzh` vybírejte ručně.
 
 ## Struktura a licence
 

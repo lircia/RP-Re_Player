@@ -22,7 +22,8 @@ Den lokale tjeneste lytter som standard på `http://127.0.0.1:12067`; skift port
 - Afspil video, lyd og billeder; opret virtuelle mounts under `/root`.
 - ASS-undertekster via JASSUB/libass og synkroniserede LRC-sangtekster.
 - 45 valgbare sprog, fem temaer og besøgsanalyse.
-- `/Loading` vælger sprog; `/Local` er mediebiblioteket; `/Local/Pash/...` er mountadresser.
+- `/` er hovedafspilleren; `/<mappe>/...` åbner de tilsvarende medier eller mapper direkte.
+- Sangtekster understøtter fem LRC-spor: hovedtekst, oversættelse, romanisering og to andre sprog. Filmontering er ikke længere understøttet.
 - `/Tree/...` afspiller indhold fra `/root/tree`; `/admin` styrer mounts og indstillinger.
 - `/table` viser besøgsaktivitet og kræver administratoradgangskode.
 - `/302` er tilgængelig, når `R302=1`; `/api/v1` administrerer mounts eksternt.
@@ -39,7 +40,7 @@ API'en er aktiveret som standard; `V1=false` deaktiverer den. `API` indeholder k
 
 ## Medier og sprog
 
-Videoer kan bruge en offentlig HTTP(S)-adresse til en ASS-fil. MKV bruger som standard det første indlejrede ASS-spor; **H5 difficult playback** skifter den pågældende video til Movi og giver adgang til de indlejrede spor. Lyd accepterer synkroniserede LRC-filer; **Bilingual lyrics** tilføjer en fil på et andet sprog. Serveren videresender undertekst- og sangtekstforespørgsler for at undgå almindelige CORS-begrænsninger. Land og browsersprog kan vælges automatisk; historiske sprog og `lzh` kræver manuelt valg.
+Videoer kan bruge en offentlig HTTP(S)-adresse til en ASS-fil. MKV bruger som standard det første indlejrede ASS-spor; **H5 difficult playback** skifter den pågældende video til Movi og giver adgang til de indlejrede spor. Lyd accepterer synkroniserede LRC-filer; **Multilingual lyrics** giver fem LRC-URL’er: hovedtekst, oversættelse, romanisering og to ekstra sprog. Serveren videresender undertekst- og sangtekstforespørgsler for at undgå almindelige CORS-begrænsninger. Land og browsersprog kan vælges automatisk; historiske sprog og `lzh` kræver manuelt valg.
 
 ## Kode og licens
 

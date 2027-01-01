@@ -22,7 +22,8 @@ De lokale dienst luistert standaard op `http://127.0.0.1:12067`; wijzig de poort
 - Video, audio en afbeeldingen afspelen; virtuele mounts onder `/root`.
 - ASS-ondertitels via JASSUB/libass en gesynchroniseerde LRC-songteksten.
 - 45 selecteerbare talen, vijf thema’s en bezoekersanalyse.
-- `/Loading` kiest de taal; `/Local` is de bibliotheek; `/Local/Pash/...` toont mountadressen.
+- `/` is de hoofdspeler; `/<map>/...` opent de bijbehorende media of mappen direct.
+- Songteksten ondersteunen vijf LRC-sporen: hoofdtekst, vertaling, romanisering en twee andere talen. Bestandskoppelingen worden niet meer ondersteund.
 - `/Tree/...` speelt inhoud van `/root/tree` af; `/admin` beheert mounts en instellingen.
 - `/table` toont bezoekersactiviteit en vereist het beheerderswachtwoord.
 - `/302` is beschikbaar met `R302=1`; `/api/v1` beheert mounts op afstand.
@@ -39,7 +40,7 @@ De API staat standaard aan; `V1=false` schakelt haar uit. `API` bevat kommagesch
 
 ## Ondertitels en taal
 
-Geef voor ASS een openbare HTTP(S)-URL op. MKV gebruikt standaard de eerste ingebedde ASS-track; **H5 difficult playback** schakelt die video over naar Movi en maakt trackselectie mogelijk. Audio ondersteunt gesynchroniseerde LRC-bestanden; **Bilingual lyrics** voegt een tweede taalbestand toe. De server stuurt ondertitel- en songtekstverzoeken door om gebruikelijke CORS-beperkingen van browsers te omzeilen. Land en browsertaal kunnen de taal kiezen; historische talen en `lzh` vereisen handmatige selectie.
+Geef voor ASS een openbare HTTP(S)-URL op. MKV gebruikt standaard de eerste ingebedde ASS-track; **H5 difficult playback** schakelt die video over naar Movi en maakt trackselectie mogelijk. Audio ondersteunt gesynchroniseerde LRC-bestanden; **Multilingual lyrics** biedt vijf LRC-URL’s: hoofdtekst, vertaling, romanisering en twee extra talen. De server stuurt ondertitel- en songtekstverzoeken door om gebruikelijke CORS-beperkingen van browsers te omzeilen. Land en browsertaal kunnen de taal kiezen; historische talen en `lzh` vereisen handmatige selectie.
 
 ## Structuur en licentie
 

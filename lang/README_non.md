@@ -22,7 +22,8 @@ Staðarþjónn hlýðir sjálfgefnum stað `http://127.0.0.1:12067`; breyttu gá
 - Leik myndskeið, hljóð ok myndir; ger sýnilegar tengingar undir `/root`.
 - ASS-textar með JASSUB/libass ok LRC-ljóð samstillt við tíma.
 - 45 tungur at velja, fimm útlit ok gestatalning.
-- `/Loading` velr tungu; `/Local` er miðlasafn; `/Local/Pash/...` sýnir tengileiðir.
+- `/` er hǫfuðspilari; `/<mappa>/...` opnar þau mið ok mǫppur.
+- Ljóð hafa fimm LRC farvega: hǫfuð, þýðing, rómverskun ok tvá aðra tungu. Skrárs binding er eigi lengr.
 - `/Tree/...` leikr miðla frá `/root/tree`; `/admin` stýrir tengingum ok stillingum.
 - `/table` sýnir gestaverk ok krefst lykilorðs stjórnanda.
 - `/302` er tiltækr með `R302=1`; `/api/v1` stýrir tengingum fjarlægt.
@@ -41,7 +42,7 @@ API er sjálfgefið virk; `V1=false` sløkkvir henni. `API` tekur lykla skilda m
 
 ## Textar ok tungur
 
-Gef almennings HTTP(S)-slóð fyrir ASS. MKV leikr fyrsta innfellda ASS-spor sjálfgefit; **H5 difficult playback** velr Movi fyrir myndina ok leyfir sporval. Hljóð tekur samstillt LRC; **Bilingual lyrics** bætir við annarri tungu. Þjónn miðlar beiðnum til at forðast venjuleg CORS-mörk vafra. Land eða vafratunga má velja tunguna; fornar tungur ok `lzh` þarf at velja handvirkt.
+Gef almennings HTTP(S)-slóð fyrir ASS. MKV leikr fyrsta innfellda ASS-spor sjálfgefit; **H5 difficult playback** velr Movi fyrir myndina ok leyfir sporval. Hljóð tekur samstillt LRC; **Multilingual lyrics** fimm LRC-slóðir gefr: aðalorð, þýðing, rómverskun ok tvær aðrar tungur. Þjónn miðlar beiðnum til at forðast venjuleg CORS-mörk vafra. Land eða vafratunga má velja tunguna; fornar tungur ok `lzh` þarf at velja handvirkt.
 
 ## Skrár ok leyfi
 

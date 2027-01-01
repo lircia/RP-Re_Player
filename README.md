@@ -70,7 +70,7 @@ Nihil mutandum est in mandato aedificationis Cloudflare.
 - **🎞️ Exsecutio multiformium** — vimea, sonus et imagines in uno lusore
 - **🗂️ Pseudo-appositiones vinculorum** — quodlibet instrumentum externum sub via fixa `/root` appone
 - **📝 Subtituli ASS** — in navigatro per JASSUB/libass redduntur, cum subsidiis fontium SC/JP inclusis
-- **🎤 Lyrica LRC** — illustratio synchronica in tempore reali cum vestigiis bilinguibus optionalibus
+- **🎤 Lyrica LRC** — illustratio synchronica cum quinque vestigiis optionalibus: principali, romanizatione, translatione et duabus linguis additis
 - **🌍 Linguae multae** — 45 electiones; lingua navigatri et patriae automatice agnoscuntur ubi congruit, electio manualis semper praesto est
 - **📊 Analytica visitatorum** — `/table` ostendit eventus visitationum, directoriorum, instrumentorum et exsecutionum
 - **🌗 Quinque themata** — Default, Retro, Azure, New Blue, Light Gray, uno puncto administratoris commutata
@@ -83,18 +83,15 @@ Nihil mutandum est in mandato aedificationis Cloudflare.
 
 | Via | Propositum |
 | --- | --- |
-| `/` | Animatio introitus; machinae mobiles ad `/Local` eunt |
-| `/Re` | Pagina animationis introitus (instrumentum externum introductorium, deinde `/Loading`) |
-| `/Loading` | Elige linguam, deinde `Start` ut paginam visitatoris intres |
-| `/Local` | Bibliotheca instrumentorum visitatoris ordinaria |
-| `/Local/Pash/...` | URL pseudo-appositionum ordinariarum |
-| `/Tree/...` | Pagina lusoris nativi pro instrumentis sub `/root/tree` appositis |
+| `/` | Lusor principalis et pagina instrumentorum sub `/root` |
+| `/<directorium>/...` | Media vel directorium per viam pseudo-appositionis directe aperit |
+| `/Tree/...` | Lusor nativus pro instrumentis sub `/root/tree` appositis |
 | `/table` | Pagina analyticae visitatorum (tesseram administratoris postulat) |
 | `/admin` | Consolatio administratoris (pseudo-appositiones, themata, optiones) |
 | `/302` | Administrator redirectorum appositionis; praesto est cum `R302=1` |
 | `/api/v1` | API appositionum remotarum; vide [API.md](API.md) |
 
-`Tree` in eodem gradu ac `Local` stat, sed in indice Local ordinario non ostenditur; primum locum ut `/tree` in consola administratoris inscribe.
+Instrumenta externa vimea, sona et imagines esse possunt; simplices fasciculorum appositiones non iam sustinentur. `Tree` est directorium speciale sub `/root/tree` et in indice principali non ostenditur.
 
 ## 🔌 API
 
@@ -176,7 +173,7 @@ Via abscondita `/api/v4/video/...` solum hic memoratur et manu adhibenda est pro
 
 ### Lyrica LRC
 
-Cum sonum addis, URL publicum HTTP(S) `.lrc` pro lyricis synchronis insere. Permitte **Lyrica bilingua** ut fasciculum linguae secundae addas. RP utrumque fasciculum procurat ut restrictiones CORS vitet, versum currentem in tempore reali illustrat et volvit, et lyrica Sinica detecta supra versum linguae peregrinae ponit. Si detectio linguae incerta est, fasciculus alterius linguae supra fasciculum praedefinitum apparet. Unum LRC duos versus eodem tempore habens automatice adaptatur.
+Cum sonum addis, quinque loca URL pro lyricis praebere potes, ordine prioritatis: lyricae principales (1), romanizatio (2), translatio (3), et duae aliae linguae (4, 5). **Lyrica bilingua** translationem permittit; **Lyrica multilingua** ad dextram eius romanizationem et duos alios fasciculos permittit. RP omnes URL per suum punctum terminalem legit ut restrictiones CORS vitet. Romanizatio supra lyricam principalem ostenditur, translatio infra eam, et alia duo genera infra translationem minoribus litteris. Fasciculi absentes aut sine congruis temporibus omittuntur; unum LRC duos versus eodem tempore habens automatice adaptatur.
 
 ### Lingua automatica
 
@@ -191,8 +188,7 @@ RP-Re_Player
 │   ├── lib/                    # Logica negotii (pseudo-appositiones, subtituli, lyrica, themata…)
 │   ├── pages/                  # Paginae viarum
 │   │   ├── 404.astro
-│   │   ├── Loading.astro
-│   │   ├── Re.astro
+│   │   ├── [...path].astro      # Via publica ad directoria directa
 │   │   ├── admin.astro
 │   │   ├── index.astro
 │   │   ├── setup.astro
@@ -200,7 +196,6 @@ RP-Re_Player
 │   │   ├── api/                # Puncta terminalia API
 │   │   │   ├── admin/          # API administratoris
 │   │   │   └── public/         # API visitatorum/publica
-│   │   ├── Local/              # Via bibliothecae instrumentorum visitatoris
 │   │   └── tree/               # Via lusoris nativi
 │   ├── styles/                 # Styli globales et thematum
 │   │   └── themes/             # Themata visitatorum praedefinita et grisea clara

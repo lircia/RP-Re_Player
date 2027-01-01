@@ -4,11 +4,13 @@ import { getItem } from "@lib/pseudo";
 
 export const GET: APIRoute = async (context) => {
   const path = context.url.searchParams.get("path");
-  const slot = context.url.searchParams.get("n") === "2" ? 2 : 1;
+  const requestedSlot = Number(context.url.searchParams.get("n") || 1);
+  const slot = Number.isInteger(requestedSlot) && requestedSlot >= 1 && requestedSlot <= 5 ? requestedSlot : 1;
   if (!path) return jsonError("Path is required.", 400);
 
   const item = await getItem(await getEnv(context), path);
-  const source = slot === 2 ? item?.lrc2 : item?.lrc;
+  const sources = [item?.lrc, item?.lrc2, item?.lrcRoman, item?.lrc3, item?.lrc4];
+  const source = sources[slot - 1];
   if (!source || item?.kind !== "audio") return jsonError("Lyrics were not found.", 404);
 
   let url: URL;
